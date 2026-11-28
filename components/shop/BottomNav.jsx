@@ -3,7 +3,7 @@ import { useT } from '../I18n';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useShop } from './StoreContext';
+import { useShop } from './StoreContext'; 
 import { useFavs } from './favs';
 import { lockScroll } from './scrollLock';
 
