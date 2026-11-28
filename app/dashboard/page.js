@@ -1,10 +1,12 @@
 'use client';
+import { useT } from '../../components/I18n';
+import LangToggle from '../../components/shop/LangToggle';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { DashCtx, Spin, Field } from '../../components/dash/ui';
 import { MENU, flatMenu, groupOf } from '../../components/dash/menu';
-import { SCREENS } from '../../components/dash/registry'; 
+import { SCREENS } from '../../components/dash/registry';
 import { useBrand } from '../../components/BrandContext';
 import SpikeLogo from '../../components/SpikeLogo';
 import Locked from '../../components/dash/Locked';
@@ -18,6 +20,7 @@ import NewOrderAlert from '../../components/dash/NewOrderAlert';
 import DashTabs from '../../components/dash/DashTabs';
 import { usePending } from '../../components/dash/usePending';
 import { api } from '../../components/dash/hooks';
+import { trNow } from '../../lib/i18n';
 
 const ADMIN_EMAIL = 'hassanhosny2007@gmail.com';
 const FLAT = flatMenu();
@@ -44,10 +47,10 @@ class Boundary extends React.Component {
       const chunk = isChunkError(this.state.e);
       return (
         <div className="card errbox">
-          <b>⚠️ حدث خطأ في عرض هذه الشاشة</b>
+          <b>{trNow('⚠️ حدث خطأ في عرض هذه الشاشة')}</b>
           <p className="mut" style={{ margin: '6px 0 12px' }}>{String(this.state.e?.message || this.state.e)}</p>
-          {chunk ? <p className="mut" style={{ margin: '0 0 12px' }}>اتحدّث الموقع بنسخة جديدة. حمّل الصفحة من جديد.</p> : null}
-          <button type="button" className="btn p" onClick={() => (chunk ? window.location.reload() : this.setState({ e: null }))}>{chunk ? 'تحميل الصفحة من جديد' : 'إعادة المحاولة'}</button>
+          {chunk ? <p className="mut" style={{ margin: '0 0 12px' }}>{trNow('اتحدّث الموقع بنسخة جديدة. حمّل الصفحة من جديد.')}</p> : null}
+          <button type="button" className="btn p" onClick={() => (chunk ? window.location.reload() : this.setState({ e: null }))}>{chunk ? trNow('تحميل الصفحة من جديد') : trNow('إعادة المحاولة')}</button>
         </div>
       );
     }
@@ -61,12 +64,13 @@ async function callStoreApi(body) {
   try {
     const res = await fetch('/api/dashboard/store', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
     const json = await res.json().catch(() => ({}));
-    if (!res.ok && !json.error) json.error = `خطأ ${res.status}`;
+    if (!res.ok && !json.error) json.error = trNow('خطأ {1}', [res.status]);
     return json;
-  } catch { return { ok: false, error: 'تعذر الاتصال بالسيرفر' }; }
+  } catch { return { ok: false, error: trNow('تعذر الاتصال بالسيرفر') }; }
 }
 
 export default function MerchantDashboard() {
+  const tx = useT();
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [email, setEmail] = useState('');
@@ -112,7 +116,7 @@ export default function MerchantDashboard() {
 
   useEffect(() => {
     let off = false;
-    document.title = `لوحة التاجر | ${brandRef.current.name}`;
+    document.title = tx('لوحة التاجر | {1}', [brandRef.current.name]);
     setOrigin(window.location.origin);
     (async () => {
       const { data } = await supabase.auth.getSession();
@@ -158,7 +162,7 @@ export default function MerchantDashboard() {
   const saveCfg = useCallback(async (section, value) => {
     const next = { ...rawRef.current, [section]: value };
     const { error } = await supabase.from('store_config').upsert({ store_id: uid, config: next, updated_at: new Date().toISOString() }, { onConflict: 'store_id' });
-    if (error) { say(`تعذر الحفظ: ${error.message}`); return false; }
+    if (error) { say(tx('تعذر الحفظ: {1}', [error.message])); return false; }
     rawRef.current = next;
     setRawCfg(next);
     return true;
@@ -213,20 +217,20 @@ export default function MerchantDashboard() {
   const ctx = useMemo(() => ({
     uid, authId, email, isAdmin, store, slug, storeUrl, origin, cfg, saveCfg, say, go, tab,
     reloadStore: () => loadStore(uid),
-    cur: cfg.currency || 'ج.م',
+    cur: cfg.currency || tx('ج.م'),
   }), [uid, authId, email, isAdmin, store, slug, storeUrl, origin, cfg, saveCfg, say, go, tab, loadStore]);
 
   const createStore = async () => {
     const name = setup.name.trim();
     const sl = asciiSlug(setup.slug || setup.name);
-    if (name.length < 2) { say('اكتب اسم المتجر'); return; }
-    if (sl.length < 3) { say('رابط المتجر لازم يكون 3 أحرف إنجليزية على الأقل'); return; }
+    if (name.length < 2) { say(tx('اكتب اسم المتجر')); return; }
+    if (sl.length < 3) { say(tx('رابط المتجر لازم يكون 3 أحرف إنجليزية على الأقل')); return; }
     setSetup((s) => ({ ...s, busy: true }));
     const r = await callStoreApi({ action: 'save', store_id: uid, name, slug: sl });
     setSetup((s) => ({ ...s, busy: false }));
-    if (!r.ok) { say(r.error || 'تعذر الإنشاء'); return; }
+    if (!r.ok) { say(r.error || tx('تعذر الإنشاء')); return; }
     await loadStore(uid);
-    say('✅ تم إنشاء متجرك');
+    say(tx('✅ تم إنشاء متجرك'));
   };
 
   /* الأدمن في متجره هو: مفيش أقفال. لما يفتح متجر تاجر (من لوحة الأدمن) بيشوف الأقفال زي التاجر. الشاشة المقفولة بتختفي من كل القوائم. */
@@ -235,7 +239,7 @@ export default function MerchantDashboard() {
   const lockedId = (id) => (staffAllowed ? !staffAllowed.has(id) : false) || (!(isAdmin && uid === authId) && !staff && bypass !== id && isLocked(locks, id, uid, store?.plan_type || 'starter'));
   const cmdList = useMemo(() => {
     const q = cq.trim();
-    return FLAT.filter((x) => !lockedId(x.id)).filter((x) => !q || x.t.includes(q) || x.group.includes(q) || x.id.includes(q.toLowerCase())).slice(0, 12);
+    return FLAT.filter((x) => !lockedId(x.id)).filter((x) => !q || x.t.includes(q) || tx(x.t).toLowerCase().includes(q.toLowerCase()) || x.group.includes(q) || tx(x.group).toLowerCase().includes(q.toLowerCase()) || x.id.includes(q.toLowerCase())).slice(0, 12);
   }, [cq, locks, uid, authId, isAdmin, store?.plan_type, bypass]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -251,14 +255,14 @@ export default function MerchantDashboard() {
     return (
       <div className="app" dir="rtl" style={{ alignItems: 'center', justifyContent: 'center' }}>
         <style dangerouslySetInnerHTML={{ __html: DASH_CSS }} />
-        <div className="c"><Spin /><p className="mut">جاري تحميل لوحتك...</p></div>
+        <div className="c"><Spin /><p className="mut">{tx('جاري تحميل لوحتك...')}</p></div>
       </div>
     );
   }
 
   /* الأدمن بيشوف كل الشاشات مفتوحة (الأقفال للتجار بس) */
   /* الأدمن في متجره هو: مفيش أقفال. لكن لما يفتح متجر تاجر (من لوحة الأدمن) بيشوف الأقفال زي ما التاجر بيشوفها، وممكن يتخطاها لشاشة واحدة */
-  const Screen = lockedId(tab) ? () => <Locked title={(FLAT.find((x) => x.id === tab) || {}).t} onBypass={isAdmin ? () => setBypass(tab) : undefined} /> : (SCREENS[tab] || SCREENS.stats);
+  const Screen = lockedId(tab) ? () => <Locked title={tx((FLAT.find((x) => x.id === tab) || {}).t)} onBypass={isAdmin ? () => setBypass(tab) : undefined} /> : (SCREENS[tab] || SCREENS.stats);
   const curGroup = groupOf(tab);
   const isOpen = (g) => (open[g] ?? curGroup === g);
   const initial = (store?.store_name || 'S').trim().charAt(0).toUpperCase();
@@ -266,9 +270,9 @@ export default function MerchantDashboard() {
   const NavItem = ({ it, sub }) => (lockedId(it.id) ? null : (
     <button type="button" className={'nv' + (tab === it.id ? ' act' : '') + (lockedId(it.id) ? ' lk' : '')} onClick={() => go(it.id)}>
       {it.i && !sub && <span className="ic">{it.i}</span>}
-      <span className="tx">{it.t}</span>
-      {it.spike && <span className="spk" title="إضافة حصرية من سبايك">✦</span>}
-      {pend[it.id] > 0 ? <b className="rb">{pend[it.id] > 99 ? '99+' : pend[it.id]}</b> : (it.badge && <em className={'bn' + (it.badge === 'سبايك' ? ' sp' : '')}>{it.badge}</em>)}
+      <span className="tx">{tx(it.t)}</span>
+      {it.spike && <span className="spk" title={tx('إضافة حصرية من سبايك')}>✦</span>}
+      {pend[it.id] > 0 ? <b className="rb">{pend[it.id] > 99 ? '99+' : pend[it.id]}</b> : (it.badge && <em className={'bn' + (it.badge === 'سبايك' ? ' sp' : '')}>{tx(it.badge)}</em>)}
     </button>
   ));
 
@@ -278,13 +282,13 @@ export default function MerchantDashboard() {
       <style dangerouslySetInnerHTML={{ __html: DASH_CSS + DARK_CSS }} />
         <div className={'scrim' + (side ? ' on' : '')} onClick={() => setSide(false)} />
 
-        <aside className={'side' + (side ? ' open' : '')} aria-label="القائمة الرئيسية">
+        <aside className={'side' + (side ? ' open' : '')} aria-label={tx('القائمة الرئيسية')}>
           <a href="/" className="spkbrand" title={brand.name}><SpikeLogo /></a>
           <div className="sidehd">
-            <button type="button" className="lg" style={{ border: 0, cursor: 'pointer', padding: 0 }} title="صفحتي الشخصية" aria-label="صفحتي الشخصية" onClick={() => openProfile()}>{cfg.contact?.owner_photo || cfg.brand.logo ? <img src={cfg.contact?.owner_photo || cfg.brand.logo} alt="" /> : initial}</button>
+            <button type="button" className="lg" style={{ border: 0, cursor: 'pointer', padding: 0 }} title={tx('صفحتي الشخصية')} aria-label={tx('صفحتي الشخصية')} onClick={() => openProfile()}>{cfg.contact?.owner_photo || cfg.brand.logo ? <img src={cfg.contact?.owner_photo || cfg.brand.logo} alt="" /> : initial}</button>
             <div style={{ minWidth: 0 }}>
-              <b style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{store?.store_name || 'متجري'}</b>
-              <small>لوحة تحكم {brand.name}</small>
+              <b style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{store?.store_name || tx('متجري')}</b>
+              <small>{tx('لوحة تحكم {1}', [brand.name])}</small>
             </div>
           </div>
           <nav className="nvs">
@@ -297,7 +301,7 @@ export default function MerchantDashboard() {
                 return (
                   <div key={m.g}>
                     <button type="button" className={'nv' + (o ? ' open' : '') + (curGroup === m.g && !o ? ' act' : '')} aria-expanded={o} onClick={() => toggleGroup(m.g)}>
-                      <span className="ic">{m.i}</span><span className="tx">{m.t}</span>{!o && m.items.reduce((a, it) => a + (pend[it.id] || 0), 0) > 0 ? <b className="rb">{m.items.reduce((a, it) => a + (pend[it.id] || 0), 0)}</b> : null}<span className="chev">▾</span>
+                      <span className="ic">{m.i}</span><span className="tx">{tx(m.t)}</span>{!o && m.items.reduce((a, it) => a + (pend[it.id] || 0), 0) > 0 ? <b className="rb">{m.items.reduce((a, it) => a + (pend[it.id] || 0), 0)}</b> : null}<span className="chev">▾</span>
                     </button>
                     {o && <div className="nvsub">{vis.map((it) => <NavItem key={it.id} it={it} sub />)}</div>}
                   </div>
@@ -307,7 +311,7 @@ export default function MerchantDashboard() {
               if (!visH.length) return null;
               return (
                 <div key={`h${i}`}>
-                  <div className="nvh">{m.h}</div>
+                  <div className="nvh">{tx(m.h)}</div>
                   {visH.map((it) => <NavItem key={it.id} it={it} />)}
                 </div>
               );
@@ -315,53 +319,54 @@ export default function MerchantDashboard() {
           </nav>
           <div className="sidefoot">
             {storeUrl
-              ? <a className="btn p" href={storeUrl} target="_blank" rel="noreferrer">🛍️ فتح متجري</a>
-              : <span className="mut" style={{ fontSize: 12 }}>أنشئ متجرك لتظهر روابطه هنا</span>}
-            <small className="mut" style={{ textAlign: 'center' }}>✦ = إضافة حصرية من {brand.name}</small>
+              ? <a className="btn p" href={storeUrl} target="_blank" rel="noreferrer">{tx('🛍️ فتح متجري')}</a>
+              : <span className="mut" style={{ fontSize: 12 }}>{tx('أنشئ متجرك لتظهر روابطه هنا')}</span>}
+            <small className="mut" style={{ textAlign: 'center' }}>{tx('✦ = إضافة حصرية من {1}', [brand.name])}</small>
           </div>
         </aside>
 
         <main className="main">
           <div className="top">
-            <button type="button" className="btn menubtn" aria-label="القائمة" onClick={() => setSide(true)}>☰</button>
-            <button type="button" className="srch" onClick={() => setCmd(true)}><span className="srt">🔎 ابحث عن أي شاشة أو إعداد…</span><kbd>Ctrl K</kbd></button>
+            <button type="button" className="btn menubtn" aria-label={tx('القائمة')} onClick={() => setSide(true)}>☰</button>
+            <button type="button" className="srch" onClick={() => setCmd(true)}><span className="srt">{tx('🔎 ابحث عن أي شاشة أو إعداد…')}</span><kbd>Ctrl K</kbd></button>
             <span style={{ flex: 1 }} />
             <NewOrderAlert />
             <MerchantBell />
-            <button type="button" className="btn" onClick={toggleDark} title={dark ? 'الوضع النهاري' : 'الوضع الداكن'}>{dark ? '☀️' : '🌙'}</button>
-            {storeUrl && <a className="btn hide-m" href={storeUrl} target="_blank" rel="noreferrer">معاينة المتجر ↗</a>}
-            <button type="button" className="btn p hide-m" onClick={() => go('products')}>+ منتج</button>
-            {isAdmin && <button type="button" className="btn hide-m" onClick={() => router.push('/admin')}>🛡️ الإدارة</button>}
-            <button type="button" className="btn dng hide-m" onClick={() => spikeLogout(router)}>🚪 خروج</button>
+            <LangToggle className="btn" />
+            <button type="button" className="btn" onClick={toggleDark} title={dark ? tx('الوضع النهاري') : tx('الوضع الداكن')}>{dark ? '☀️' : '🌙'}</button>
+            {storeUrl && <a className="btn hide-m" href={storeUrl} target="_blank" rel="noreferrer">{tx('معاينة المتجر ↗')}</a>}
+            <button type="button" className="btn p hide-m" onClick={() => go('products')}>{tx('+ منتج')}</button>
+            {isAdmin && <button type="button" className="btn hide-m" onClick={() => router.push('/admin')}>{tx('🛡️ الإدارة')}</button>}
+            <button type="button" className="btn dng hide-m" onClick={() => spikeLogout(router)}>{tx('🚪 خروج')}</button>
           </div>
 
           <section className="pg">
             {staff ? (
               <div className="card" role="status" style={{ marginBottom: 12, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-                <span>👥 أنت داخل كموظف في متجر <b>{store?.store_name || ''}</b> بصلاحيات محدودة.</span>
-                <a className="btn sm" href="/dashboard?staff=off">الخروج من وضع الموظف</a>
+                <span>{tx('👥 أنت داخل كموظف في متجر')} <b>{store?.store_name || ''}</b> {tx('بصلاحيات محدودة.')}</span>
+                <a className="btn sm" href="/dashboard?staff=off">{tx('الخروج من وضع الموظف')}</a>
               </div>
             ) : mine.length > 0 ? (
               <div className="card" role="status" style={{ marginBottom: 12, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-                <span>👥 معاك صلاحية موظف في {mine.length > 1 ? `${mine.length} متاجر` : 'متجر'}.</span>
-                {mine.map((m) => <a key={m} className="btn sm p" href={`/dashboard?staff=${m}`}>الدخول كموظف</a>)}
+                <span>{tx('👥 معاك صلاحية موظف في')} {mine.length > 1 ? tx('{1} متاجر', [mine.length]) : tx('متجر')}.</span>
+                {mine.map((m) => <a key={m} className="btn sm p" href={`/dashboard?staff=${m}`}>{tx('الدخول كموظف')}</a>)}
               </div>
             ) : null}
           <UsageBanner />
             {isAdmin && uid !== authId && (
               <div className="card" style={{ marginBottom: 14, background: '#fff8e8', borderColor: '#f0d9a8', color: '#5b3e00', fontWeight: 700 }}>
-                أنت تدير متجراً آخر بصلاحية الأدمن: <b>{store?.store_name || uid}</b>
+                {tx('أنت تدير متجراً آخر بصلاحية الأدمن:')} <b>{store?.store_name || uid}</b>
               </div>
             )}
             {!store ? (
               <div className="card" style={{ maxWidth: 520, margin: '30px auto' }}>
-                <h3>🏪 أنشئ متجرك أولاً</h3>
-                <p className="mut">متجرك لسه غير مكتمل. اكتب اسمه ورابطه وابدأ فوراً.</p>
-                <Field l="اسم المتجر"><input className="in" value={setup.name} onChange={(e) => setSetup({ ...setup, name: e.target.value, slug: setup.slug || '' })} /></Field>
-                <Field l="رابط المتجر (إنجليزي)" hint={`سيكون: ${origin}/shop/${asciiSlug(setup.slug || setup.name) || 'your-store'}`}>
+                <h3>{tx('🏪 أنشئ متجرك أولاً')}</h3>
+                <p className="mut">{tx('متجرك لسه غير مكتمل. اكتب اسمه ورابطه وابدأ فوراً.')}</p>
+                <Field l={tx('اسم المتجر')}><input className="in" value={setup.name} onChange={(e) => setSetup({ ...setup, name: e.target.value, slug: setup.slug || '' })} /></Field>
+                <Field l={tx('رابط المتجر (إنجليزي)')} hint={tx('سيكون: {1}/shop/{2}', [origin, asciiSlug(setup.slug || setup.name) || 'your-store'])}>
                   <input className="in num" dir="ltr" value={setup.slug} placeholder={asciiSlug(setup.name) || 'my-store'} onChange={(e) => setSetup({ ...setup, slug: asciiSlug(e.target.value) })} />
                 </Field>
-                <button type="button" className="btn p" style={{ width: '100%' }} disabled={setup.busy} onClick={createStore}>{setup.busy ? '...' : 'إنشاء المتجر'}</button>
+                <button type="button" className="btn p" style={{ width: '100%' }} disabled={setup.busy} onClick={createStore}>{setup.busy ? '...' : tx('إنشاء المتجر')}</button>
               </div>
             ) : (
               <Boundary key={tab}><Screen /></Boundary>
@@ -376,17 +381,17 @@ export default function MerchantDashboard() {
             <div className="mod" onClick={(e) => e.stopPropagation()}>
               <div className="mb">
                 <input
-                  className="in" autoFocus placeholder="اكتب اسم الشاشة… (الطلبات، الكوبونات، البكسل)" value={cq}
+                  className="in" autoFocus placeholder={tx('اكتب اسم الشاشة… (الطلبات، الكوبونات، البكسل)')} value={cq}
                   onChange={(e) => setCq(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter' && cmdList[0]) { go(cmdList[0].id); setCmd(false); setCq(''); } }}
                 />
                 <div style={{ marginTop: 10, display: 'grid', gap: 2 }}>
                   {cmdList.map((x) => (
                     <button key={x.id} type="button" className="nv" onClick={() => { go(x.id); setCmd(false); setCq(''); }}>
-                      <span className="tx">{lockedId(x.id) ? '🔒 ' : ''}{x.t}</span><small className="mut">{x.group}</small>
+                      <span className="tx">{lockedId(x.id) ? '🔒 ' : ''}{tx(x.t)}</span><small className="mut">{tx(x.group)}</small>
                     </button>
                   ))}
-                  {cmdList.length === 0 && <div className="c mut">لا توجد نتائج</div>}
+                  {cmdList.length === 0 && <div className="c mut">{tx('لا توجد نتائج')}</div>}
                 </div>
               </div>
             </div>
