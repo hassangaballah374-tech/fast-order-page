@@ -4,7 +4,7 @@ import React, { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useShop, hit } from './StoreContext';
 import { track } from './tracker';
-import Checkout from './Checkout';
+import Checkout from './Checkout'; 
 import { Blocks, soldOut } from './ui';
 import { money, effectivePrice } from '../../lib/storeKit';
 
