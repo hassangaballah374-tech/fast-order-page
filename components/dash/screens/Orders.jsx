@@ -268,7 +268,7 @@ function OrderView({ order: o, onClose, onStatus, onBosta, onManual, onPrint, on
   const items = Array.isArray(o.items) ? o.items : [];
   const courier = Number(cfg.shipping.courier_cost) || 0;
   const profit = orderProfit(o, courier);
-  const waVars = { name: o.customer_name, order_no: o.order_no ?? o.id, total: o.total_price, tracking: o.tracking_number };
+  const waVars = { name: o.customer_name, order_no: o.order_no ?? o.id, total: o.total_price, tracking: o.tracking_number, lang: o.utm?.lang };
 
   const saveNote = async () => {
     setSavingNote(true);
