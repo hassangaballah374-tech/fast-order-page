@@ -6,7 +6,7 @@ import RailView from './RailView';
 import ShuffleView from './ShuffleView';
 import ArcView from './ArcView';
 import RunwayView from './RunwayView';
-import StudioView from './StudioView';
+import StudioView from './StudioView'; 
 import StoreGridView from './StoreGridView';
 import { ProductCard } from './ui';
 
