@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../../I18n';
 import React, { useMemo, useRef, useState } from 'react';
 import { useDash, PageHead, Modal, Field, Empty, Spin, Tabs, Pager, useDebounced, Badge, Stat, Tog } from '../ui';
 import { useTable, useProducts, uploadAsset } from '../hooks';
@@ -18,6 +19,7 @@ const stockOf = (p) => (p.track_stock === false ? null : Number(p.stock_quantity
 
 /* ====================== معرض الصور ====================== */
 function Gallery({ value, onChange }) {
+  const tx = useT();
   const { uid, say } = useDash();
   const ref = useRef(null);
   const [busy, setBusy] = useState(false);
@@ -31,30 +33,30 @@ function Gallery({ value, onChange }) {
     setBusy(true);
     const added = [];
     for (const f of files.slice(0, 8)) {
-      if (!/^image\//.test(f.type)) { say('تم تجاهل ملف ليس صورة'); continue; }
-      try { const r = await uploadAsset(uid, f, 'products'); added.push(r.url); } catch (err) { say(err.message || 'تعذر الرفع'); }
+      if (!/^image\//.test(f.type)) { say(tx('تم تجاهل ملف ليس صورة')); continue; }
+      try { const r = await uploadAsset(uid, f, 'products'); added.push(r.url); } catch (err) { say(err.message || tx('تعذر الرفع')); }
     }
     setBusy(false);
     if (added.length) onChange([...list, ...added].slice(0, 10));
   };
   const addUrl = () => {
     const u = url.trim();
-    if (!/^https?:\/\//i.test(u)) { say('اكتب رابط صورة يبدأ بـ https://'); return; }
+    if (!/^https?:\/\//i.test(u)) { say(tx('اكتب رابط صورة يبدأ بـ https://')); return; }
     onChange([...list, u].slice(0, 10));
     setUrl('');
   };
   const makeFirst = (i) => onChange([list[i], ...list.filter((_, k) => k !== i)]);
   const makeBack = (i) => { const rest = list.filter((_, k) => k !== i); onChange([rest[0], list[i], ...rest.slice(1)].filter(Boolean)); };
-  const slotHint = (n) => (n === 0 ? 'وجه المنتج' : 'ظهر المنتج');
+  const slotHint = (n) => (n === 0 ? tx('وجه المنتج') : tx('ظهر المنتج'));
 
   return (
     <div>
       <div className="gal">
         {list.map((u, i) => (
           <div key={u + i} className={'gi' + (i === 0 ? ' first' : i === 1 ? ' back' : '')}>
-            <img src={u} alt="" onClick={() => i > 0 && makeFirst(i)} title={i > 0 ? 'اضغط لجعلها وجه المنتج (الصورة الرئيسية)' : ''} style={{ cursor: i > 0 ? 'pointer' : 'default' }} />
-            <button type="button" onClick={() => onChange(list.filter((_, k) => k !== i))} aria-label="حذف">✕</button>
-            {i > 1 && <button type="button" className="mkb" onClick={() => makeBack(i)} title="اجعلها ظهر المنتج" aria-label="اجعلها ظهر المنتج">ظهر</button>}
+            <img src={u} alt="" onClick={() => i > 0 && makeFirst(i)} title={i > 0 ? tx('اضغط لجعلها وجه المنتج (الصورة الرئيسية)') : ''} style={{ cursor: i > 0 ? 'pointer' : 'default' }} />
+            <button type="button" onClick={() => onChange(list.filter((_, k) => k !== i))} aria-label={tx('حذف')}>✕</button>
+            {i > 1 && <button type="button" className="mkb" onClick={() => makeBack(i)} title={tx('اجعلها ظهر المنتج')} aria-label={tx('اجعلها ظهر المنتج')}>{tx('ظهر')}</button>}
           </div>
         ))}
         {list.length < 2 && Array.from({ length: 2 - list.length }).map((_, k) => (
@@ -67,10 +69,10 @@ function Gallery({ value, onChange }) {
       <input ref={ref} type="file" accept="image/*" multiple hidden onChange={pick} />
       <CompressToggle />
       <div className="row" style={{ marginTop: 10, marginBottom: 0 }}>
-        <input className="in num" dir="ltr" placeholder="أو الصق رابط صورة https://..." value={url} onChange={(e) => setUrl(e.target.value)} />
-        <button type="button" className="btn sm" onClick={addUrl}>إضافة الرابط</button>
+        <input className="in num" dir="ltr" placeholder={tx('أو الصق رابط صورة https://...')} value={url} onChange={(e) => setUrl(e.target.value)} />
+        <button type="button" className="btn sm" onClick={addUrl}>{tx('إضافة الرابط')}</button>
       </div>
-      <small className="hint">الصورة الأولى = <b>وجه المنتج</b> (الرئيسية). الصورة الثانية = <b>ظهر المنتج</b>: لما العميل يضغط على المنتج في المتجر بيلف ويظهر الظهر، وضغطة تانية ترجعه للوجه. اضغط أي صورة لتصبح الوجه، أو زر «ظهر» لتصبح الظهر. حتى 10 صور.</small>
+      <small className="hint">{tx('الصورة الأولى =')} <b>{tx('وجه المنتج')}</b> {tx('(الرئيسية). الصورة الثانية =')} <b>{tx('ظهر المنتج')}</b>{tx(': لما العميل يضغط على المنتج في المتجر بيلف ويظهر الظهر، وضغطة تانية ترجعه للوجه. اضغط أي صورة لتصبح الوجه، أو زر «ظهر» لتصبح الظهر. حتى 10 صور.')}</small>
     </div>
   );
 }
@@ -78,6 +80,7 @@ function Gallery({ value, onChange }) {
 /* صورة لكل قيمة خيار (مثلاً صورة المنتج بكل لون). العميل بيضغط اللون فتظهر صورته. */
 const valuesOf = (text) => [...new Set(String(text || '').split(/[,،\n]/).map((s) => s.trim()).filter(Boolean))];
 function ValueImages({ values, map, onChange, isColor }) {
+  const tx = useT();
   const { uid, say } = useDash();
   const [open, setOpen] = useState(() => Object.keys(map || {}).length > 0 || isColor);
   const [busyV, setBusyV] = useState('');
@@ -85,24 +88,24 @@ function ValueImages({ values, map, onChange, isColor }) {
   if (!values.length) return null;
   const upload = async (v, f) => {
     if (!f) return;
-    if (!/^image\//.test(f.type)) { say('الملف ليس صورة'); return; }
+    if (!/^image\//.test(f.type)) { say(tx('الملف ليس صورة')); return; }
     setBusyV(v);
-    try { const r = await uploadAsset(uid, f, 'products'); onChange({ ...(map || {}), [v]: r.url }); } catch (err) { say(err.message || 'تعذر الرفع'); }
+    try { const r = await uploadAsset(uid, f, 'products'); onChange({ ...(map || {}), [v]: r.url }); } catch (err) { say(err.message || tx('تعذر الرفع')); }
     setBusyV('');
   };
-  if (!open) return <button type="button" className="btn sm" style={{ margin: '-4px 0 12px' }} onClick={() => setOpen(true)}>🖼 صورة لكل قيمة (مثلاً لكل لون)</button>;
+  if (!open) return <button type="button" className="btn sm" style={{ margin: '-4px 0 12px' }} onClick={() => setOpen(true)}>{tx('🖼 صورة لكل قيمة (مثلاً لكل لون)')}</button>;
   return (
     <div className="vimg" style={{ marginBottom: 14 }}>
-      <small className="hint" style={{ display: 'block', marginBottom: 8 }}>{isColor ? '🎨 ارفع صورة المنتج بكل لون. لما العميل يضغط على اللون بتظهر صورته.' : 'ارفع صورة لكل قيمة (اختياري). لما العميل يختارها بتظهر صورتها.'}</small>
+      <small className="hint" style={{ display: 'block', marginBottom: 8 }}>{isColor ? tx('🎨 ارفع صورة المنتج بكل لون. لما العميل يضغط على اللون بتظهر صورته.') : tx('ارفع صورة لكل قيمة (اختياري). لما العميل يختارها بتظهر صورتها.')}</small>
       <div className="vimg-g">
         {values.map((v) => {
           const u = (map || {})[v];
           return (
             <div className="vimg-i" key={v}>
-              <button type="button" className={'vimg-p' + (u ? ' has' : '')} disabled={busyV === v} onClick={() => refs.current[v]?.click()} aria-label={`صورة ${v}`}>
+              <button type="button" className={'vimg-p' + (u ? ' has' : '')} disabled={busyV === v} onClick={() => refs.current[v]?.click()} aria-label={tx('صورة {1}', [v])}>
                 {u ? <img src={u} alt={v} /> : <span>{busyV === v ? '...' : '+'}</span>}
               </button>
-              {u && <button type="button" className="vimg-x" aria-label={`حذف صورة ${v}`} onClick={() => { const m = { ...(map || {}) }; delete m[v]; onChange(m); }}>✕</button>}
+              {u && <button type="button" className="vimg-x" aria-label={tx('حذف صورة {1}', [v])} onClick={() => { const m = { ...(map || {}) }; delete m[v]; onChange(m); }}>✕</button>}
               <b>{v}</b>
               <input ref={(el) => { refs.current[v] = el; }} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; upload(v, f); }} />
             </div>
@@ -115,6 +118,7 @@ function ValueImages({ values, map, onChange, isColor }) {
 
 /* ====================== محرر المنتج ====================== */
 function ProductEditor({ product, cats, products, api, onClose }) {
+  const tx = useT();
   const { say, cur } = useDash();
   const isNew = !!product._new;
   const [tab, setTab] = useState('basic');
@@ -129,7 +133,7 @@ function ProductEditor({ product, cats, products, api, onClose }) {
     description: product.description || '',
   }));
   const [images, setImages] = useState(() => (Array.isArray(product.images) ? product.images : []));
-  const [groups, setGroups] = useState(() => (Array.isArray(product.variants) ? product.variants : []).map((g) => ({ stock: g.stock && typeof g.stock === 'object' ? g.stock : {}, prices: g.prices && typeof g.prices === 'object' ? g.prices : {}, imgs: g.images && typeof g.images === 'object' ? g.images : {}, name: g.name || '', text: (g.values || []).join('، ') })));
+  const [groups, setGroups] = useState(() => (Array.isArray(product.variants) ? product.variants : []).map((g) => ({ stock: g.stock && typeof g.stock === 'object' ? g.stock : {}, prices: g.prices && typeof g.prices === 'object' ? g.prices : {}, imgs: g.images && typeof g.images === 'object' ? g.images : {}, name: g.name || '', text: (g.values || []).join(tx('، ')) })));
   const [offers, setOffers] = useState(() => (Array.isArray(product.offers) ? product.offers : []).map((o) => (
     o.percent ? { qty: o.qty, mode: 'percent', value: o.percent, label: o.label || '' } : { qty: o.qty, mode: 'total', value: o.total, label: o.label || '' }
   )));
@@ -143,17 +147,17 @@ function ProductEditor({ product, cats, products, api, onClose }) {
 
   const save = async () => {
     const title = String(p.title || '').trim();
-    if (title.length < 2) { setTab('basic'); say('اكتب اسم المنتج'); return; }
-    if (!(price > 0)) { setTab('basic'); say('اكتب سعراً صحيحاً أكبر من صفر'); return; }
+    if (title.length < 2) { setTab('basic'); say(tx('اكتب اسم المنتج')); return; }
+    if (!(price > 0)) { setTab('basic'); say(tx('اكتب سعراً صحيحاً أكبر من صفر')); return; }
     const cmp = asNumber(p.compare_price);
-    if (cmp && cmp <= price) { setTab('basic'); say('سعر المقارنة لازم يكون أكبر من سعر البيع'); return; }
+    if (cmp && cmp <= price) { setTab('basic'); say(tx('سعر المقارنة لازم يكون أكبر من سعر البيع')); return; }
 
     const variants = [];
     for (const g of groups) {
       const name = String(g.name || '').trim();
       const values = [...new Set(String(g.text || '').split(/[,،\n]/).map((s) => s.trim()).filter(Boolean))];
       if (!name && !values.length) continue;
-      if (!name || values.length < 1) { setTab('variants'); say('كل خيار لازم له اسم وقيمة واحدة على الأقل'); return; }
+      if (!name || values.length < 1) { setTab('variants'); say(tx('كل خيار لازم له اسم وقيمة واحدة على الأقل')); return; }
       const images = {};
       for (const v of values) if (/^https?:\/\//i.test((g.imgs || {})[v] || '')) images[v] = g.imgs[v];
       const prices = {};
@@ -161,7 +165,7 @@ function ProductEditor({ product, cats, products, api, onClose }) {
         const raw = (g.prices || {})[v];
         if (raw === undefined || raw === '' || raw === null) continue;
         const n = asNumber(raw);
-        if (!(n > 0)) { setTab('variants'); say(`سعر «${v}» لازم يكون رقم أكبر من صفر (أو سيبه فاضي)`); return; }
+        if (!(n > 0)) { setTab('variants'); say(tx('سعر «{1}» لازم يكون رقم أكبر من صفر (أو سيبه فاضي)', [v])); return; }
         prices[v] = n;
       }
       const stock = {};
@@ -169,7 +173,7 @@ function ProductEditor({ product, cats, products, api, onClose }) {
         const raw = (g.stock || {})[v];
         if (raw === undefined || raw === '' || raw === null) continue;
         const n = Math.floor(Number(raw));
-        if (!(n >= 0)) { setTab('variants'); say(`مخزون «${v}» لازم يكون رقم صفر أو أكتر (أو سيبه فاضي)`); return; }
+        if (!(n >= 0)) { setTab('variants'); say(tx('مخزون «{1}» لازم يكون رقم صفر أو أكتر (أو سيبه فاضي)', [v])); return; }
         stock[v] = n;
       }
       const vg = { name, values };
@@ -183,12 +187,12 @@ function ProductEditor({ product, cats, products, api, onClose }) {
       const qty = parseInt(o.qty, 10);
       const val = asNumber(o.value);
       if (!qty && !val) continue;
-      if (!(qty >= 2) || !(val > 0)) { setTab('offers'); say('كل عرض كمية: العدد 2 أو أكثر، والقيمة أكبر من صفر'); return; }
+      if (!(qty >= 2) || !(val > 0)) { setTab('offers'); say(tx('كل عرض كمية: العدد 2 أو أكثر، والقيمة أكبر من صفر')); return; }
       if (o.mode === 'percent') {
-        if (val > 90) { setTab('offers'); say('أقصى خصم 90%'); return; }
-        cleanOffers.push({ qty, percent: val, label: String(o.label || '').trim() || `اشترِ ${qty} ووفّر ${val}%` });
+        if (val > 90) { setTab('offers'); say(tx('أقصى خصم 90%')); return; }
+        cleanOffers.push({ qty, percent: val, label: String(o.label || '').trim() || tx('اشترِ {1} ووفّر {2}%', [qty, val]) });
       } else {
-        cleanOffers.push({ qty, total: val, label: String(o.label || '').trim() || `${qty} بـ ${val} ${cur}` });
+        cleanOffers.push({ qty, total: val, label: String(o.label || '').trim() || tx('{1} بـ {2} {3}', [qty, val, cur]) });
       }
     }
     cleanOffers.sort((a, b) => a.qty - b.qty);
@@ -204,41 +208,41 @@ function ProductEditor({ product, cats, products, api, onClose }) {
     setBusy(true);
     const res = isNew ? await api.insert(row) : await api.update(product.id, row);
     setBusy(false);
-    if (res) { say(isNew ? '✅ تمت إضافة المنتج' : '✅ تم حفظ المنتج'); onClose(); }
+    if (res) { say(isNew ? tx('✅ تمت إضافة المنتج') : tx('✅ تم حفظ المنتج')); onClose(); }
   };
 
   return (
     <Modal
-      wide t={isNew ? 'منتج جديد' : `تعديل: ${product.title}`} x={onClose}
-      foot={<><button type="button" className="btn" onClick={onClose}>إلغاء</button><button type="button" className="btn p" disabled={busy} onClick={save}>{busy ? '...' : 'حفظ المنتج'}</button></>}
+      wide t={isNew ? tx('منتج جديد') : tx('تعديل: {1}', [product.title])} x={onClose}
+      foot={<><button type="button" className="btn" onClick={onClose}>{tx('إلغاء')}</button><button type="button" className="btn p" disabled={busy} onClick={save}>{busy ? '...' : tx('حفظ المنتج')}</button></>}
     >
-      <Tabs value={tab} onChange={setTab} tabs={[['basic', 'الأساسيات'], ['images', `الصور (${images.length})`], ['variants', `الخيارات (${groups.length})`], ['offers', `عروض الكمية (${offers.length})`], ['upsell', 'Order Bump والكروس'], ['stock', 'المخزون']]} />
+      <Tabs value={tab} onChange={setTab} tabs={[['basic', tx('الأساسيات')], ['images', tx('الصور ({1})', [images.length])], ['variants', tx('الخيارات ({1})', [groups.length])], ['offers', tx('عروض الكمية ({1})', [offers.length])], ['upsell', tx('Order Bump والكروس')], ['stock', tx('المخزون')]]} />
 
       {tab === 'basic' && (
         <div className="fgrid">
-          <Field l="اسم المنتج" full><input className="in" value={p.title} onChange={(e) => set('title', e.target.value)} /></Field>
-          <Field l="الوصف" full><textarea className="in ta" rows={5} value={p.description} onChange={(e) => set('description', e.target.value)} placeholder="اكتب مميزات المنتج وطريقة الاستخدام..." /></Field>
-          <Field l={`سعر البيع (${cur})`}><input className="in num" type="number" min="0" value={p.price} onChange={(e) => set('price', e.target.value)} /></Field>
-          <Field l={`سعر قبل الخصم (${cur})`} hint="اختياري. يظهر مشطوباً في المتجر"><input className="in num" type="number" min="0" value={p.compare_price} onChange={(e) => set('compare_price', e.target.value)} /></Field>
+          <Field l={tx('اسم المنتج')} full><input className="in" value={p.title} onChange={(e) => set('title', e.target.value)} /></Field>
+          <Field l={tx('الوصف')} full><textarea className="in ta" rows={5} value={p.description} onChange={(e) => set('description', e.target.value)} placeholder={tx('اكتب مميزات المنتج وطريقة الاستخدام...')} /></Field>
+          <Field l={tx('سعر البيع ({1})', [cur])}><input className="in num" type="number" min="0" value={p.price} onChange={(e) => set('price', e.target.value)} /></Field>
+          <Field l={tx('سعر قبل الخصم ({1})', [cur])} hint={tx('اختياري. يظهر مشطوباً في المتجر')}><input className="in num" type="number" min="0" value={p.compare_price} onChange={(e) => set('compare_price', e.target.value)} /></Field>
           {asNumber(p.compare_price) > price && (
-            <Field l="ينتهي العرض في" hint="بعدها يرجع السعر تلقائياً لسعر ما قبل الخصم"><input className="in num" type="datetime-local" value={toLocalInput(p.sale_ends_at)} onChange={(e) => set('sale_ends_at', fromLocalInput(e.target.value))} /></Field>
+            <Field l={tx('ينتهي العرض في')} hint={tx('بعدها يرجع السعر تلقائياً لسعر ما قبل الخصم')}><input className="in num" type="datetime-local" value={toLocalInput(p.sale_ends_at)} onChange={(e) => set('sale_ends_at', fromLocalInput(e.target.value))} /></Field>
           )}
-          <Field l={`سعر التكلفة (${cur})`} hint="لحساب الأرباح. لا يظهر للعميل"><input className="in num" type="number" min="0" value={p.cost_price} onChange={(e) => set('cost_price', e.target.value)} /></Field>
-          <Field l="كود المنتج SKU"><input className="in num" dir="ltr" value={p.sku} onChange={(e) => set('sku', e.target.value)} /></Field>
-          <Field l="القسم">
+          <Field l={tx('سعر التكلفة ({1})', [cur])} hint={tx('لحساب الأرباح. لا يظهر للعميل')}><input className="in num" type="number" min="0" value={p.cost_price} onChange={(e) => set('cost_price', e.target.value)} /></Field>
+          <Field l={tx('كود المنتج SKU')}><input className="in num" dir="ltr" value={p.sku} onChange={(e) => set('sku', e.target.value)} /></Field>
+          <Field l={tx('القسم')}>
             <select className="in" value={p.category_id} onChange={(e) => set('category_id', e.target.value)}>
-              <option value="">بدون قسم</option>
+              <option value="">{tx('بدون قسم')}</option>
               {cats.map((c) => <option key={c.id} value={String(c.id)}>{c.name}</option>)}
             </select>
           </Field>
-          <Field l="الحالة">
+          <Field l={tx('الحالة')}>
             <select className="in" value={p.status} onChange={(e) => set('status', e.target.value)}>
-              <option value="active">نشط (ظاهر في المتجر)</option>
-              <option value="draft">مسودة (مخفي)</option>
+              <option value="active">{tx('نشط (ظاهر في المتجر)')}</option>
+              <option value="draft">{tx('مسودة (مخفي)')}</option>
             </select>
           </Field>
-          <Field l="ترتيب الظهور" hint="الأصغر يظهر أولاً"><input className="in num" type="number" value={p.sort_order} onChange={(e) => set('sort_order', e.target.value)} /></Field>
-          <Field l="منتج مميز" full><div className="tgrow"><Tog on={p.featured} set={(v) => set('featured', v)} /><span>يظهر في قسم «منتجات مميزة» بالصفحة الرئيسية</span></div></Field>
+          <Field l={tx('ترتيب الظهور')} hint={tx('الأصغر يظهر أولاً')}><input className="in num" type="number" value={p.sort_order} onChange={(e) => set('sort_order', e.target.value)} /></Field>
+          <Field l={tx('منتج مميز')} full><div className="tgrow"><Tog on={p.featured} set={(v) => set('featured', v)} /><span>{tx('يظهر في قسم «منتجات مميزة» بالصفحة الرئيسية')}</span></div></Field>
         </div>
       )}
 
@@ -246,22 +250,22 @@ function ProductEditor({ product, cats, products, api, onClose }) {
 
       {tab === 'variants' && (
         <div>
-          <p className="mut dsc">أضف خيارات مثل المقاس واللون. العميل لازم يختار كل خيار قبل الطلب. افصل القيم بفاصلة.</p>
+          <p className="mut dsc">{tx('أضف خيارات مثل المقاس واللون. العميل لازم يختار كل خيار قبل الطلب. افصل القيم بفاصلة.')}</p>
           {groups.map((g, i) => (
             <React.Fragment key={i}>
             <div className="row">
-              <input className="in" style={{ maxWidth: 160 }} placeholder="اسم الخيار (المقاس)" value={g.name} onChange={(e) => setGroups((gs) => gs.map((x, k) => (k === i ? { ...x, name: e.target.value } : x)))} />
-              <input className="in" style={{ flex: 3 }} placeholder="S، M، L، XL" value={g.text} onChange={(e) => setGroups((gs) => gs.map((x, k) => (k === i ? { ...x, text: e.target.value } : x)))} />
+              <input className="in" style={{ maxWidth: 160 }} placeholder={tx('اسم الخيار (المقاس)')} value={g.name} onChange={(e) => setGroups((gs) => gs.map((x, k) => (k === i ? { ...x, name: e.target.value } : x)))} />
+              <input className="in" style={{ flex: 3 }} placeholder={tx('S، M، L، XL')} value={g.text} onChange={(e) => setGroups((gs) => gs.map((x, k) => (k === i ? { ...x, text: e.target.value } : x)))} />
               <button type="button" className="btn sm dng" onClick={() => setGroups((gs) => gs.filter((_, k) => k !== i))}>✕</button>
             </div>
               {valuesOf(g.text).length > 0 && (
                 <div className="vprice" style={{ margin: '-2px 0 14px', padding: 10, border: '1px dashed var(--bd, #ccc)', borderRadius: 10 }}>
-                  <small className="hint" style={{ display: 'block', marginBottom: 8 }}>💰 سعر ومخزون خاص لكل قيمة (اختياري). أول خانة = المخزون (0 = نفد)، التانية = السعر. سيب الخانة فاضية وهياخد السعر الأساسي ({money(asNumber(price) || 0, cur)}).</small>
+                  <small className="hint" style={{ display: 'block', marginBottom: 8 }}>{tx('💰 سعر ومخزون خاص لكل قيمة (اختياري). أول خانة = المخزون (0 = نفد)، التانية = السعر. سيب الخانة فاضية وهياخد السعر الأساسي ({1}).', [money(asNumber(price) || 0, cur)])}</small>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {valuesOf(g.text).map((v) => (
                       <label key={v} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
                         <b style={{ minWidth: 28 }}>{v}</b>
-                        <input className="in" inputMode="numeric" style={{ width: 74, fontSize: 16 }} placeholder="مخزون" aria-label={`مخزون ${v}`} value={(g.stock || {})[v] ?? ''}
+                        <input className="in" inputMode="numeric" style={{ width: 74, fontSize: 16 }} placeholder={tx('مخزون')} aria-label={tx('مخزون {1}', [v])} value={(g.stock || {})[v] ?? ''}
                           onChange={(e) => { const val = e.target.value.replace(/[^0-9]/g, ''); setGroups((gs) => gs.map((x, k) => (k === i ? { ...x, stock: { ...(x.stock || {}), [v]: val } } : x))); }} />
                         <input className="in" inputMode="decimal" style={{ width: 90, fontSize: 16 }} placeholder={String(asNumber(price) || '')} value={(g.prices || {})[v] ?? ''}
                           onChange={(e) => { const val = e.target.value; setGroups((gs) => gs.map((x, k) => (k === i ? { ...x, prices: { ...(x.prices || {}), [v]: val } } : x))); }} />
@@ -273,60 +277,60 @@ function ProductEditor({ product, cats, products, api, onClose }) {
               <ValueImages values={valuesOf(g.text)} map={g.imgs || {}} isColor={/لون|الوان|ألوان|color|colour/i.test(g.name || '')} onChange={(m) => setGroups((gs) => gs.map((x, k) => (k === i ? { ...x, imgs: m } : x)))} />
             </React.Fragment>
           ))}
-          {groups.length < 3 && <button type="button" className="btn sm" onClick={() => setGroups((gs) => [...gs, { name: '', text: '', imgs: {}, prices: {}, stock: {} }])}>+ إضافة خيار</button>}
-          {groups.length > 0 && <small className="hint" style={{ marginTop: 10 }}>ملاحظة: المنتج اللي له خيارات لا يصلح كـ Order Bump. لو أكتر من خيار له سعر خاص، بيتطبق الأعلى.</small>}
+          {groups.length < 3 && <button type="button" className="btn sm" onClick={() => setGroups((gs) => [...gs, { name: '', text: '', imgs: {}, prices: {}, stock: {} }])}>{tx('+ إضافة خيار')}</button>}
+          {groups.length > 0 && <small className="hint" style={{ marginTop: 10 }}>{tx('ملاحظة: المنتج اللي له خيارات لا يصلح كـ Order Bump. لو أكتر من خيار له سعر خاص، بيتطبق الأعلى.')}</small>}
         </div>
       )}
 
       {tab === 'offers' && (
         <div>
-          <p className="mut dsc">اعرض خصم لما العميل يشتري أكثر: «اشترِ 2 ووفّر 10%» أو «3 بـ 500». يتحسب السعر من السيرفر.</p>
+          <p className="mut dsc">{tx('اعرض خصم لما العميل يشتري أكثر: «اشترِ 2 ووفّر 10%» أو «3 بـ 500». يتحسب السعر من السيرفر.')}</p>
           {offers.map((o, i) => {
             const demo = o.qty && o.value ? applyOffer(price, parseInt(o.qty, 10) || 0, [o.mode === 'percent' ? { qty: parseInt(o.qty, 10), percent: asNumber(o.value) } : { qty: parseInt(o.qty, 10), total: asNumber(o.value) }]) : null;
             return (
               <div className="row" key={i}>
-                <Field l="العدد"><input className="in num" type="number" min="2" value={o.qty} onChange={(e) => setOffers((os) => os.map((x, k) => (k === i ? { ...x, qty: e.target.value } : x)))} /></Field>
-                <Field l="نوع العرض">
+                <Field l={tx('العدد')}><input className="in num" type="number" min="2" value={o.qty} onChange={(e) => setOffers((os) => os.map((x, k) => (k === i ? { ...x, qty: e.target.value } : x)))} /></Field>
+                <Field l={tx('نوع العرض')}>
                   <select className="in" value={o.mode} onChange={(e) => setOffers((os) => os.map((x, k) => (k === i ? { ...x, mode: e.target.value } : x)))}>
-                    <option value="percent">خصم %</option>
-                    <option value="total">سعر الباقة</option>
+                    <option value="percent">{tx('خصم %')}</option>
+                    <option value="total">{tx('سعر الباقة')}</option>
                   </select>
                 </Field>
-                <Field l={o.mode === 'percent' ? 'نسبة الخصم %' : `سعر الباقة (${cur})`}><input className="in num" type="number" min="0" value={o.value} onChange={(e) => setOffers((os) => os.map((x, k) => (k === i ? { ...x, value: e.target.value } : x)))} /></Field>
-                <Field l="النص (اختياري)"><input className="in" value={o.label} onChange={(e) => setOffers((os) => os.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)))} /></Field>
+                <Field l={o.mode === 'percent' ? tx('نسبة الخصم %') : tx('سعر الباقة ({1})', [cur])}><input className="in num" type="number" min="0" value={o.value} onChange={(e) => setOffers((os) => os.map((x, k) => (k === i ? { ...x, value: e.target.value } : x)))} /></Field>
+                <Field l={tx('النص (اختياري)')}><input className="in" value={o.label} onChange={(e) => setOffers((os) => os.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)))} /></Field>
                 <button type="button" className="btn sm dng" onClick={() => setOffers((os) => os.filter((_, k) => k !== i))}>✕</button>
-                {demo && demo.saved > 0 && <small className="ok" style={{ flexBasis: '100%' }}>الإجمالي {money(demo.total, cur)} — يوفّر العميل {money(demo.saved, cur)}</small>}
+                {demo && demo.saved > 0 && <small className="ok" style={{ flexBasis: '100%' }}>{tx('الإجمالي {1} — يوفّر العميل {2}', [money(demo.total, cur), money(demo.saved, cur)])}</small>}
               </div>
             );
           })}
-          {offers.length < 5 && <button type="button" className="btn sm" onClick={() => setOffers((os) => [...os, { qty: 2, mode: 'percent', value: 10, label: '' }])}>+ إضافة عرض</button>}
+          {offers.length < 5 && <button type="button" className="btn sm" onClick={() => setOffers((os) => [...os, { qty: 2, mode: 'percent', value: 10, label: '' }])}>{tx('+ إضافة عرض')}</button>}
         </div>
       )}
 
       {tab === 'upsell' && (
         <div>
-          <h3>🎁 عرض قبل التأكيد (Order Bump)</h3>
-          <p className="mut dsc">منتج إضافي بخصم يظهر للعميل قبل تأكيد الطلب بضغطة واحدة.</p>
+          <h3>{tx('🎁 عرض قبل التأكيد (Order Bump)')}</h3>
+          <p className="mut dsc">{tx('منتج إضافي بخصم يظهر للعميل قبل تأكيد الطلب بضغطة واحدة.')}</p>
           <div className="fgrid">
-            <Field l="المنتج المقترح">
+            <Field l={tx('المنتج المقترح')}>
               <select className="in" value={up.product_id} onChange={(e) => setUp({ ...up, product_id: e.target.value })}>
-                <option value="">بدون</option>
+                <option value="">{tx('بدون')}</option>
                 {bumpChoices.map((x) => <option key={x.id} value={String(x.id)}>{x.title}</option>)}
               </select>
             </Field>
-            <Field l="نسبة الخصم عليه %"><input className="in num" type="number" min="0" max="90" value={up.percent} onChange={(e) => setUp({ ...up, percent: e.target.value })} /></Field>
-            <Field l="نص العرض (اختياري)" full><input className="in" placeholder="أضف الكريم المناسب بخصم خاص" value={up.text} onChange={(e) => setUp({ ...up, text: e.target.value })} /></Field>
+            <Field l={tx('نسبة الخصم عليه %')}><input className="in num" type="number" min="0" max="90" value={up.percent} onChange={(e) => setUp({ ...up, percent: e.target.value })} /></Field>
+            <Field l={tx('نص العرض (اختياري)')} full><input className="in" placeholder={tx('أضف الكريم المناسب بخصم خاص')} value={up.text} onChange={(e) => setUp({ ...up, text: e.target.value })} /></Field>
           </div>
-          <h3 style={{ marginTop: 18 }}>🔗 منتجات مرتبطة (Cross Selling)</h3>
-          <p className="mut dsc">تظهر في صفحة المنتج وفي السلة تحت «كمّل طلبك بـ».</p>
+          <h3 style={{ marginTop: 18 }}>{tx('🔗 منتجات مرتبطة (Cross Selling)')}</h3>
+          <p className="mut dsc">{tx('تظهر في صفحة المنتج وفي السلة تحت «كمّل طلبك بـ».')}</p>
           <MultiProductPick products={products} value={cross} onChange={setCross} exclude={[selfId]} />
         </div>
       )}
 
       {tab === 'stock' && (
         <div className="fgrid">
-          <Field l="تتبع المخزون" full><div className="tgrow"><Tog on={p.track_stock} set={(v) => set('track_stock', v)} /><span>إيقاف البيع تلقائياً عند نفاد الكمية</span></div></Field>
-          {p.track_stock && <Field l="الكمية المتاحة"><input className="in num" type="number" min="0" value={p.stock_quantity} onChange={(e) => set('stock_quantity', e.target.value)} /></Field>}
+          <Field l={tx('تتبع المخزون')} full><div className="tgrow"><Tog on={p.track_stock} set={(v) => set('track_stock', v)} /><span>{tx('إيقاف البيع تلقائياً عند نفاد الكمية')}</span></div></Field>
+          {p.track_stock && <Field l={tx('الكمية المتاحة')}><input className="in num" type="number" min="0" value={p.stock_quantity} onChange={(e) => set('stock_quantity', e.target.value)} /></Field>}
         </div>
       )}
     </Modal>
@@ -337,6 +341,7 @@ function ProductEditor({ product, cats, products, api, onClose }) {
 const ACTION_LABEL = { insert: ['جديد', '#2f855a'], update: ['تحديث', '#2b6cb0'], skip: ['تخطي', '#718096'], invalid: ['خطأ', '#c53030'] };
 
 function ImportModal({ cats, existing, onClose, onDone }) {
+  const tx = useT();
   const { uid, say } = useDash();
   const [parsed, setParsed] = useState(null);
   const [fileName, setFileName] = useState('');
@@ -366,7 +371,7 @@ function ImportModal({ cats, existing, onClose, onDone }) {
       if (r.error) setErr(r.error);
       setParsed(r);
     } catch (ex) {
-      setErr(ex?.message || 'تعذر قراءة الملف');
+      setErr(ex?.message || tx('تعذر قراءة الملف'));
     }
   };
 
@@ -379,7 +384,7 @@ function ImportModal({ cats, existing, onClose, onDone }) {
       if (mkCats && newCats.length) {
         const base = (cats || []).length;
         const { data, error } = await supabase.from('store_categories').insert(newCats.map((name, i) => ({ store_id: uid, name: name.slice(0, 80), sort_order: base + i + 1, enabled: true }))).select('id, name');
-        if (error) say(`تعذر إنشاء الأقسام: ${error.message}`);
+        if (error) say(tx('تعذر إنشاء الأقسام: {1}', [error.message]));
         else (data || []).forEach((c) => { catIds.set(String(c.name).trim().toLowerCase(), String(c.id)); createdCats += 1; });
       }
       const catOf = (r) => (r.category ? catIds.get(r.category.toLowerCase()) || null : null);
@@ -388,7 +393,7 @@ function ImportModal({ cats, existing, onClose, onDone }) {
       for (let i = 0; i < inserts.length; i += 100) {
         const chunk = inserts.slice(i, i + 100);
         const { error } = await supabase.from('products').insert(chunk);
-        if (error) { failed += chunk.length; say(`تعذر إضافة دفعة: ${error.message}`); } else added += chunk.length;
+        if (error) { failed += chunk.length; say(tx('تعذر إضافة دفعة: {1}', [error.message])); } else added += chunk.length;
       }
       const ups = plan.filter((r) => r.action === 'update');
       for (let i = 0; i < ups.length; i += 10) {
@@ -400,68 +405,68 @@ function ImportModal({ cats, existing, onClose, onDone }) {
         res.forEach((x) => { if (x.error) failed += 1; else updated += 1; });
       }
     } catch (ex) {
-      say(`توقف الاستيراد: ${ex?.message || ''}`);
+      say(tx('توقف الاستيراد: {1}', [ex?.message || '']));
     }
     setBusy(false);
     setResult({ added, updated, failed, createdCats, skipped: cnt.skip, invalid: cnt.invalid });
-    say(`✅ تم: ${added} جديد، ${updated} تحديث`);
+    say(tx('✅ تم: {1} جديد، {2} تحديث', [added, updated]));
     onDone(false);
   };
 
   const todo = cnt.insert + cnt.update;
   return (
     <Modal
-      wide t="استيراد منتجات من Excel" x={() => onClose()}
-      foot={result ? <button type="button" className="btn p" onClick={() => onClose()}>تم</button> : <><button type="button" className="btn" onClick={() => onClose()}>إغلاق</button><button type="button" className="btn p" disabled={busy || !todo} onClick={run}>{busy ? 'جاري الاستيراد...' : `استيراد ${todo} منتج`}</button></>}
+      wide t={tx('استيراد منتجات من Excel')} x={() => onClose()}
+      foot={result ? <button type="button" className="btn p" onClick={() => onClose()}>{tx('تم')}</button> : <><button type="button" className="btn" onClick={() => onClose()}>{tx('إغلاق')}</button><button type="button" className="btn p" disabled={busy || !todo} onClick={run}>{busy ? tx('جاري الاستيراد...') : tx('استيراد {1} منتج', [todo])}</button></>}
     >
       {result ? (
         <div className="pv">
-          <b>✅ انتهى الاستيراد</b>
+          <b>{tx('✅ انتهى الاستيراد')}</b>
           <span>
-            تمت إضافة {result.added} منتج جديد وتحديث {result.updated}.
-            {result.createdCats ? ` وإنشاء ${result.createdCats} قسم جديد.` : ''}
-            {result.skipped ? ` تم تخطي ${result.skipped}.` : ''}
-            {result.invalid ? ` وتجاهل ${result.invalid} صف فيهم أخطاء.` : ''}
-            {result.failed ? ` فشل ${result.failed}، راجع الرسائل وجرّب تاني.` : ''}
+            {tx('تمت إضافة {1} منتج جديد وتحديث {2}.', [result.added, result.updated])}
+            {result.createdCats ? tx(' وإنشاء {1} قسم جديد.', [result.createdCats]) : ''}
+            {result.skipped ? tx(' تم تخطي {1}.', [result.skipped]) : ''}
+            {result.invalid ? tx(' وتجاهل {1} صف فيهم أخطاء.', [result.invalid]) : ''}
+            {result.failed ? tx(' فشل {1}، راجع الرسائل وجرّب تاني.', [result.failed]) : ''}
           </span>
         </div>
       ) : (
         <>
-          <p className="mut dsc">ارفع ملف Excel (.xlsx) أو CSV فيه منتجاتك. العمود الوحيد المطلوب هو «الاسم» (و«السعر» للمنتجات الجديدة). الأعمدة بتتعرّف عليها بالعربي أو الإنجليزي: الاسم، السعر، السعر قبل الخصم، سعر التكلفة، الكمية، الكود، القسم، الصور، الوصف، الحالة.</p>
+          <p className="mut dsc">{tx('ارفع ملف Excel (.xlsx) أو CSV فيه منتجاتك. العمود الوحيد المطلوب هو «الاسم» (و«السعر» للمنتجات الجديدة). الأعمدة بتتعرّف عليها بالعربي أو الإنجليزي: الاسم، السعر، السعر قبل الخصم، سعر التكلفة، الكمية، الكود، القسم، الصور، الوصف، الحالة.')}</p>
           <div className="row">
-            <button type="button" className="btn p" onClick={() => ref.current?.click()}>اختيار ملف Excel أو CSV</button>
-            <button type="button" className="btn" onClick={() => downloadCsvFile('spike-products-template.csv', `﻿${[TEMPLATE_HEAD, ...TEMPLATE_ROWS].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n')}`)}>⬇️ تحميل نموذج جاهز</button>
+            <button type="button" className="btn p" onClick={() => ref.current?.click()}>{tx('اختيار ملف Excel أو CSV')}</button>
+            <button type="button" className="btn" onClick={() => downloadCsvFile('spike-products-template.csv', `﻿${[TEMPLATE_HEAD, ...TEMPLATE_ROWS].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n')}`)}>{tx('⬇️ تحميل نموذج جاهز')}</button>
             <input ref={ref} type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden onChange={onFile} />
           </div>
-          {fileName && <p className="mut dsc">الملف: <b>{fileName}</b></p>}
+          {fileName && <p className="mut dsc">{tx('الملف:')} <b>{fileName}</b></p>}
           {err && <div className="card errbox">⚠️ {err}</div>}
           {parsed && !parsed.error && (
             <>
               <div className="grid3">
-                <Stat label="منتجات جديدة" value={cnt.insert} color="#2f855a" />
-                <Stat label="هتتحدّث" value={cnt.update} color="#2b6cb0" />
-                <Stat label="أخطاء / تخطي" value={cnt.invalid + cnt.skip} color="#c53030" />
+                <Stat label={tx('منتجات جديدة')} value={cnt.insert} color="#2f855a" />
+                <Stat label={tx('هتتحدّث')} value={cnt.update} color="#2b6cb0" />
+                <Stat label={tx('أخطاء / تخطي')} value={cnt.invalid + cnt.skip} color="#c53030" />
               </div>
               <div className="fgrid">
-                <Field l="لو الكود (SKU) موجود عندك بالفعل">
+                <Field l={tx('لو الكود (SKU) موجود عندك بالفعل')}>
                   <select className="in" value={mode} onChange={(e) => setMode(e.target.value)}>
-                    <option value="update">حدّث المنتج الموجود (السعر والكمية وغيرها)</option>
-                    <option value="skip">تخطّاه ومتغيّرش حاجة</option>
-                    <option value="add">أضفه كمنتج جديد برضه</option>
+                    <option value="update">{tx('حدّث المنتج الموجود (السعر والكمية وغيرها)')}</option>
+                    <option value="skip">{tx('تخطّاه ومتغيّرش حاجة')}</option>
+                    <option value="add">{tx('أضفه كمنتج جديد برضه')}</option>
                   </select>
                 </Field>
-                <Field l="الأقسام">
-                  <div className="tgrow"><Tog on={mkCats} set={setMkCats} /><span>{newCats.length ? `إنشاء ${newCats.length} قسم جديد (${newCats.slice(0, 3).join('، ')}${newCats.length > 3 ? '…' : ''})` : 'إنشاء الأقسام الناقصة تلقائياً'}</span></div>
+                <Field l={tx('الأقسام')}>
+                  <div className="tgrow"><Tog on={mkCats} set={setMkCats} /><span>{newCats.length ? tx('إنشاء {1} قسم جديد ({2})', [newCats.length, newCats.slice(0, 3).join(tx('، ')) + (newCats.length > 3 ? '…' : '')]) : tx('إنشاء الأقسام الناقصة تلقائياً')}</span></div>
                 </Field>
               </div>
-              {parsed.ignored.length > 0 && <p className="mut dsc">أعمدة اتجاهلت (مش معروفة): {parsed.ignored.join('، ')}</p>}
-              <p className="mut dsc">في التحديث: الخلايا الفاضية بتتساب زي ما هي، والأسعار والكميات اللي في الملف بس هي اللي بتتغيّر. الصور لازم تكون روابط (https://...).</p>
+              {parsed.ignored.length > 0 && <p className="mut dsc">{tx('أعمدة اتجاهلت (مش معروفة):')} {parsed.ignored.join(tx('، '))}</p>}
+              <p className="mut dsc">{tx('في التحديث: الخلايا الفاضية بتتساب زي ما هي، والأسعار والكميات اللي في الملف بس هي اللي بتتغيّر. الصور لازم تكون روابط (https://...).')}</p>
               <div className="card tw">
                 <table className="tbl">
-                  <thead><tr><th>صف</th><th>الاسم</th><th>السعر</th><th>الكمية</th><th>الكود</th><th>القسم</th><th>الإجراء</th></tr></thead>
+                  <thead><tr><th>{tx('صف')}</th><th>{tx('الاسم')}</th><th>{tx('السعر')}</th><th>{tx('الكمية')}</th><th>{tx('الكود')}</th><th>{tx('القسم')}</th><th>{tx('الإجراء')}</th></tr></thead>
                   <tbody>
                     {plan.slice(0, 100).map((r) => {
-                      const [l, c] = ACTION_LABEL[r.action];
+                      const [l0, c] = ACTION_LABEL[r.action]; const l = tx(l0);
                       return (
                         <tr key={r.line}>
                           <td className="num">{r.line}</td>
@@ -470,13 +475,13 @@ function ImportModal({ cats, existing, onClose, onDone }) {
                           <td className="num">{r.stock ?? '—'}</td>
                           <td className="num">{r.sku || '—'}</td>
                           <td>{r.category || '—'}</td>
-                          <td><Badge c={c}>{l}</Badge>{r.errors.length > 0 && <small className="warn" style={{ display: 'block' }}>{r.errors.join('، ')}</small>}</td>
+                          <td><Badge c={c}>{l}</Badge>{r.errors.length > 0 && <small className="warn" style={{ display: 'block' }}>{r.errors.join(tx('، '))}</small>}</td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
-                {plan.length > 100 && <p className="mut dsc" style={{ padding: 10 }}>معروض أول 100 صف من {plan.length}. الاستيراد هيشمل الكل.</p>}
+                {plan.length > 100 && <p className="mut dsc" style={{ padding: 10 }}>{tx('معروض أول 100 صف من {1}. الاستيراد هيشمل الكل.', [plan.length])}</p>}
               </div>
             </>
           )}
@@ -488,6 +493,7 @@ function ImportModal({ cats, existing, onClose, onDone }) {
 
 /* ====================== كل المنتجات ====================== */
 export function ProductsScreen() {
+  const tx = useT();
   const { say, cur, storeUrl } = useDash();
   const t = useProducts();
   const cats = useTable('store_categories', { order: 'sort_order', asc: true });
@@ -521,13 +527,13 @@ export function ProductsScreen() {
   const dup = async (p) => {
     const row = {};
     PRODUCT_COPY_FIELDS.forEach((k) => { if (p[k] !== undefined) row[k] = p[k]; });
-    row.title = `${p.title} (نسخة)`;
+    row.title = tx('{1} (نسخة)', [p.title]);
     row.status = 'draft';
-    if (await t.insert(row)) say('تم إنشاء نسخة كمسودة');
+    if (await t.insert(row)) say(tx('تم إنشاء نسخة كمسودة'));
   };
   const del = async (p) => {
-    if (!window.confirm(`حذف «${p.title}» نهائياً؟ الطلبات القديمة لن تتأثر.`)) return;
-    if (await t.remove(p.id)) say('تم الحذف');
+    if (!window.confirm(tx('حذف «{1}» نهائياً؟ الطلبات القديمة لن تتأثر.', [p.title]))) return;
+    if (await t.remove(p.id)) say(tx('تم الحذف'));
   };
   const exportCsv = () => downloadCsvFile('products.csv', toCSV(list, [
     { label: 'title', key: 'title' }, { label: 'price', key: 'price' }, { label: 'compare_price', key: 'compare_price' }, { label: 'cost_price', key: 'cost_price' },
@@ -538,28 +544,28 @@ export function ProductsScreen() {
 
   return (
     <>
-      <PageHead title="كل المنتجات" sub={`${t.rows.length} منتج`}>
-        <button type="button" className="btn" onClick={exportCsv}>⬇️ تصدير</button>
-        <button type="button" className="btn" onClick={() => setImp(true)}>⬆️ استيراد Excel</button>
-        <button type="button" className="btn p" onClick={() => setEdit({ _new: true })}>+ منتج جديد</button>
+      <PageHead title={tx('كل المنتجات')} sub={tx('{1} منتج', [t.rows.length])}>
+        <button type="button" className="btn" onClick={exportCsv}>{tx('⬇️ تصدير')}</button>
+        <button type="button" className="btn" onClick={() => setImp(true)}>{tx('⬆️ استيراد Excel')}</button>
+        <button type="button" className="btn p" onClick={() => setEdit({ _new: true })}>{tx('+ منتج جديد')}</button>
       </PageHead>
-      {t.err && <div className="card errbox">⚠️ {t.err}<br /><small>شغّل ملف spike_store_all.sql في Supabase.</small></div>}
-      <Tabs value={st} onChange={(v) => { setSt(v); setPage(1); }} tabs={[['all', 'الكل', counts.all], ['active', 'نشط', counts.active], ['draft', 'مسودة', counts.draft], ['out', 'نفد', counts.out]]} />
+      {t.err && <div className="card errbox">⚠️ {t.err}<br /><small>{tx('شغّل ملف spike_store_all.sql في Supabase.')}</small></div>}
+      <Tabs value={st} onChange={(v) => { setSt(v); setPage(1); }} tabs={[['all', tx('الكل'), counts.all], ['active', tx('نشط'), counts.active], ['draft', tx('مسودة'), counts.draft], ['out', tx('نفد'), counts.out]]} />
       <div className="tl">
-        <input className="in" placeholder="بحث بالاسم أو SKU…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
+        <input className="in" placeholder={tx('بحث بالاسم أو SKU…')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
         <select className="in" style={{ maxWidth: 200 }} value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }}>
-          <option value="">كل الأقسام</option>
+          <option value="">{tx('كل الأقسام')}</option>
           {cats.rows.map((c) => <option key={c.id} value={String(c.id)}>{c.name}</option>)}
         </select>
       </div>
       <div className="card tw">
         {t.loading ? <div className="c"><Spin /></div> : rows.length === 0 ? (
-          <Empty icon="🏷️" t="لا توجد منتجات" d={t.rows.length ? 'جرّب تغيير الفلاتر' : 'أضف أول منتج لمتجرك'}>
-            {!t.rows.length && <button type="button" className="btn p" style={{ marginTop: 12 }} onClick={() => setEdit({ _new: true })}>+ أضف منتجاً</button>}
+          <Empty icon="🏷️" t={tx('لا توجد منتجات')} d={t.rows.length ? tx('جرّب تغيير الفلاتر') : tx('أضف أول منتج لمتجرك')}>
+            {!t.rows.length && <button type="button" className="btn p" style={{ marginTop: 12 }} onClick={() => setEdit({ _new: true })}>{tx('+ أضف منتجاً')}</button>}
           </Empty>
         ) : (
           <table className="tbl">
-            <thead><tr><th>المنتج</th><th>السعر</th><th>المخزون</th><th>القسم</th><th>الحالة</th><th /></tr></thead>
+            <thead><tr><th>{tx('المنتج')}</th><th>{tx('السعر')}</th><th>{tx('المخزون')}</th><th>{tx('القسم')}</th><th>{tx('الحالة')}</th><th /></tr></thead>
             <tbody>
               {rows.map((p) => {
                 const img = Array.isArray(p.images) ? p.images[0] : '';
@@ -569,18 +575,18 @@ export function ProductsScreen() {
                     <td>
                       <div className="imgin">
                         {img ? <img src={img} alt="" className="thumb" /> : <span className="thumb ph">🖼️</span>}
-                        <div><b>{p.title}</b>{p.sku && <small className="num">{p.sku}</small>}{p.featured && <small>⭐ مميز</small>}</div>
+                        <div><b>{p.title}</b>{p.sku && <small className="num">{p.sku}</small>}{p.featured && <small>{tx('⭐ مميز')}</small>}</div>
                       </div>
                     </td>
                     <td className="num"><b>{money(p.price, cur)}</b>{saleActive(p) && <small style={{ textDecoration: 'line-through' }}>{money(p.compare_price, cur)}</small>}</td>
-                    <td className="num">{s === null ? <span className="mut">غير محدود</span> : s <= 0 ? <Badge c="#c53030">نفد</Badge> : s <= 5 ? <Badge c="#b7791f">{s}</Badge> : s}</td>
+                    <td className="num">{s === null ? <span className="mut">{tx('غير محدود')}</span> : s <= 0 ? <Badge c="#c53030">{tx('نفد')}</Badge> : s <= 5 ? <Badge c="#b7791f">{s}</Badge> : s}</td>
                     <td>{cats.rows.find((c) => String(c.id) === String(p.category_id))?.name || <span className="mut">—</span>}</td>
                     <td><Tog on={(p.status || 'active') === 'active'} set={(v) => t.update(p.id, { status: v ? 'active' : 'draft' })} /></td>
                     <td className="acts">
-                      {storeUrl && (p.status || 'active') === 'active' && <a className="btn sm" href={`${storeUrl}/p/${p.id}`} target="_blank" rel="noreferrer">عرض</a>}
-                      <button type="button" className="btn sm" onClick={() => setEdit(p)}>تعديل</button>
-                      <button type="button" className="btn sm" onClick={() => dup(p)}>نسخ</button>
-                      <button type="button" className="btn sm dng" onClick={() => del(p)}>حذف</button>
+                      {storeUrl && (p.status || 'active') === 'active' && <a className="btn sm" href={`${storeUrl}/p/${p.id}`} target="_blank" rel="noreferrer">{tx('عرض')}</a>}
+                      <button type="button" className="btn sm" onClick={() => setEdit(p)}>{tx('تعديل')}</button>
+                      <button type="button" className="btn sm" onClick={() => dup(p)}>{tx('نسخ')}</button>
+                      <button type="button" className="btn sm dng" onClick={() => del(p)}>{tx('حذف')}</button>
                     </td>
                   </tr>
                 );
@@ -598,6 +604,7 @@ export function ProductsScreen() {
 
 /* ====================== المخزون ====================== */
 export function InventoryScreen() {
+  const tx = useT();
   const { say } = useDash();
   const t = useProducts();
   const [f, setF] = useState('all');
@@ -621,24 +628,24 @@ export function InventoryScreen() {
   const setStock = async (p, n) => {
     const v = Math.max(0, parseInt(n, 10) || 0);
     if (v === (Number(p.stock_quantity) || 0)) return;
-    if (await t.update(p.id, { stock_quantity: v })) say(`تم تحديث مخزون «${p.title}»`);
+    if (await t.update(p.id, { stock_quantity: v })) say(tx('تم تحديث مخزون «{1}»', [p.title]));
   };
 
   return (
     <>
-      <PageHead title="المخزون" sub="تعديل سريع للكميات" />
+      <PageHead title={tx('المخزون')} sub={tx('تعديل سريع للكميات')} />
       <div className="grid4">
-        <Stat label="إجمالي القطع" value={units.toLocaleString('en-US')} />
-        <Stat label="قيمة المخزون (بالتكلفة)" value={money(value)} color="var(--b)" />
-        <Stat label="مخزون منخفض (≤5)" value={low.length} color="#b7791f" />
-        <Stat label="نفد" value={out.length} color="#c53030" />
+        <Stat label={tx('إجمالي القطع')} value={units.toLocaleString('en-US')} />
+        <Stat label={tx('قيمة المخزون (بالتكلفة)')} value={money(value)} color="var(--b)" />
+        <Stat label={tx('مخزون منخفض (≤5)')} value={low.length} color="#b7791f" />
+        <Stat label={tx('نفد')} value={out.length} color="#c53030" />
       </div>
-      <Tabs value={f} onChange={setF} tabs={[['all', 'الكل', t.rows.length], ['low', 'منخفض', low.length], ['out', 'نفد', out.length], ['untracked', 'غير متتبَّع', t.rows.length - tracked.length]]} />
-      <div className="tl"><input className="in" placeholder="بحث…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+      <Tabs value={f} onChange={setF} tabs={[['all', tx('الكل'), t.rows.length], ['low', tx('منخفض'), low.length], ['out', tx('نفد'), out.length], ['untracked', tx('غير متتبَّع'), t.rows.length - tracked.length]]} />
+      <div className="tl"><input className="in" placeholder={tx('بحث…')} value={q} onChange={(e) => setQ(e.target.value)} /></div>
       <div className="card tw">
-        {t.loading ? <div className="c"><Spin /></div> : list.length === 0 ? <Empty icon="📦" t="لا توجد منتجات في هذا الفلتر" /> : (
+        {t.loading ? <div className="c"><Spin /></div> : list.length === 0 ? <Empty icon="📦" t={tx('لا توجد منتجات في هذا الفلتر')} /> : (
           <table className="tbl">
-            <thead><tr><th>المنتج</th><th>تتبع</th><th>الكمية</th></tr></thead>
+            <thead><tr><th>{tx('المنتج')}</th><th>{tx('تتبع')}</th><th>{tx('الكمية')}</th></tr></thead>
             <tbody>
               {list.map((p) => {
                 const cur = vals[p.id] ?? (Number(p.stock_quantity) || 0);
@@ -647,7 +654,7 @@ export function InventoryScreen() {
                     <td><b>{p.title}</b>{p.sku && <small className="num">{p.sku}</small>}</td>
                     <td><Tog on={p.track_stock !== false} set={(v) => t.update(p.id, { track_stock: v })} /></td>
                     <td>
-                      {p.track_stock === false ? <span className="mut">غير محدود</span> : (
+                      {p.track_stock === false ? <span className="mut">{tx('غير محدود')}</span> : (
                         <span className="stk">
                           <button type="button" onClick={() => setStock(p, (Number(p.stock_quantity) || 0) - 1)}>−</button>
                           <input
@@ -673,6 +680,7 @@ export function InventoryScreen() {
 
 /* ====================== عروض الفلاش ====================== */
 export function FlashScreen() {
+  const tx = useT();
   const { say, cur } = useDash();
   const t = useProducts();
   const [pid, setPid] = useState('');
@@ -686,55 +694,55 @@ export function FlashScreen() {
   const newPrice = p ? Math.round((Number(p.price) || 0) * (1 - pct / 100)) : 0;
 
   const start = async () => {
-    if (!p) { say('اختر منتجاً'); return; }
-    if (!(pct >= 1 && pct <= 90)) { say('الخصم من 1% إلى 90%'); return; }
-    if (new Date(ends).getTime() <= Date.now()) { say('اختر وقت انتهاء في المستقبل'); return; }
+    if (!p) { say(tx('اختر منتجاً')); return; }
+    if (!(pct >= 1 && pct <= 90)) { say(tx('الخصم من 1% إلى 90%')); return; }
+    if (new Date(ends).getTime() <= Date.now()) { say(tx('اختر وقت انتهاء في المستقبل')); return; }
     const regular = saleActive(p) ? Number(p.compare_price) : Number(p.price);
     setBusy(true);
     const ok = await t.update(p.id, { compare_price: regular, price: Math.round(regular * (1 - pct / 100)), sale_ends_at: ends });
     setBusy(false);
-    if (ok) { say('🔥 بدأ عرض الفلاش'); setPid(''); }
+    if (ok) { say(tx('🔥 بدأ عرض الفلاش')); setPid(''); }
   };
   const end = async (x) => {
-    if (await t.update(x.id, { price: Number(x.compare_price) || Number(x.price), compare_price: null, sale_ends_at: null })) say('تم إنهاء العرض وعاد السعر الأصلي');
+    if (await t.update(x.id, { price: Number(x.compare_price) || Number(x.price), compare_price: null, sale_ends_at: null })) say(tx('تم إنهاء العرض وعاد السعر الأصلي'));
   };
-  const clean = async (x) => { if (await t.update(x.id, { compare_price: null, sale_ends_at: null })) say('تم التنظيف'); };
+  const clean = async (x) => { if (await t.update(x.id, { compare_price: null, sale_ends_at: null })) say(tx('تم التنظيف')); };
 
   return (
     <>
-      <PageHead title="عروض الفلاش" sub="خصم لفترة محدودة بعدّاد تنازلي" />
+      <PageHead title={tx('عروض الفلاش')} sub={tx('خصم لفترة محدودة بعدّاد تنازلي')} />
       <div className="two">
         <div className="card">
-          <h3>🔥 ابدأ عرضاً جديداً</h3>
-          <Field l="المنتج">
+          <h3>{tx('🔥 ابدأ عرضاً جديداً')}</h3>
+          <Field l={tx('المنتج')}>
             <select className="in" value={pid} onChange={(e) => setPid(e.target.value)}>
-              <option value="">اختر منتجاً</option>
+              <option value="">{tx('اختر منتجاً')}</option>
               {t.rows.filter((x) => (x.status || 'active') === 'active').map((x) => <option key={x.id} value={String(x.id)}>{x.title} — {money(x.price, cur)}</option>)}
             </select>
           </Field>
           <div className="fgrid">
-            <Field l="نسبة الخصم %"><input className="in num" type="number" min="1" max="90" value={pct} onChange={(e) => setPct(Number(e.target.value) || 0)} /></Field>
-            <Field l="ينتهي في"><input className="in num" type="datetime-local" value={toLocalInput(ends)} onChange={(e) => setEnds(fromLocalInput(e.target.value) || ends)} /></Field>
+            <Field l={tx('نسبة الخصم %')}><input className="in num" type="number" min="1" max="90" value={pct} onChange={(e) => setPct(Number(e.target.value) || 0)} /></Field>
+            <Field l={tx('ينتهي في')}><input className="in num" type="datetime-local" value={toLocalInput(ends)} onChange={(e) => setEnds(fromLocalInput(e.target.value) || ends)} /></Field>
           </div>
-          {p && <div className="pv"><b>{p.title}</b><span>السعر الحالي {money(saleActive(p) ? p.compare_price : p.price, cur)} ← السعر في العرض <b className="ok">{money(newPrice, cur)}</b></span></div>}
-          <button type="button" className="btn p" style={{ marginTop: 12 }} disabled={busy || !p} onClick={start}>{busy ? '...' : 'بدء العرض'}</button>
-          <small className="hint">لما العرض ينتهي يرجع السعر تلقائياً لسعره الأصلي.</small>
+          {p && <div className="pv"><b>{p.title}</b><span>{tx('السعر الحالي {1} ← السعر في العرض', [money(saleActive(p) ? p.compare_price : p.price, cur)])} <b className="ok">{money(newPrice, cur)}</b></span></div>}
+          <button type="button" className="btn p" style={{ marginTop: 12 }} disabled={busy || !p} onClick={start}>{busy ? '...' : tx('بدء العرض')}</button>
+          <small className="hint">{tx('لما العرض ينتهي يرجع السعر تلقائياً لسعره الأصلي.')}</small>
         </div>
         <div className="card">
-          <h3>العروض الجارية <small>{active.length}</small></h3>
-          {active.length === 0 ? <Empty icon="⏳" t="لا توجد عروض جارية" /> : active.map((x) => (
+          <h3>{tx('العروض الجارية')} <small>{active.length}</small></h3>
+          {active.length === 0 ? <Empty icon="⏳" t={tx('لا توجد عروض جارية')} /> : active.map((x) => (
             <div className="pls" key={x.id}>
-              <p><b>{x.title}</b><small>{money(x.price, cur)} بدل {money(x.compare_price, cur)} · ينتهي {fdate(x.sale_ends_at)}</small></p>
-              <button type="button" className="btn sm dng" onClick={() => end(x)}>إنهاء</button>
+              <p><b>{x.title}</b><small>{tx('{1} بدل {2} · ينتهي {3}', [money(x.price, cur), money(x.compare_price, cur), fdate(x.sale_ends_at)])}</small></p>
+              <button type="button" className="btn sm dng" onClick={() => end(x)}>{tx('إنهاء')}</button>
             </div>
           ))}
           {expired.length > 0 && (
             <>
-              <h3 style={{ marginTop: 18 }}>عروض منتهية <small>{expired.length}</small></h3>
+              <h3 style={{ marginTop: 18 }}>{tx('عروض منتهية')} <small>{expired.length}</small></h3>
               {expired.map((x) => (
                 <div className="pls" key={x.id}>
-                  <p><b>{x.title}</b><small>انتهى {fday(x.sale_ends_at)} — السعر رجع {money(x.compare_price, cur)}</small></p>
-                  <button type="button" className="btn sm" onClick={() => clean(x)}>تنظيف</button>
+                  <p><b>{x.title}</b><small>{tx('انتهى {1} — السعر رجع {2}', [fday(x.sale_ends_at), money(x.compare_price, cur)])}</small></p>
+                  <button type="button" className="btn sm" onClick={() => clean(x)}>{tx('تنظيف')}</button>
                 </div>
               ))}
             </>
@@ -747,26 +755,27 @@ export function FlashScreen() {
 
 /* ====================== الأقسام ====================== */
 export function CategoriesScreen() {
+  const tx = useT();
   const prods = useProducts();
   const count = (id) => prods.rows.filter((p) => String(p.category_id || '') === String(id)).length;
   return (
     <Crud
-      table="store_categories" noun="قسم" title="الأقسام" order="sort_order" asc
-      desc="الأقسام تظهر في الصفحة الرئيسية وتسمح للعميل بتصفية المنتجات."
+      table="store_categories" noun={tx('قسم')} title={tx('الأقسام')} order="sort_order" asc
+      desc={tx('الأقسام تظهر في الصفحة الرئيسية وتسمح للعميل بتصفية المنتجات.')}
       search={(r) => r.name}
       defaults={{ enabled: true, sort_order: 0 }}
       toggleKey="enabled"
       columns={[
-        { l: 'القسم', render: (r) => <div className="imgin">{r.image ? <img src={r.image} alt="" className="thumb" /> : <span className="thumb ph">🗂️</span>}<b>{r.name}</b></div> },
-        { l: 'المنتجات', render: (r) => <span className="num">{count(r.id)}</span> },
-        { l: 'الترتيب', render: (r) => <span className="num">{r.sort_order}</span> },
+        { l: tx('القسم'), render: (r) => <div className="imgin">{r.image ? <img src={r.image} alt="" className="thumb" /> : <span className="thumb ph">🗂️</span>}<b>{r.name}</b></div> },
+        { l: tx('المنتجات'), render: (r) => <span className="num">{count(r.id)}</span> },
+        { l: tx('الترتيب'), render: (r) => <span className="num">{r.sort_order}</span> },
       ]}
       fields={[
-        { k: 'name', l: 'اسم القسم', full: true },
-        { k: 'image', l: 'صورة القسم', type: 'image', folder: 'categories' },
-        { k: 'sort_order', l: 'الترتيب (الأصغر أولاً)', type: 'number' },
+        { k: 'name', l: tx('اسم القسم'), full: true },
+        { k: 'image', l: tx('صورة القسم'), type: 'image', folder: 'categories' },
+        { k: 'sort_order', l: tx('الترتيب (الأصغر أولاً)'), type: 'number' },
       ]}
-      validate={(e) => (String(e.name || '').trim().length < 2 ? 'اكتب اسم القسم' : '')}
+      validate={(e) => (String(e.name || '').trim().length < 2 ? tx('اكتب اسم القسم') : '')}
       transform={(e) => ({ ...e, name: String(e.name).trim(), sort_order: Number(e.sort_order) || 0 })}
     />
   );
@@ -774,6 +783,7 @@ export function CategoriesScreen() {
 
 /* ====================== التقييمات ====================== */
 export function ReviewsScreen() {
+  const tx = useT();
   const { say } = useDash();
   const t = useTable('store_reviews', { order: 'created_at', limit: 1000 });
   const prods = useProducts();
@@ -783,39 +793,39 @@ export function ReviewsScreen() {
   const counts = { all: t.rows.length, pending: 0, approved: 0, hidden: 0 };
   t.rows.forEach((r) => { counts[r.status] = (counts[r.status] || 0) + 1; });
   const list = t.rows.filter((r) => f === 'all' || r.status === f);
-  const pname = (id) => prods.rows.find((p) => String(p.id) === String(id))?.title || 'المتجر عموماً';
+  const pname = (id) => prods.rows.find((p) => String(p.id) === String(id))?.title || tx('المتجر عموماً');
   const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
 
   const saveAdd = async () => {
     const name = String(add.name || '').trim();
-    if (name.length < 2) { say('اكتب اسم العميل'); return; }
-    if (!String(add.comment || '').trim()) { say('اكتب نص التقييم'); return; }
+    if (name.length < 2) { say(tx('اكتب اسم العميل')); return; }
+    if (!String(add.comment || '').trim()) { say(tx('اكتب نص التقييم')); return; }
     const ok = await t.insert({ customer_name: name, rating: Number(add.rating) || 5, comment: String(add.comment).trim(), product_id: add.product_id || null, status: 'approved', source: 'merchant' });
-    if (ok) { setAdd(null); say('✅ تمت الإضافة'); }
+    if (ok) { setAdd(null); say(tx('✅ تمت الإضافة')); }
   };
 
   return (
     <>
-      <PageHead title="التقييمات" sub={`${counts.pending} بانتظار المراجعة`}>
-        <button type="button" className="btn p" onClick={() => setAdd({ name: '', rating: 5, comment: '', product_id: '' })}>+ إضافة تقييم</button>
+      <PageHead title={tx('التقييمات')} sub={tx('{1} بانتظار المراجعة', [counts.pending])}>
+        <button type="button" className="btn p" onClick={() => setAdd({ name: '', rating: 5, comment: '', product_id: '' })}>{tx('+ إضافة تقييم')}</button>
       </PageHead>
       {t.err && <div className="card errbox">⚠️ {t.err}</div>}
-      <Tabs value={f} onChange={setF} tabs={[['pending', 'قيد المراجعة', counts.pending], ['approved', 'معتمد', counts.approved || 0], ['hidden', 'مخفي', counts.hidden || 0], ['all', 'الكل', counts.all]]} />
+      <Tabs value={f} onChange={setF} tabs={[['pending', tx('قيد المراجعة'), counts.pending], ['approved', tx('معتمد'), counts.approved || 0], ['hidden', tx('مخفي'), counts.hidden || 0], ['all', tx('الكل'), counts.all]]} />
       <div className="card tw">
-        {t.loading ? <div className="c"><Spin /></div> : list.length === 0 ? <Empty icon="⭐" t="لا توجد تقييمات هنا" d="التقييمات الجديدة من العملاء تظهر هنا للموافقة عليها" /> : (
+        {t.loading ? <div className="c"><Spin /></div> : list.length === 0 ? <Empty icon="⭐" t={tx('لا توجد تقييمات هنا')} d={tx('التقييمات الجديدة من العملاء تظهر هنا للموافقة عليها')} /> : (
           <table className="tbl">
-            <thead><tr><th>العميل</th><th>التقييم</th><th>المنتج</th><th>التاريخ</th><th /></tr></thead>
+            <thead><tr><th>{tx('العميل')}</th><th>{tx('التقييم')}</th><th>{tx('المنتج')}</th><th>{tx('التاريخ')}</th><th /></tr></thead>
             <tbody>
               {list.map((r) => (
                 <tr key={r.id}>
-                  <td><b>{r.customer_name}</b>{r.source === 'merchant' && <small>أضفته أنت</small>}</td>
+                  <td><b>{r.customer_name}</b>{r.source === 'merchant' && <small>{tx('أضفته أنت')}</small>}</td>
                   <td style={{ maxWidth: 320 }}><span style={{ color: '#e08f4f' }}>{stars(r.rating)}</span><small style={{ color: 'var(--ink)' }}>{r.comment}</small></td>
                   <td>{pname(r.product_id)}</td>
                   <td>{fday(r.created_at)}</td>
                   <td className="acts">
-                    {r.status !== 'approved' && <button type="button" className="btn sm p" onClick={() => t.update(r.id, { status: 'approved' })}>اعتماد</button>}
-                    {r.status !== 'hidden' && <button type="button" className="btn sm" onClick={() => t.update(r.id, { status: 'hidden' })}>إخفاء</button>}
-                    <button type="button" className="btn sm dng" onClick={async () => { if (window.confirm('حذف التقييم؟')) t.remove(r.id); }}>حذف</button>
+                    {r.status !== 'approved' && <button type="button" className="btn sm p" onClick={() => t.update(r.id, { status: 'approved' })}>{tx('اعتماد')}</button>}
+                    {r.status !== 'hidden' && <button type="button" className="btn sm" onClick={() => t.update(r.id, { status: 'hidden' })}>{tx('إخفاء')}</button>}
+                    <button type="button" className="btn sm dng" onClick={async () => { if (window.confirm(tx('حذف التقييم؟'))) t.remove(r.id); }}>{tx('حذف')}</button>
                   </td>
                 </tr>
               ))}
@@ -824,23 +834,23 @@ export function ReviewsScreen() {
         )}
       </div>
       {add && (
-        <Modal t="إضافة تقييم" x={() => setAdd(null)} foot={<><button type="button" className="btn" onClick={() => setAdd(null)}>إلغاء</button><button type="button" className="btn p" onClick={saveAdd}>حفظ</button></>}>
+        <Modal t={tx('إضافة تقييم')} x={() => setAdd(null)} foot={<><button type="button" className="btn" onClick={() => setAdd(null)}>{tx('إلغاء')}</button><button type="button" className="btn p" onClick={saveAdd}>{tx('حفظ')}</button></>}>
           <div className="fgrid">
-            <Field l="اسم العميل"><input className="in" value={add.name} onChange={(e) => setAdd({ ...add, name: e.target.value })} /></Field>
-            <Field l="التقييم">
+            <Field l={tx('اسم العميل')}><input className="in" value={add.name} onChange={(e) => setAdd({ ...add, name: e.target.value })} /></Field>
+            <Field l={tx('التقييم')}>
               <select className="in" value={add.rating} onChange={(e) => setAdd({ ...add, rating: e.target.value })}>
                 {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{stars(n)}</option>)}
               </select>
             </Field>
-            <Field l="المنتج" full>
+            <Field l={tx('المنتج')} full>
               <select className="in" value={add.product_id} onChange={(e) => setAdd({ ...add, product_id: e.target.value })}>
-                <option value="">المتجر عموماً</option>
+                <option value="">{tx('المتجر عموماً')}</option>
                 {prods.rows.map((p) => <option key={p.id} value={String(p.id)}>{p.title}</option>)}
               </select>
             </Field>
-            <Field l="نص التقييم" full><textarea className="in ta" rows={3} value={add.comment} onChange={(e) => setAdd({ ...add, comment: e.target.value })} /></Field>
+            <Field l={tx('نص التقييم')} full><textarea className="in ta" rows={3} value={add.comment} onChange={(e) => setAdd({ ...add, comment: e.target.value })} /></Field>
           </div>
-          <small className="hint">أضف فقط تقييمات حقيقية من عملائك (مثلاً من رسائل واتساب).</small>
+          <small className="hint">{tx('أضف فقط تقييمات حقيقية من عملائك (مثلاً من رسائل واتساب).')}</small>
         </Modal>
       )}
     </>
@@ -849,6 +859,7 @@ export function ReviewsScreen() {
 
 /* ====================== Product Feed ====================== */
 export function FeedScreen() {
+  const tx = useT();
   const { slug, origin } = useDash();
   const prods = useProducts();
   const base = slug && origin ? `${origin}/api/feed/${slug}` : '';
@@ -856,22 +867,22 @@ export function FeedScreen() {
   const missing = prods.rows.filter((p) => (p.status || 'active') === 'active' && !(Array.isArray(p.images) && p.images[0]));
   return (
     <ConfigForm
-      section="feed" title="Product Feed" desc="رابط يقرأه Google Merchant و Meta Catalog و TikTok Catalog ويحدّث منتجاتك تلقائياً."
+      section="feed" title="Product Feed" desc={tx('رابط يقرأه Google Merchant و Meta Catalog و TikTok Catalog ويحدّث منتجاتك تلقائياً.')}
       fields={[
-        { k: 'brand', l: 'اسم العلامة التجارية', ph: 'اسم متجرك' },
-        { k: 'condition', l: 'حالة المنتجات', type: 'select', options: [['new', 'جديد'], ['refurbished', 'مجدد'], ['used', 'مستعمل']] },
-        { k: 'google_category', l: 'تصنيف جوجل (اختياري)', ph: 'Apparel & Accessories > Clothing', full: true },
-        { k: 'include_out_of_stock', l: 'المنتجات النافدة', type: 'toggle', text: 'تضمين المنتجات النافدة (بحالة out of stock)' },
+        { k: 'brand', l: tx('اسم العلامة التجارية'), ph: tx('اسم متجرك') },
+        { k: 'condition', l: tx('حالة المنتجات'), type: 'select', options: [['new', tx('جديد')], ['refurbished', tx('مجدد')], ['used', tx('مستعمل')]] },
+        { k: 'google_category', l: tx('تصنيف جوجل (اختياري)'), ph: 'Apparel & Accessories > Clothing', full: true },
+        { k: 'include_out_of_stock', l: tx('المنتجات النافدة'), type: 'toggle', text: tx('تضمين المنتجات النافدة (بحالة out of stock)') },
       ]}
     >
       {() => (
         <div style={{ marginTop: 16 }}>
-          <h3>🔗 الروابط</h3>
+          <h3>{tx('🔗 الروابط')}</h3>
           <Field l="Google Merchant / Meta (XML)"><LinkBox url={base} /></Field>
-          <Field l="ملف CSV (للمنصات التي تقبله)"><LinkBox url={base ? `${base}?format=csv` : ''} /></Field>
+          <Field l={tx('ملف CSV (للمنصات التي تقبله)')}><LinkBox url={base ? `${base}?format=csv` : ''} /></Field>
           <div className="pv" style={{ marginTop: 10 }}>
-            <span>✅ <b className="num">{ok.length}</b> منتج جاهز للنشر في الفيد</span>
-            {missing.length > 0 && <span className="warn">⚠️ {missing.length} منتج بدون صورة لن يظهر: {missing.slice(0, 3).map((p) => p.title).join('، ')}{missing.length > 3 ? '…' : ''}</span>}
+            <span>✅ <b className="num">{ok.length}</b> {tx('منتج جاهز للنشر في الفيد')}</span>
+            {missing.length > 0 && <span className="warn">{tx('⚠️ {1} منتج بدون صورة لن يظهر:', [missing.length])} {missing.slice(0, 3).map((p) => p.title).join(tx('، '))}{missing.length > 3 ? '…' : ''}</span>}
           </div>
         </div>
       )}
@@ -881,22 +892,23 @@ export function FeedScreen() {
 
 /* ====================== كتالوج سبايك ====================== */
 export function CatalogScreen() {
+  const tx = useT();
   const { storeUrl } = useDash();
   const url = storeUrl ? `${storeUrl}/catalog` : '';
   return (
     <ConfigForm
-      section="catalog" title="كتالوج سبايك" desc="صفحة كتالوج منظمة بكل منتجاتك تشاركها مع عملائك على واتساب أو تطبعها."
+      section="catalog" title={tx('كتالوج سبايك')} desc={tx('صفحة كتالوج منظمة بكل منتجاتك تشاركها مع عملائك على واتساب أو تطبعها.')}
       fields={[
-        { k: 'title', l: 'عنوان الكتالوج', full: true },
-        { k: 'show_prices', l: 'الأسعار', type: 'toggle', text: 'إظهار الأسعار في الكتالوج' },
-        { k: 'wa_button', l: 'واتساب', type: 'toggle', text: 'زر «اطلب عبر واتساب» أمام كل منتج' },
+        { k: 'title', l: tx('عنوان الكتالوج'), full: true },
+        { k: 'show_prices', l: tx('الأسعار'), type: 'toggle', text: tx('إظهار الأسعار في الكتالوج') },
+        { k: 'wa_button', l: tx('واتساب'), type: 'toggle', text: tx('زر «اطلب عبر واتساب» أمام كل منتج') },
       ]}
     >
       {() => (
         <div style={{ marginTop: 16 }}>
-          <h3>🔗 رابط الكتالوج</h3>
+          <h3>{tx('🔗 رابط الكتالوج')}</h3>
           <LinkBox url={url} />
-          <small className="hint">الكتالوج يعرض المنتجات النشطة فقط ويتحدث تلقائياً. يمكن طباعته كـ PDF من المتصفح.</small>
+          <small className="hint">{tx('الكتالوج يعرض المنتجات النشطة فقط ويتحدث تلقائياً. يمكن طباعته كـ PDF من المتصفح.')}</small>
         </div>
       )}
     </ConfigForm>

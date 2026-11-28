@@ -1,10 +1,13 @@
 'use client';
+import { useT } from '../I18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useDash } from './ui';
+import { trNow } from '../../lib/i18n';
 
 /* قراءة وكتابة جدول مرتبط بالمتجر. كل التعديلات تتحفظ في Supabase فوراً ثم تتحدث الواجهة. */
 export function useTable(table, { order = 'created_at', asc = false, limit = 1000, filter, gte } = {}) {
+  const tx = useT();
   const { uid, say } = useDash();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,19 +32,19 @@ export function useTable(table, { order = 'created_at', asc = false, limit = 100
 
   const insert = async (row) => {
     const { data, error } = await supabase.from(table).insert([{ ...row, store_id: uid }]).select().single();
-    if (error) { say(`تعذر الحفظ: ${error.message}`); return null; }
+    if (error) { say(tx('تعذر الحفظ: {1}', [error.message])); return null; }
     setRows((r) => [data, ...r]);
     return data;
   };
   const update = async (id, patch) => {
     const { data, error } = await supabase.from(table).update(patch).eq('id', id).eq('store_id', uid).select().single();
-    if (error) { say(`تعذر الحفظ: ${error.message}`); return null; }
+    if (error) { say(tx('تعذر الحفظ: {1}', [error.message])); return null; }
     setRows((r) => r.map((x) => (x.id === id ? data : x)));
     return data;
   };
   const remove = async (id) => {
     const { error } = await supabase.from(table).delete().eq('id', id).eq('store_id', uid);
-    if (error) { say(`تعذر الحذف: ${error.message}`); return false; }
+    if (error) { say(tx('تعذر الحذف: {1}', [error.message])); return false; }
     setRows((r) => r.filter((x) => x.id !== id));
     return true;
   };
@@ -55,10 +58,10 @@ export async function api(path, body) {
   try {
     const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body || {}) });
     const json = await res.json().catch(() => ({}));
-    if (!res.ok && !json.error) json.error = `خطأ ${res.status}`;
+    if (!res.ok && !json.error) json.error = trNow('خطأ {1}', [res.status]);
     return json;
   } catch (e) {
-    return { ok: false, error: 'تعذر الاتصال بالسيرفر' };
+    return { ok: false, error: trNow('تعذر الاتصال بالسيرفر') };
   }
 }
 
@@ -90,8 +93,8 @@ export function setCompress(on) {
 
 /* رفع ملف إلى bucket اسمه store-assets داخل مجلد المتجر */
 export async function uploadAsset(uid, original, folder = 'misc') {
-  if (!original) throw new Error('لم يتم اختيار ملف');
-  if (original.size > 12 * 1024 * 1024) throw new Error('الحد الأقصى لحجم الملف 12MB');
+  if (!original) throw new Error(trNow('لم يتم اختيار ملف'));
+  if (original.size > 12 * 1024 * 1024) throw new Error(trNow('الحد الأقصى لحجم الملف 12MB'));
   const file = getCompress() ? await compressImage(original) : original;
   const ext = ((file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5)) || 'png';
   const path = `${uid}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
@@ -122,13 +125,13 @@ export function useProducts() {
 
 /* رفع فيديو الـ 360° (بدون ضغط). الحد 25MB، وكمان لازم يكون أقل من حد التخزين في Supabase على خطتك (الافتراضي 50MB). */
 export async function uploadVideo(uid, file, folder = 'spin') {
-  if (!file) throw new Error('لم يتم اختيار ملف');
-  if (!/^video\/(mp4|webm|quicktime)$/.test(file.type)) throw new Error('الفيديو لازم يكون MP4 أو WebM');
-  if (file.size > 25 * 1024 * 1024) throw new Error('الحد الأقصى لحجم الفيديو 25MB. قلّل المدة (3-6 ثواني) أو الدقة (720px).');
+  if (!file) throw new Error(trNow('لم يتم اختيار ملف'));
+  if (!/^video\/(mp4|webm|quicktime)$/.test(file.type)) throw new Error(trNow('الفيديو لازم يكون MP4 أو WebM'));
+  if (file.size > 25 * 1024 * 1024) throw new Error(trNow('الحد الأقصى لحجم الفيديو 25MB. قلّل المدة (3-6 ثواني) أو الدقة (720px).'));
   const ext = file.type === 'video/webm' ? 'webm' : file.type === 'video/quicktime' ? 'mov' : 'mp4';
   const path = `${uid}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await supabase.storage.from('store-assets').upload(path, file, { cacheControl: '31536000', upsert: false, contentType: file.type });
-  if (error) throw new Error(/size|exceed|large/i.test(error.message) ? 'الفيديو أكبر من حد التخزين المسموح في Supabase. صغّره وجرب تاني.' : error.message);
+  if (error) throw new Error(/size|exceed|large/i.test(error.message) ? trNow('الفيديو أكبر من حد التخزين المسموح في Supabase. صغّره وجرب تاني.') : error.message);
   const { data } = supabase.storage.from('store-assets').getPublicUrl(path);
   return { url: data.publicUrl, path, size: file.size };
 }

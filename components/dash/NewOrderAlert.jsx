@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../I18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useDash } from './ui';
@@ -9,6 +10,7 @@ const getPref = () => { try { return localStorage.getItem(LS) !== '0'; } catch {
 
 /* تنبيه لحظي بالطلبات الجديدة: صوت + كارت منبثق + عنوان التبويب. يعمل بالـ Realtime مع فحص احتياطي كل 30 ثانية. */
 export default function NewOrderAlert() {
+  const tx = useT();
   const { uid, go, cur } = useDash();
   const [on, setOn] = useState(true);
   const [items, setItems] = useState([]);
@@ -44,12 +46,12 @@ export default function NewOrderAlert() {
     seen.current.add(o.id);
     if (o.created_at && o.created_at > last.current) last.current = o.created_at;
     chime();
-    setItems((l) => [{ id: o.id, no: o.order_no || o.id, name: o.customer_name || 'عميل', gov: o.governorate || '', total: Number(o.total_price) || 0 }, ...l].slice(0, 4));
+    setItems((l) => [{ id: o.id, no: o.order_no || o.id, name: o.customer_name || tx('عميل'), gov: o.governorate || '', total: Number(o.total_price) || 0 }, ...l].slice(0, 4));
     setTimeout(() => setItems((l) => l.filter((x) => x.id !== o.id)), 10000);
     try {
       if (document.hidden) {
-        document.title = `🔔 طلب جديد · ${title0.current}`;
-        if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && onRef.current) new Notification('طلب جديد 🛍️', { body: `${o.customer_name || 'عميل'} · ${Math.round(Number(o.total_price) || 0)}` });
+        document.title = tx('🔔 طلب جديد · {1}', [title0.current]);
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && onRef.current) new Notification(tx('طلب جديد 🛍️'), { body: `${o.customer_name || tx('عميل')} · ${Math.round(Number(o.total_price) || 0)}` });
       }
     } catch { /* تجاهل */ }
   }, [chime]);
@@ -83,13 +85,13 @@ export default function NewOrderAlert() {
 
   return (
     <>
-      <button type="button" className="btn" onClick={toggle} title={on ? 'إيقاف صوت الطلبات الجديدة' : 'تشغيل صوت الطلبات الجديدة'} aria-label="صوت الطلبات الجديدة">{on ? '🔊' : '🔇'}</button>
+      <button type="button" className="btn" onClick={toggle} title={on ? tx('إيقاف صوت الطلبات الجديدة') : tx('تشغيل صوت الطلبات الجديدة')} aria-label={tx('صوت الطلبات الجديدة')}>{on ? '🔊' : '🔇'}</button>
       <div className="noa-stack" aria-live="polite">
         {items.map((x) => (
           <div className="noa" key={x.id}>
             <i>🛍️</i>
-            <div className="noa-b"><b>طلب جديد #{x.no}</b><span>{x.name}{x.gov ? ` · ${x.gov}` : ''}</span><em className="num">{money(x.total, cur)}</em></div>
-            <button type="button" className="btn p sm" onClick={() => { setItems((l) => l.filter((y) => y.id !== x.id)); go('orders'); }}>فتح</button>
+            <div className="noa-b"><b>{tx('طلب جديد #{1}', [x.no])}</b><span>{x.name}{x.gov ? ` · ${x.gov}` : ''}</span><em className="num">{money(x.total, cur)}</em></div>
+            <button type="button" className="btn p sm" onClick={() => { setItems((l) => l.filter((y) => y.id !== x.id)); go('orders'); }}>{tx('فتح')}</button>
           </div>
         ))}
       </div>

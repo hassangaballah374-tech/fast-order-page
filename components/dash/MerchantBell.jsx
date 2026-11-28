@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../I18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useDash } from './ui';
@@ -9,6 +10,7 @@ const n = (v) => Number(v) || 0;
 
 /* جرس إشعارات التاجر: يحدّث لحظياً ويصدر صوت + إشعار متصفح لو مفعّل */
 export function MerchantBell() {
+  const tx = useT();
   const { uid, go } = useDash();
   const [unread, setUnread] = useState(0);
   const seen = useRef(null);
@@ -42,7 +44,7 @@ export function MerchantBell() {
   }, [load, uid]);
 
   return (
-    <button type="button" className="btn" onClick={() => go('notifs')} title="الإشعارات" style={{ position: 'relative' }}>
+    <button type="button" className="btn" onClick={() => go('notifs')} title={tx('الإشعارات')} style={{ position: 'relative' }}>
       🔔
       {unread > 0 && <span style={{ position: 'absolute', top: -6, insetInlineStart: -6, background: '#dc2626', color: '#fff', borderRadius: 999, fontSize: 10, fontWeight: 800, minWidth: 18, height: 18, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0 4px' }}>{unread > 99 ? '99+' : unread}</span>}
     </button>
@@ -51,22 +53,23 @@ export function MerchantBell() {
 
 /* شريط تنبيه أعلى كل شاشة: غير مفعّل / انتهت الطلبات / انتهى الاشتراك / قرب النفاد */
 export function UsageBanner() {
+  const tx = useT();
   const { store, go } = useDash();
   if (!store) return null;
   const st = storeState(store);
   const rem = ordersLeft(store);
   let msg = '';
   let color = '#d97706';
-  if (st === 'inactive') msg = 'متجرك لم يُفعَّل بعد من الإدارة. تقدر تبني متجرك وبياناتك، لكن البيع والبكسل متوقفان لحين التفعيل.';
-  else if (st === 'quota') { msg = 'رصيدك خلص والمتجر متوقف عن البيع. اشحن رصيدك لتشغيله.'; color = '#dc2626'; }
-  else if (st === 'expired') { msg = 'انتهى اشتراكك، المتجر متوقف عن البيع. جدّد اشتراكك لتشغيله.'; color = '#dc2626'; }
-  else if (rem != null && rem <= 10) msg = `باقى ما المتجر يقف. ${rem} طلب فقط في رصيدك. اشحن قبل.`;
+  if (st === 'inactive') msg = tx('متجرك لم يُفعَّل بعد من الإدارة. تقدر تبني متجرك وبياناتك، لكن البيع والبكسل متوقفان لحين التفعيل.');
+  else if (st === 'quota') { msg = tx('رصيدك خلص والمتجر متوقف عن البيع. اشحن رصيدك لتشغيله.'); color = '#dc2626'; }
+  else if (st === 'expired') { msg = tx('انتهى اشتراكك، المتجر متوقف عن البيع. جدّد اشتراكك لتشغيله.'); color = '#dc2626'; }
+  else if (rem != null && rem <= 10) msg = tx('باقى ما المتجر يقف. {1} طلب فقط في رصيدك. اشحن قبل.', [rem]);
   if (!msg) return null;
   return (
     <div className="card" style={{ marginBottom: 14, borderColor: color, background: `${color}12` }}>
       <div className="row" style={{ marginBottom: 0 }}>
         <b style={{ color }}>⚠️ {msg}</b>
-        <button type="button" className="btn p sm" onClick={() => go('plans')}>الباقات والاشتراك</button>
+        <button type="button" className="btn p sm" onClick={() => go('plans')}>{tx('الباقات والاشتراك')}</button>
       </div>
     </div>
   );

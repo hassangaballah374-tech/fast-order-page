@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../../I18n';
 import React, { useMemo, useState } from 'react';
 import { useDash, PageHead, Empty, Spin, Badge } from '../ui';
 import { useTable, api } from '../hooks';
@@ -8,6 +9,7 @@ import { STATUS, money, normalizePhone } from '../../../lib/storeKit';
 
 /* طابور تأكيد الطلبات: الطلبات الجديدة + إرسال رسالة التأكيد بالواتساب بضغطة + تأكيد/إلغاء مباشر */
 export function ConfirmScreen() {
+  const tx = useT();
   const { cur, say } = useDash();
   const orders = useOrders(1000);
   const logs = useTable('store_wa_log', { order: 'created_at', limit: 3000 });
@@ -42,26 +44,26 @@ export function ConfirmScreen() {
     setBusyId(o.id);
     const res = await api('/api/dashboard/orders', { action: 'status', ids: [o.id], status });
     setBusyId(null);
-    if (!res.results || res.results.some((x) => !x.ok)) { say((res.results && res.results.find((x) => !x.ok)?.error) || res.error || 'تعذر تحديث الحالة'); return; }
-    say(`✅ تم تحويل الطلب إلى «${STATUS[status].ar}»`);
+    if (!res.results || res.results.some((x) => !x.ok)) { say((res.results && res.results.find((x) => !x.ok)?.error) || res.error || tx('تعذر تحديث الحالة')); return; }
+    say(tx('✅ تم تحويل الطلب إلى «{1}»', [STATUS[status].ar]));
     orders.refresh();
   };
 
   if (orders.loading || logs.loading) return <Spin />;
   return (
     <>
-      <PageHead title="تأكيد الطلبات" sub="الطلبات الجديدة بانتظار التأكيد. أرسل رسالة واتساب للعميل بضغطة، ثم أكّد الطلب أو ألغه.">
+      <PageHead title={tx('تأكيد الطلبات')} sub={tx('الطلبات الجديدة بانتظار التأكيد. أرسل رسالة واتساب للعميل بضغطة، ثم أكّد الطلب أو ألغه.')}>
         <label className="tgrow" style={{ cursor: 'pointer' }}>
-          <input type="checkbox" checked={onlyUnsent} onChange={(e) => setOnlyUnsent(e.target.checked)} /> <span>اللي ماتبعتلهوش رسالة بس</span>
+          <input type="checkbox" checked={onlyUnsent} onChange={(e) => setOnlyUnsent(e.target.checked)} /> <span>{tx('اللي ماتبعتلهوش رسالة بس')}</span>
         </label>
       </PageHead>
       <div className="card">
         <p className="mut" style={{ marginTop: 0 }}>
-          زر واتساب بيفتح المحادثة والرسالة جاهزة، وأنت اللي بتضغط «إرسال» في واتساب. الإرسال التلقائي بدون ضغط محتاج WhatsApp Business API (حساب رسمي من Meta) وده مش مفعّل. تقدر تعدّل نص الرسالة من «قوالب واتساب» في التسويق.
+          {tx('زر واتساب بيفتح المحادثة والرسالة جاهزة، وأنت اللي بتضغط «إرسال» في واتساب. الإرسال التلقائي بدون ضغط محتاج WhatsApp Business API (حساب رسمي من Meta) وده مش مفعّل. تقدر تعدّل نص الرسالة من «قوالب واتساب» في التسويق.')}
         </p>
-        {list.length === 0 ? <Empty icon="✅" t="مفيش طلبات بانتظار التأكيد" /> : (
+        {list.length === 0 ? <Empty icon="✅" t={tx('مفيش طلبات بانتظار التأكيد')} /> : (
           <div className="tw"><table className="tbl">
-            <thead><tr><th>#</th><th>العميل</th><th>الإجمالي</th><th>الوقت</th><th>الرسالة</th><th /></tr></thead>
+            <thead><tr><th>#</th><th>{tx('العميل')}</th><th>{tx('الإجمالي')}</th><th>{tx('الوقت')}</th><th>{tx('الرسالة')}</th><th /></tr></thead>
             <tbody>
               {list.map((o) => {
                 const when = sent[normalizePhone(o.customer_phone)];
@@ -73,15 +75,15 @@ export function ConfirmScreen() {
                       <b>{o.customer_name}</b>
                       <div className="mut num" dir="ltr">{o.customer_phone}</div>
                       <NetBadge r={netOf(normalizePhone(o.customer_phone))} />
-                      {flags.includes('duplicate_hold') ? <Badge c="#b7791f">مكرر – معلّق</Badge> : null}
+                      {flags.includes('duplicate_hold') ? <Badge c="#b7791f">{tx('مكرر – معلّق')}</Badge> : null}
                     </td>
                     <td className="num">{money(o.total_price, cur)}</td>
                     <td className="mut">{fdate(o.created_at)}</td>
-                    <td>{when ? <span className="ok">أُرسلت {fdate(when)}</span> : <span className="mut">لم تُرسل</span>}</td>
+                    <td>{when ? <span className="ok">{tx('أُرسلت {1}', [fdate(when)])}</span> : <span className="mut">{tx('لم تُرسل')}</span>}</td>
                     <td>
-                      <button type="button" className="btn sm" onClick={() => sendWa(o)}>💬 واتساب</button>{' '}
-                      <button type="button" className="btn sm p" disabled={busyId === o.id} onClick={() => setStatus(o, 'confirmed')}>تأكيد</button>{' '}
-                      <button type="button" className="btn sm dng" disabled={busyId === o.id} onClick={() => { if (window.confirm('إلغاء الطلب؟')) setStatus(o, 'cancelled'); }}>إلغاء</button>
+                      <button type="button" className="btn sm" onClick={() => sendWa(o)}>{tx('💬 واتساب')}</button>{' '}
+                      <button type="button" className="btn sm p" disabled={busyId === o.id} onClick={() => setStatus(o, 'confirmed')}>{tx('تأكيد')}</button>{' '}
+                      <button type="button" className="btn sm dng" disabled={busyId === o.id} onClick={() => { if (window.confirm(tx('إلغاء الطلب؟'))) setStatus(o, 'cancelled'); }}>{tx('إلغاء')}</button>
                     </td>
                   </tr>
                 );

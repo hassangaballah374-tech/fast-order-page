@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../I18n';
 import React, { useEffect, useRef, useState } from 'react';
 import { Badge } from './ui';
 import { supabase } from '../../lib/supabase';
@@ -31,9 +32,10 @@ export function useNetRisk(phones) {
 }
 
 export function NetBadge({ r }) {
+  const tx = useT();
   const lv = netLevel(r);
   if (lv === 'none') return null;
   const high = lv === 'high';
-  const t = `${r.returned} مرتجع من ${r.total} طلب${r.bad_stores > 1 ? ` في ${r.bad_stores} متاجر` : ''}`;
-  return <span title={t}><Badge c={high ? '#c53030' : '#b7791f'}>{high ? '🚨 خطر عالي عبر سبايك' : '⚠️ سبق له مرتجع'}</Badge></span>;
+  const t = tx('{1} مرتجع من {2} طلب', [r.returned, r.total]) + `${r.bad_stores > 1 ? tx(' في {1} متاجر', [r.bad_stores]) : ''}`;
+  return <span title={t}><Badge c={high ? '#c53030' : '#b7791f'}>{high ? tx('🚨 خطر عالي عبر سبايك') : tx('⚠️ سبق له مرتجع')}</Badge></span>;
 }

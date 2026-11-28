@@ -1,13 +1,15 @@
 'use client';
+import { useT } from '../I18n';
 import React, { useMemo } from 'react';
 import { money } from '../../lib/storeKit';
 
 const live = (o) => !['cancelled', 'returned'].includes(o.status || 'pending');
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-const hourLabel = (h) => `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? 'ص' : 'م'}`;
+const hourLabel = (h, tx) => `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? tx('ص') : tx('م')}`;
 
 /* مركز القيادة: ملخص اليوم + ما يحتاج تصرفك الآن. يقرأ من البيانات المحمّلة فعلاً في شاشة الإحصائيات */
 export default function TodayPanel({ orders, aband, products, go, cur, name }) {
+  const tx = useT();
   const d = useMemo(() => {
     const now = new Date();
     const y = new Date(now); y.setDate(now.getDate() - 1);
@@ -33,13 +35,13 @@ export default function TodayPanel({ orders, aband, products, go, cur, name }) {
   }, [orders, aband, products]);
 
   const h = new Date().getHours();
-  const hello = h < 5 ? 'سهران معانا' : h < 12 ? 'صباح الخير' : h < 18 ? 'مساء النور' : 'مساء الخير';
+  const hello = h < 5 ? tx('سهران معانا') : h < 12 ? tx('صباح الخير') : h < 18 ? tx('مساء النور') : tx('مساء الخير');
   const max = Math.max(1, ...d.hours);
   const actions = [
-    d.pending > 0 && { ic: '⏳', t: `${d.pending} طلب ينتظر التأكيد`, to: 'confirm', tone: 'warn' },
-    d.risky > 0 && { ic: '🚩', t: `${d.risky} طلب مشبوه راجعه أولاً`, to: 'orders', tone: 'bad' },
-    d.low > 0 && { ic: '📉', t: `${d.low} منتج مخزونه قارب على النفاذ`, to: 'inventory', tone: 'warn' },
-    d.lost > 0 && { ic: '🛒', t: `${d.lost} سلة يمكن استرجاعها`, to: 'abandoned', tone: 'ok' },
+    d.pending > 0 && { ic: '⏳', t: tx('{1} طلب ينتظر التأكيد', [d.pending]), to: 'confirm', tone: 'warn' },
+    d.risky > 0 && { ic: '🚩', t: tx('{1} طلب مشبوه راجعه أولاً', [d.risky]), to: 'orders', tone: 'bad' },
+    d.low > 0 && { ic: '📉', t: tx('{1} منتج مخزونه قارب على النفاذ', [d.low]), to: 'inventory', tone: 'warn' },
+    d.lost > 0 && { ic: '🛒', t: tx('{1} سلة يمكن استرجاعها', [d.lost]), to: 'abandoned', tone: 'ok' },
   ].filter(Boolean);
 
   return (
@@ -69,25 +71,25 @@ export default function TodayPanel({ orders, aband, products, go, cur, name }) {
       ` }} />
       <div className="tdp-top">
         <div>
-          <h2>{hello}{name ? `، ${name}` : ''} 👋</h2>
-          <div className="tdp-sub">مبيعات اليوم حتى الآن</div>
+          <h2>{hello}{name ? tx('، {1}', [name]) : ''} 👋</h2>
+          <div className="tdp-sub">{tx('مبيعات اليوم حتى الآن')}</div>
           <div className="tdp-big num">{money(d.tSales, cur)}
-            {d.delta !== null && <span className={'tdp-dl ' + (d.delta >= 0 ? 'up' : 'dn')}>{d.delta >= 0 ? '▲' : '▼'} {Math.abs(d.delta)}% عن أمس</span>}
+            {d.delta !== null && <span className={'tdp-dl ' + (d.delta >= 0 ? 'up' : 'dn')}>{d.delta >= 0 ? '▲' : '▼'} {tx('{1}% عن أمس', [Math.abs(d.delta)])}</span>}
           </div>
         </div>
         <div style={{ textAlign: 'end' }}>
           <div className="tdp-big num" style={{ fontSize: 28 }}>{d.tCount}</div>
-          <div className="tdp-sub">طلب اليوم · أمس {d.yCount}</div>
+          <div className="tdp-sub">{tx('طلب اليوم · أمس {1}', [d.yCount])}</div>
         </div>
       </div>
       <div className="tdp-row">
         <div className="tdp-act">
-          {actions.length === 0 ? <div className="tdp-ok">✅ مفيش حاجة معلّقة. كل حاجة تحت السيطرة.</div> : actions.map((a) => (
-            <button key={a.to + a.t} type="button" className="tdp-a" onClick={() => go(a.to)}><i>{a.ic}</i><span>{a.t}</span><em>افتح ←</em></button>
+          {actions.length === 0 ? <div className="tdp-ok">{tx('✅ مفيش حاجة معلّقة. كل حاجة تحت السيطرة.')}</div> : actions.map((a) => (
+            <button key={a.to + a.t} type="button" className="tdp-a" onClick={() => go(a.to)}><i>{a.ic}</i><span>{a.t}</span><em>{tx('افتح ←')}</em></button>
           ))}
         </div>
         <div className="tdp-h">
-          <small>{d.hasPeak ? `🔥 أكتر وقت بيجيلك فيه طلبات: حوالي ${hourLabel(d.peak)} (آخر 30 يوم)` : 'هنوريك أكتر ساعات الطلب لما يتجمع بيانات كفاية'}</small>
+          <small>{d.hasPeak ? tx('🔥 أكتر وقت بيجيلك فيه طلبات: حوالي {1} (آخر 30 يوم)', [hourLabel(d.peak, tx)]) : tx('هنوريك أكتر ساعات الطلب لما يتجمع بيانات كفاية')}</small>
           <div className="tdp-bars" aria-hidden="true">
             {d.hours.map((v, i) => <b key={i} className={d.hasPeak && i === d.peak ? 'pk' : ''} style={{ height: `${Math.max(6, (v / max) * 100)}%` }} />)}
           </div>
