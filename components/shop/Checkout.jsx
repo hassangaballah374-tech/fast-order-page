@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useShop, getUtm, hit } from './StoreContext';
 import { track } from './tracker';
 import WaContact from './WaContact';
-import { fireInitiateCheckout } from './icGuard';
+import { fireInitiateCheckout } from './icGuard'; 
 import { loadEgAreas, OTHER_VILLAGE } from '../../lib/egAreas';
 import { GOVERNORATES, money, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
 
