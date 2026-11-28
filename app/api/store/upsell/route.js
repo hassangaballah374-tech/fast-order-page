@@ -6,6 +6,8 @@ import { effectivePrice } from '../../../../lib/storeKit';
 import { OFFER_TYPES } from '../../../../lib/flowKit';
 import { runAfter } from '../../../../lib/after';
 import { sendCapiPurchase } from '../../../../lib/capi';
+import { getT } from '../../../../lib/i18n/server';
+const T = (k, v) => getT().T(k, v);
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -16,30 +18,30 @@ const r2 = (n) => Math.round(n * 100) / 100;
 /* قبول عرض Upsell/Downsell بضغطة واحدة: بيتضاف لنفس الطلب (بنفس بيانات العميل) بسعر العرض المحسوب هنا من السيرفر */
 export async function POST(req) {
   let body;
-  try { body = await readJson(req); } catch { return fail('بيانات غير صالحة'); }
+  try { body = await readJson(req); } catch { return fail(T('بيانات غير صالحة')); }
   const ip = clientIp(req);
-  if (!rateLimit(`upsell:${ip}`, 12, 60_000)) return fail('محاولات كثيرة، حاول بعد دقيقة', 429);
+  if (!rateLimit(`upsell:${ip}`, 12, 60_000)) return fail(T('محاولات كثيرة، حاول بعد دقيقة'), 429);
 
   const token = String(body.token || '');
-  if (!/^[0-9a-f]{32}$/.test(token)) return fail('الطلب غير موجود', 404, 'not_found');
+  if (!/^[0-9a-f]{32}$/.test(token)) return fail(T('الطلب غير موجود'), 404, 'not_found');
 
   let sb;
-  try { sb = adminClient(); } catch { return fail('المتجر غير مهيأ بعد', 500); }
+  try { sb = adminClient(); } catch { return fail(T('المتجر غير مهيأ بعد'), 500); }
   const store = await getStoreBySlug(sb, body.slug);
-  if (!store || !store.live) return fail('المتجر غير متاح', 404);
+  if (!store || !store.live) return fail(T('المتجر غير متاح'), 404);
   const sid = storeKey(store);
 
   const flow = await getFlow(sb, sid, body.flow);
   const step = flow?.steps.find((s) => s.id === body.step);
-  if (!flow || !step || !OFFER_TYPES.includes(step.type)) return fail('العرض غير متاح', 404);
+  if (!flow || !step || !OFFER_TYPES.includes(step.type)) return fail(T('العرض غير متاح'), 404);
 
   const { data: p } = await sb.from('products').select('*').eq('store_id', sid).eq('id', String(step.product_id)).maybeSingle();
-  if (!p || (p.status && p.status !== 'active')) return fail('المنتج غير متاح حالياً', 400, 'product');
-  if (Array.isArray(p.variants) && p.variants.length) return fail('المنتج له خيارات ولا يصلح لعرض بضغطة واحدة', 400, 'product');
+  if (!p || (p.status && p.status !== 'active')) return fail(T('المنتج غير متاح حالياً'), 400, 'product');
+  if (Array.isArray(p.variants) && p.variants.length) return fail(T('المنتج له خيارات ولا يصلح لعرض بضغطة واحدة'), 400, 'product');
 
   const qty = step.qty;
   const tracked = p.track_stock !== false;
-  if (tracked && (Number(p.stock_quantity) || 0) < qty) return fail('نفدت الكمية للتو', 400, 'stock');
+  if (tracked && (Number(p.stock_quantity) || 0) < qty) return fail(T('نفدت الكمية للتو'), 400, 'stock');
 
   const unit = effectivePrice(p);
   const lineTotal = r2(unit * qty * (1 - step.percent / 100));
@@ -47,11 +49,11 @@ export async function POST(req) {
   const line = { product_id: String(p.id), title: p.title, track: tracked, qty };
   const item = {
     product_id: String(p.id), title: p.title, image: Array.isArray(p.images) ? p.images[0] || '' : '', price: unit, qty, options: {},
-    line_total: lineTotal, offer: step.percent ? `عرض خاص ${step.percent}%` : '', bump: false, upsell: true, unit_cost: unitCost, flow_step: step.id,
+    line_total: lineTotal, offer: step.percent ? T('عرض خاص {1}%', [step.percent]) : '', bump: false, upsell: true, unit_cost: unitCost, flow_step: step.id,
   };
 
   const stock = await takeStockForLines(sb, [line]);
-  if (!stock.ok) return fail('نفدت الكمية للتو', 400, 'stock');
+  if (!stock.ok) return fail(T('نفدت الكمية للتو'), 400, 'stock');
 
   const cfg = await getConfig(sb, sid);
   const { data: res, error } = await sb.rpc('append_order_item', {
@@ -61,7 +63,7 @@ export async function POST(req) {
     await restoreStockForLines(sb, [line]);
     if (res?.already) return NextResponse.json({ ok: true, already: true, order_no: res.order_no, total: res.total });
     const reason = res?.reason || 'error';
-    const msg = reason === 'not_found' ? 'الطلب غير موجود' : (reason === 'status' || reason === 'expired') ? 'انتهت مهلة إضافة منتجات لطلبك' : 'تعذر إضافة العرض، حاول مرة أخرى';
+    const msg = reason === 'not_found' ? T('الطلب غير موجود') : (reason === 'status' || reason === 'expired') ? T('انتهت مهلة إضافة منتجات لطلبك') : T('تعذر إضافة العرض، حاول مرة أخرى');
     if (error) console.error('UPSELL_RPC_ERROR', error.message);
     return fail(msg, reason === 'error' ? 500 : 400, reason);
   }
