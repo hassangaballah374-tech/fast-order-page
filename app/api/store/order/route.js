@@ -10,6 +10,8 @@ import { getFlow } from '../../../../lib/storeData';
 import { sendWaConfirm } from '../../../../lib/waCloud';
 import { autoShipBosta } from '../../../../lib/bostaShip';
 import { netLevel } from '../../../../lib/netRisk';
+import { getT, getLang } from '../../../../lib/i18n/server';
+const T = (k, v) => getT().T(k, v);
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,18 +20,18 @@ const fail = (error, status = 400) => NextResponse.json({ ok: false, error }, { 
 
 export async function POST(req) {
   let body;
-  try { body = await readJson(req); } catch { return fail('بيانات غير صالحة'); }
+  try { body = await readJson(req); } catch { return fail(T('بيانات غير صالحة')); }
 
   const ip = clientIp(req);
-  if (!rateLimit(`order:${ip}`, 8, 60_000)) return fail('محاولات كثيرة، حاول بعد دقيقة', 429);
+  if (!rateLimit(`order:${ip}`, 8, 60_000)) return fail(T('محاولات كثيرة، حاول بعد دقيقة'), 429);
 
   let sb;
-  try { sb = adminClient(); } catch { return fail('المتجر غير مهيأ بعد', 500); }
+  try { sb = adminClient(); } catch { return fail(T('المتجر غير مهيأ بعد'), 500); }
 
-  if (!(await rateLimitDb(sb, `order-db:${ip}`, 10, 60_000))) return fail('محاولات كثيرة، حاول بعد دقيقة', 429);
+  if (!(await rateLimitDb(sb, `order-db:${ip}`, 10, 60_000))) return fail(T('محاولات كثيرة، حاول بعد دقيقة'), 429);
   const store = await getStoreBySlug(sb, body.slug);
-  if (!store) return fail('المتجر غير متاح', 404);
-  if (!store.live) return fail(store.reason === 'inactive' ? 'المتجر لم يتم تفعيله بعد، الطلبات متوقفة مؤقتاً.' : 'المتجر متوقف مؤقتاً عن استقبال الطلبات. تواصل مع صاحب المتجر.', 403);
+  if (!store) return fail(T('المتجر غير متاح'), 404);
+  if (!store.live) return fail(store.reason === 'inactive' ? T('المتجر لم يتم تفعيله بعد، الطلبات متوقفة مؤقتاً.') : T('المتجر متوقف مؤقتاً عن استقبال الطلبات. تواصل مع صاحب المتجر.'), 403);
   const sid = storeKey(store);
   const cfg = await getConfig(sb, sid);
   const prot = cfg.protection;
@@ -49,10 +51,10 @@ export async function POST(req) {
 
   if (body.hp) return NextResponse.json({ ok: true, order_no: 0, token: '', total: 0 });
 
-  if (name.length < 2) return fail('اكتب اسمك بالكامل');
-  if (prot.validate_phone && !isValidEgPhone(phone)) return fail('رقم الموبايل غير صحيح (مثال: 01012345678)');
-  if (!governorate) return fail('اختر المحافظة');
-  if (detailLen < 6) return fail('اكتب العنوان بالتفصيل');
+  if (name.length < 2) return fail(T('اكتب اسمك بالكامل'));
+  if (prot.validate_phone && !isValidEgPhone(phone)) return fail(T('رقم الموبايل غير صحيح (مثال: 01012345678)'));
+  if (!governorate) return fail(T('اختر المحافظة'));
+  if (detailLen < 6) return fail(T('اكتب العنوان بالتفصيل'));
 
   const since = (h) => new Date(Date.now() - h * 3600 * 1000).toISOString();
   const [blockedRes, priced, recentRes, historyRes, otpRes, netRes] = await Promise.all([
@@ -67,9 +69,9 @@ export async function POST(req) {
     sb.from('store_blocklist').select('id').eq('store_id', sid).eq('phone', phone).eq('kind', 'otp').maybeSingle(),
     sb.rpc('network_risk_for', { p_phones: [phone] }),
   ]);
-  if (blockedRes.data) return fail('تعذر إتمام الطلب حالياً. تواصل معنا عبر واتساب.', 403);
+  if (blockedRes.data) return fail(T('تعذر إتمام الطلب حالياً. تواصل معنا عبر واتساب.'), 403);
   if (priced.errors?.length) return fail(priced.errors[0]);
-  if (priced.couponCondition) return fail(`${priced.couponCondition}. شيل كود الخصم وكمّل الطلب.`);
+  if (priced.couponCondition) return fail(T('{1}. شيل كود الخصم وكمّل الطلب.', [priced.couponCondition]));
   const recent = recentRes.data;
   const history = historyRes.data;
   const otpHit = otpRes.data;
@@ -86,7 +88,7 @@ export async function POST(req) {
 
   const todayCount = recentList.filter((o) => new Date(o.created_at) > new Date(since(24))).length;
   const maxDay = Number(prot.max_orders_per_phone_day) || 0;
-  if (maxDay > 0 && todayCount >= maxDay) return fail('وصلت للحد الأقصى من الطلبات اليوم. تواصل معنا عبر واتساب.', 429);
+  if (maxDay > 0 && todayCount >= maxDay) return fail(T('وصلت للحد الأقصى من الطلبات اليوم. تواصل معنا عبر واتساب.'), 429);
 
   let risk = 0;
   const flags = [];
@@ -105,12 +107,13 @@ export async function POST(req) {
   if ((cfg.verify.flag_risk && risk >= (Number(cfg.verify.threshold) || 40)) || otpHit) flags.push('needs_verify');
 
   const stock = await takeStockForLines(sb, priced.lines);
-  if (!stock.ok) return fail(`نفدت كمية «${stock.failed}» للتو`);
+  if (!stock.ok) return fail(T('نفدت كمية «{1}» للتو', [stock.failed]));
 
   const token = crypto.randomBytes(16).toString('hex');
   const utm = body.utm && typeof body.utm === 'object' ? body.utm : {};
   const safeUtm = {};
   for (const k of ['source', 'medium', 'campaign', 'content', 'ref', 'funnel', 'flow', 'ab']) if (utm[k]) safeUtm[k] = String(utm[k]).slice(0, 80);
+  safeUtm.lang = getLang(); /* لغة العميل وقت الطلب: الرسائل بتتبعت له بنفس اللغة */
 
   const row = {
     store_id: sid, customer_name: name, customer_phone: phone, phone2: phone2 || null, email: email || null,
@@ -125,7 +128,7 @@ export async function POST(req) {
     await restoreStockForLines(sb, stock.taken);
     console.error('ORDER_INSERT_ERROR', error.message, error.details, error.hint);
     await logEvent(sb, { source: 'order', message: `فشل تسجيل طلب: ${error.message}`, store_id: sid, meta: { code: error.code, details: error.details, hint: error.hint } });
-    return fail('تعذر تسجيل الطلب، حاول مرة أخرى', 500);
+    return fail(T('تعذر تسجيل الطلب، حاول مرة أخرى'), 500);
   }
 
   await Promise.all([
