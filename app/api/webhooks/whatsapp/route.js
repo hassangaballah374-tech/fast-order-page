@@ -59,8 +59,8 @@ export async function POST(req) {
 
   /* ردود نصية: 1 / تأكيد / تمام = تأكيد — 2 / إلغاء / لا = إلغاء */
   const norm = (t) => String(t || '').trim().replace(/[\u064B-\u065F\u0640]/g, '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^\p{L}\p{N} ]/gu, '').trim().toLowerCase();
-  const YES = new Set(['1', 'تأكيد', 'تاكيد', 'اكد', 'أكد', 'أأكد', 'اأكد', 'تمام', 'موافق', 'ايوه', 'ايوا', 'أيوه', 'نعم', 'اه', 'yes', 'ok', 'confirm']);
-  const NO = new Set(['2', 'إلغاء', 'الغاء', 'الغي', 'ألغي', 'الغيه', 'لا', 'لأ', 'مش عايز', 'no', 'cancel']);
+  const YES = new Set(['1', 'تأكيد', 'تاكيد', 'اكد', 'أكد', 'أأكد', 'اأكد', 'تمام', 'موافق', 'ايوه', 'ايوا', 'أيوه', 'نعم', 'اه', 'yes', 'ok', 'confirm', 'sure', 'yep', 'yeah', 'y']);
+  const NO = new Set(['2', 'إلغاء', 'الغاء', 'الغي', 'ألغي', 'الغيه', 'لا', 'لأ', 'مش عايز', 'no', 'cancel', 'nope', 'n']);
   const textAction = (t) => { const x = norm(t); return YES.has(x) ? 'confirm' : NO.has(x) ? 'cancel' : (/^1 /.test(x) ? 'confirm' : /^2 /.test(x) ? 'cancel' : ''); };
 
   for (const m of msgs.slice(0, 20)) {
@@ -85,7 +85,7 @@ export async function POST(req) {
 
     if (action === 'confirm') {
       await sb.from('orders').update({ status: 'confirmed', verified: true, verified_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', o.id);
-      await sendText(c, m.from, 'تم تأكيد طلبك ✅ شكراً لك، هنتواصل معاك لتجهيز الشحن.');
+      await sendText(c, m.from, (o.utm?.lang === 'en' ? 'Your order is confirmed ✅ Thank you! We will contact you to arrange shipping.' : 'تم تأكيد طلبك ✅ شكراً لك، هنتواصل معاك لتجهيز الشحن.'));
       await autoShipBosta(sb, sid, { ...o, status: 'confirmed' }, 'after_confirm');
     } else {
       const items = Array.isArray(o.items) ? o.items : [];
@@ -94,7 +94,7 @@ export async function POST(req) {
       if (ids.length) { const { data: p } = await sb.from('products').select('id, track_stock').in('id', ids); (p || []).forEach((x) => { if (x.track_stock !== false) tracked.add(String(x.id)); }); }
       await restoreStockForLines(sb, items.map((i) => ({ product_id: String(i.product_id), qty: Number(i.qty) || 1, options: i.options || {}, track: tracked.has(String(i.product_id)) })));
       await sb.from('orders').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('id', o.id);
-      await sendText(c, m.from, 'تم إلغاء طلبك. لو غيّرت رأيك تقدر تطلب تاني في أي وقت 🌷');
+      await sendText(c, m.from, (o.utm?.lang === 'en' ? 'Your order has been cancelled. If you change your mind, you can order again any time 🌷' : 'تم إلغاء طلبك. لو غيّرت رأيك تقدر تطلب تاني في أي وقت 🌷'));
     }
   }
   return ok();

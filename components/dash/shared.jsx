@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { useDash, Badge } from './ui';
 import { useTable } from './hooks';
 import { supabase } from '../../lib/supabase'; 
-import { STATUS, waLink, fillTemplate, money, dayKey } from '../../lib/storeKit';
+import { STATUS, waLink, fillTemplate, money, dayKey, DEFAULT_CONFIG, WA_EN, WA_CHOICES } from '../../lib/storeKit';
 
 /* ---------- نطاق التاريخ ---------- */
 export const RANGES = [['today', 'اليوم', 1], ['7', 'آخر 7 أيام', 7], ['30', 'آخر 30 يوم', 30], ['90', 'آخر 90 يوم', 90], ['all', 'الكل', 0]];
@@ -124,16 +124,26 @@ export function RiskBadge({ score }) {
 /* ---------- واتساب ---------- */
 export function useWa() {
   const { cfg, store, storeUrl, uid, say } = useDash();
-  const vars = (o = {}) => ({
-    store: store?.store_name || '', link: storeUrl, name: String(o.name || '').split(' ')[0] || 'عميلنا',
-    order_no: o.order_no ?? '', total: o.total !== undefined ? money(o.total, cfg.currency) : '', tracking: o.tracking || '',
-    coupon_line: cfg.retarget.coupon_code ? ` واستخدم كود ${cfg.retarget.coupon_code} لخصم إضافي` : '',
-  });
+  const vars = (o = {}) => {
+    const en = o.lang === 'en';
+    return {
+      store: store?.store_name || '', link: storeUrl, name: String(o.name || '').split(' ')[0] || (en ? 'there' : 'عميلنا'),
+      order_no: o.order_no ?? '', total: o.total !== undefined ? money(o.total, cfg.currency) : '', tracking: o.tracking || '',
+      coupon_line: cfg.retarget.coupon_code ? (en ? ` and use code ${cfg.retarget.coupon_code} for an extra discount` : ` واستخدم كود ${cfg.retarget.coupon_code} لخصم إضافي`) : '',
+    };
+  };
   /* رسائل التأكيد/التوثيق بنضيفلها اختيارات ثابتة يرد بيها العميل (رقم واحد = تأكيد، رقم اتنين = إلغاء) */
-  const CHOICES = '\n\n' + '\u{1F447}' + ' اختار رد واحد:\n1 \u{2705} تمام، أأكد الطلب\n2 \u{274C} لا، ألغي الطلب';
-  const message = (tplKey, o) => {
-    const t = fillTemplate(tplKey === 'verify' ? cfg.verify.message : (cfg.wa_templates[tplKey] ?? tplKey), vars(o));
-    return (tplKey === 'confirm' || tplKey === 'verify') && !/اختار رد/.test(t) ? t + CHOICES : t;
+  const message = (tplKey, o = {}) => {
+    const en = o.lang === 'en';
+    let tpl = tplKey === 'verify' ? cfg.verify.message : (cfg.wa_templates[tplKey] ?? tplKey);
+    if (en) {
+      /* قالب التاجر المخصص بيتبعت زي ما هو؛ الافتراضي بيتبعت بالإنجليزي */
+      const def = tplKey === 'verify' ? DEFAULT_CONFIG.verify.message : DEFAULT_CONFIG.wa_templates[tplKey];
+      const custom = cfg.wa_templates_en?.[tplKey];
+      if (custom) tpl = custom; else if (WA_EN[tplKey] && tpl === def) tpl = WA_EN[tplKey];
+    }
+    const t = fillTemplate(tpl, vars(o));
+    return (tplKey === 'confirm' || tplKey === 'verify') && !/اختار رد|Please choose one reply/.test(t) ? t + (en ? WA_CHOICES.en : WA_CHOICES.ar) : t;
   };
   const url = (phone, text) => waLink(phone, text);
   const log = async (phone, template) => {

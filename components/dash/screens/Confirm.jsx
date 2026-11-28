@@ -32,7 +32,7 @@ export function ConfirmScreen() {
   const list = onlyUnsent ? pending.filter((o) => !sent[normalizePhone(o.customer_phone)]) : pending;
 
   const sendWa = async (o) => {
-    const text = wa.message('confirm', { name: o.customer_name, order_no: o.order_no ?? o.id, total: o.total_price });
+    const text = wa.message('confirm', { name: o.customer_name, order_no: o.order_no ?? o.id, total: o.total_price, lang: o.utm?.lang });
     window.open(wa.url(o.customer_phone, text), '_blank', 'noopener');
     await wa.log(normalizePhone(o.customer_phone), 'confirm');
     logs.refresh();

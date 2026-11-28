@@ -38,9 +38,9 @@ export default function BodyFit({ h, w, zones, fit, rec, custom, onH, onW, onZon
       {rec ? (
         <div className="bf-rec" role="status">
           <div><span>{tx('المقاس الأنسب لك')}</span><b className="num">{rec.size}</b></div>
-          <div className="bf-rf"><span>{rec.fitText}</span><i style={{ width: `${rec.confidence}%` }} /></div>
+          <div className="bf-rf"><span>{tx(rec.fitText)}</span><i style={{ width: `${rec.confidence}%` }} /></div>
           {rec.alt ? <small>{tx('ولو بتحب الراحة جرّب {1}', [rec.alt])}</small> : null}
-          {(rec.notes || []).slice(0, 2).map((n) => <small key={n}>{n}</small>)}
+          {(rec.notes || []).slice(0, 2).map((n) => <small key={n}>{tx(n)}</small>)}
           {canApply ? <button type="button" className="bf-ap" onClick={onApply}>{tx('✓ استخدم مقاس {1}', [rec.size])}</button> : null}
         </div>
       ) : null}

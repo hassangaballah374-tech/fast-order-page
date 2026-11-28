@@ -142,7 +142,7 @@ export function SizeFinder({ chart, values = [], onPick, onClose }) {
           <div className="sf-p sf-res" key="s3">
             <div className="sf-k2">{tx('أنسب مقاس ليك')}</div>
             <div className="sf-ring"><b>{res.size}</b></div>
-            <div className="sf-conf"><span className="num">{res.confidence}%</span> {tx('ثقة ·')} <b>{res.fitText}</b></div>
+            <div className="sf-conf"><span className="num">{res.confidence}%</span> {tx('ثقة ·')} <b>{tx(res.fitText)}</b></div>
             {res.scale.length > 1 && (
               <div className="sf-scale" dir="ltr">
                 <div className="sf-line"><i style={{ left: `${res.position * 100}%` }} /></div>
@@ -150,7 +150,7 @@ export function SizeFinder({ chart, values = [], onPick, onClose }) {
               </div>
             )}
             {res.alt && <p className="sf-d">{tx('بين مقاسين:')} <b>{res.size}</b> {tx('و')}<b>{res.alt}</b>. {inp.fit > 0 ? tx('وانت بتحب المريح، ممكن تاخد الأكبر.') : tx('لو بتحب مريح أكتر خد الأكبر.')}</p>}
-            {res.notes.map((n) => <p className="sf-note" key={n}>• {n}</p>)}
+            {res.notes.map((n) => <p className="sf-note" key={n}>• {tx(n)}</p>)}
             {matched ? (
               <button type="button" className="sf-go" onClick={() => choose(matched)}>{tx('اختار المقاس {1}', [matched])}</button>
             ) : <p className="sf-note">{tx('المقاس {1} مش متاح في المنتج ده حاليًا.', [res.size])}</p>}
