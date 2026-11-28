@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useShop } from './StoreContext';
 import { ProductCard } from './ui';
 import { useFavs } from './favs';
-
+ 
 export default function FavoritesView({ catalog = [] }) {
   const tx = useT();
   const { slug, base } = useShop();
