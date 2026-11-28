@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../I18n';
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { MENU } from './menu';
@@ -20,6 +21,7 @@ const sections = () => MENU.map((m) => {
 });
 
 export default function DashTabs({ tab, go, uid, lockedId, storeName, logo, storeUrl, dark, toggleDark, onSearch, onLogout, isAdmin, onAdmin, onProfile, pend = {} }) {
+  const tx = useT();
   const [more, setMore] = useState(false);
   const [q, setQ] = useState('');
   const [pending, setPending] = useState(0);
@@ -75,36 +77,36 @@ export default function DashTabs({ tab, go, uid, lockedId, storeName, logo, stor
 
   return (
     <>
-      <nav className="dtab" aria-label="التنقل السريع">
+      <nav className="dtab" aria-label={tx('التنقل السريع')}>
         {TABS.filter(([id]) => !lockedId(id)).map(([id, label, ic]) => (
           <button key={id} type="button" className={'dtab-i' + (tab === id ? ' on' : '')} onClick={() => { tap(); go(id); }} aria-current={tab === id ? 'page' : undefined}>
-            <Ico n={ic} /><span>{label}</span>
+            <Ico n={ic} /><span>{tx(label)}</span>
             {id === 'orders' && pending > 0 ? <em className="dtab-b">{pending > 99 ? '99+' : pending}</em> : null}
           </button>
         ))}
-        <button type="button" className={'dtab-i' + (more || (!inMain) ? ' on' : '')} onClick={() => { tap(); setMore(true); }} aria-haspopup="dialog"><Ico n="more" /><span>المزيد</span></button>
+        <button type="button" className={'dtab-i' + (more || (!inMain) ? ' on' : '')} onClick={() => { tap(); setMore(true); }} aria-haspopup="dialog"><Ico n="more" /><span>{tx('المزيد')}</span></button>
       </nav>
 
       {more ? (
-        <div className="dsh" role="dialog" aria-modal="true" aria-label="كل الأقسام">
+        <div className="dsh" role="dialog" aria-modal="true" aria-label={tx('كل الأقسام')}>
           <div className="dsh-sc" onClick={() => setMore(false)} />
           <div className="dsh-pn">
             <div className="dsh-gr" aria-hidden="true" />
             <div className="dsh-hd">
-              <button type="button" className="dsh-lg" style={{ border: 0, cursor: onProfile ? 'pointer' : 'default', padding: 0 }} aria-label="صفحتي الشخصية" onClick={onProfile}>{logo ? <img src={logo} alt="" /> : (storeName || 'S').trim().charAt(0).toUpperCase()}</button>
-              <div className="dsh-nm"><b>{storeName || 'متجري'}</b><small>كل أقسام لوحة التحكم</small></div>
-              <button type="button" className="dsh-x2" onClick={() => setMore(false)} aria-label="إغلاق">✕</button>
+              <button type="button" className="dsh-lg" style={{ border: 0, cursor: onProfile ? 'pointer' : 'default', padding: 0 }} aria-label={tx('صفحتي الشخصية')} onClick={onProfile}>{logo ? <img src={logo} alt="" /> : (storeName || 'S').trim().charAt(0).toUpperCase()}</button>
+              <div className="dsh-nm"><b>{storeName || tx('متجري')}</b><small>{tx('كل أقسام لوحة التحكم')}</small></div>
+              <button type="button" className="dsh-x2" onClick={() => setMore(false)} aria-label={tx('إغلاق')}>✕</button>
             </div>
             <div className="dsh-qa">
-              {storeUrl ? <a href={storeUrl} target="_blank" rel="noreferrer">🛍️ متجري</a> : null}
-              <button type="button" onClick={() => { setMore(false); onSearch(); }}>🔎 بحث</button>
-              <button type="button" onClick={toggleDark}>{dark ? '☀️ نهاري' : '🌙 داكن'}</button>
-              {isAdmin ? <button type="button" onClick={onAdmin}>🛡️ الإدارة</button> : null}
-              <button type="button" className="out" onClick={onLogout}>🚪 خروج</button>
+              {storeUrl ? <a href={storeUrl} target="_blank" rel="noreferrer">{tx('🛍️ متجري')}</a> : null}
+              <button type="button" onClick={() => { setMore(false); onSearch(); }}>{tx('🔎 بحث')}</button>
+              <button type="button" onClick={toggleDark}>{dark ? tx('☀️ نهاري') : tx('🌙 داكن')}</button>
+              {isAdmin ? <button type="button" onClick={onAdmin}>{tx('🛡️ الإدارة')}</button> : null}
+              <button type="button" className="out" onClick={onLogout}>{tx('🚪 خروج')}</button>
             </div>
-            <input className="dsh-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن قسم أو إعداد…" aria-label="بحث في الأقسام" />
+            <input className="dsh-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('ابحث عن قسم أو إعداد…')} aria-label={tx('بحث في الأقسام')} />
             {term ? (
-              <div className="dsh-gd">{flat.length ? flat.map((it) => <Tile key={it.id} it={it} />) : <p className="dsh-em">لا توجد نتائج</p>}</div>
+              <div className="dsh-gd">{flat.length ? flat.map((it) => <Tile key={it.id} it={it} />) : <p className="dsh-em">{tx('لا توجد نتائج')}</p>}</div>
             ) : (
               secs.filter((s) => s.title).map((s) => (
                 <div key={s.key} className="dsh-sec">
@@ -113,7 +115,7 @@ export default function DashTabs({ tab, go, uid, lockedId, storeName, logo, stor
                 </div>
               )).concat([
                 <div key="single" className="dsh-sec">
-                  <h4>عام</h4>
+                  <h4>{tx('عام')}</h4>
                   <div className="dsh-gd">{secs.filter((s) => !s.title).flatMap((s) => s.items).map((it) => <Tile key={it.id} it={it} />)}</div>
                 </div>,
               ])

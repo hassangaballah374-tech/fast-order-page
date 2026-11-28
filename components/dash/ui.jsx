@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../I18n';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 export const DashCtx = createContext(null);
@@ -8,15 +9,18 @@ export const Tog = ({ on, set, disabled }) => (
   <button type="button" role="switch" aria-checked={!!on} disabled={disabled} className={'tog' + (on ? ' on' : '')} onClick={() => set(!on)}><i /></button>
 );
 
-export const Modal = ({ t, x, children, wide, foot }) => (
+export const Modal = ({ t, x, children, wide, foot }) => {
+  const tx = useT();
+  return (
   <div className="ov" onClick={x}>
     <div className={'mod' + (wide ? ' wide' : '')} onClick={(e) => e.stopPropagation()}>
-      <div className="mh"><b>{t}</b><button type="button" className="btn sm" onClick={x}>إغلاق</button></div>
+      <div className="mh"><b>{t}</b><button type="button" className="btn sm" onClick={x}>{tx('إغلاق')}</button></div>
       <div className="mb">{children}</div>
       {foot && <div className="mf">{foot}</div>}
     </div>
   </div>
 );
+};
 
 export const Field = ({ l, hint, children, full }) => (
   <label className={'fld' + (full ? ' full' : '')}>
@@ -65,6 +69,7 @@ export function Tabs({ tabs, value, onChange }) {
 }
 
 export function CopyBtn({ text, label = 'نسخ', className = 'btn sm' }) {
+  const tx = useT();
   const { say } = useDash();
   const [ok, setOk] = useState(false);
   return (
@@ -72,10 +77,10 @@ export function CopyBtn({ text, label = 'نسخ', className = 'btn sm' }) {
       type="button"
       className={className}
       onClick={async () => {
-        try { await navigator.clipboard.writeText(text); setOk(true); say('تم النسخ'); setTimeout(() => setOk(false), 1500); } catch { say('تعذر النسخ'); }
+        try { await navigator.clipboard.writeText(text); setOk(true); say(tx('تم النسخ')); setTimeout(() => setOk(false), 1500); } catch { say(tx('تعذر النسخ')); }
       }}
     >
-      {ok ? '✓ تم' : label}
+      {ok ? tx('✓ تم') : tx(label)}
     </button>
   );
 }
@@ -87,13 +92,14 @@ export function useDebounced(v, ms = 250) {
 }
 
 export function Pager({ total, page, per, onPage }) {
+  const tx = useT();
   const pages = Math.max(1, Math.ceil(total / per));
   if (pages <= 1) return null;
   return (
     <div className="pager">
-      <button type="button" className="btn sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>السابق</button>
+      <button type="button" className="btn sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>{tx('السابق')}</button>
       <span className="num">{page} / {pages}</span>
-      <button type="button" className="btn sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>التالي</button>
+      <button type="button" className="btn sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>{tx('التالي')}</button>
     </div>
   );
 }

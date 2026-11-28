@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../I18n';
 import React, { useMemo, useState } from 'react';
 import { useDash, Badge } from './ui';
 import { useTable } from './hooks';
@@ -38,15 +39,16 @@ export function useRange(initial = '30') {
 }
 
 export function RangeBar({ r, custom = false }) {
+  const tx = useT();
   return (
     <div className="chips" style={{ alignItems: 'center' }}>
-      {RANGES.map(([k, t]) => <button key={k} type="button" className={'chip' + (r.key === k ? ' act' : '')} onClick={() => r.setKey(k)}>{t}</button>)}
-      {custom && <button type="button" className={'chip' + (r.key === 'custom' ? ' act' : '')} onClick={() => r.setKey('custom')}>📅 تاريخ محدد</button>}
+      {RANGES.map(([k, t]) => <button key={k} type="button" className={'chip' + (r.key === k ? ' act' : '')} onClick={() => r.setKey(k)}>{tx(t)}</button>)}
+      {custom && <button type="button" className={'chip' + (r.key === 'custom' ? ' act' : '')} onClick={() => r.setKey('custom')}>{tx('📅 تاريخ محدد')}</button>}
       {custom && r.key === 'custom' && (
         <>
-          <input type="date" className="in" style={{ width: 'auto' }} value={r.cFrom} max={r.cTo || undefined} onChange={(e) => r.setCFrom(e.target.value)} aria-label="من تاريخ" />
-          <span className="mut">إلى</span>
-          <input type="date" className="in" style={{ width: 'auto' }} value={r.cTo} min={r.cFrom || undefined} onChange={(e) => r.setCTo(e.target.value)} aria-label="إلى تاريخ" />
+          <input type="date" className="in" style={{ width: 'auto' }} value={r.cFrom} max={r.cTo || undefined} onChange={(e) => r.setCFrom(e.target.value)} aria-label={tx('من تاريخ')} />
+          <span className="mut">{tx('إلى')}</span>
+          <input type="date" className="in" style={{ width: 'auto' }} value={r.cTo} min={r.cFrom || undefined} onChange={(e) => r.setCTo(e.target.value)} aria-label={tx('إلى تاريخ')} />
         </>
       )}
     </div>
@@ -123,6 +125,7 @@ export function RiskBadge({ score }) {
 
 /* ---------- واتساب ---------- */
 export function useWa() {
+  const tx = useT();
   const { cfg, store, storeUrl, uid, say } = useDash();
   const vars = (o = {}) => {
     const en = o.lang === 'en';
@@ -154,9 +157,10 @@ export function useWa() {
 
 /* ---------- اختيار منتج ---------- */
 export function ProductSelect({ products, value, onChange, placeholder = 'اختر منتجاً', exclude = [] }) {
+  const tx = useT();
   return (
     <select className="in" value={value || ''} onChange={(e) => onChange(e.target.value)}>
-      <option value="">{placeholder}</option>
+      <option value="">{tx(placeholder)}</option>
       {products.filter((p) => !exclude.includes(String(p.id))).map((p) => <option key={p.id} value={String(p.id)}>{p.title}</option>)}
     </select>
   );

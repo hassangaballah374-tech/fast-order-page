@@ -1,16 +1,18 @@
 'use client';
+import { useT } from '../I18n';
 import React from 'react';
 import dynamic from 'next/dynamic';
 import { PageHead, Empty } from './ui';
 
-const Loading = () => <div className="card"><p className="mut">جاري التحميل...</p></div>;
+const Loading = () => { const tx = useT(); return <div className="card"><p className="mut">{tx('جاري التحميل...')}</p></div>; };
 const L = (loader, name) => dynamic(() => loader().then((m) => m[name]), { ssr: false, loading: Loading });
 
 function Soon() {
+  const tx = useT();
   return (
     <>
-      <PageHead title="قريباً" sub="هذه الشاشة قيد التجهيز" />
-      <div className="card"><Empty icon="🛠️" t="هذه الشاشة قيد التجهيز" /></div>
+      <PageHead title={tx('قريباً')} sub={tx('هذه الشاشة قيد التجهيز')} />
+      <div className="card"><Empty icon="🛠️" t={tx('هذه الشاشة قيد التجهيز')} /></div>
     </>
   );
 }
@@ -96,6 +98,7 @@ const base = {
   services: L(A, 'ServicesScreen'),
   mservices: L(A, 'MServicesScreen'),
   affiliate: L(A, 'AffiliateScreen'),
+  team: L(() => import('./screens/Team'), 'TeamScreen'),
   backup: L(() => import('./screens/Backup'), 'BackupScreen'),
   settings: L(A, 'SettingsScreen'),
   domains: L(() => import('./screens/Domains'), 'DomainsScreen'),
