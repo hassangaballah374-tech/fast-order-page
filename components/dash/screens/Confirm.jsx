@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { useDash, PageHead, Empty, Spin, Badge } from '../ui';
 import { useTable, api } from '../hooks';
 import { useOrders, useWa, fdate } from '../shared';
-import { useNetRisk, NetBadge } from '../netRisk';
+import { useNetRisk, NetBadge } from '../netRisk'; 
 import { STATUS, money, normalizePhone } from '../../../lib/storeKit';
 
 /* طابور تأكيد الطلبات: الطلبات الجديدة + إرسال رسالة التأكيد بالواتساب بضغطة + تأكيد/إلغاء مباشر */
