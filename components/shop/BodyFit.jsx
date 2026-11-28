@@ -6,7 +6,7 @@ import React from 'react';
 const ZONES = [['chest', 'الصدر والكتف'], ['stomach', 'البطن'], ['hips', 'الجنب والأرداف']];
 const FITS = [[-1, 'ضيّق'], [0, 'عادي'], [1, 'واسع']];
 
-function Slide({ label, unit, value, min, max, onChange }) {
+function Slide({ label, unit, value, min, max, onChange }) { 
   const tx = useT();
   const set = (v) => onChange(Math.min(max, Math.max(min, v)));
   return (
