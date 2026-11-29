@@ -1,4 +1,6 @@
 'use client';
+import { useT } from '../I18n';
+import { trNow } from '../../lib/i18n';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 
@@ -30,14 +32,14 @@ function details(l) {
   switch (l.action) {
     case 'store.create': return `${m.name || ''} (${m.slug || ''})`;
     case 'store.activate': case 'store.deactivate': return m.store_name || m.store_id || '';
-    case 'wallet.update': return `من ${m.from ?? '—'} إلى ${m.to ?? '—'} — ${m.store_name || m.store_id || ''}`;
+    case 'wallet.update': return trNow('من {1} إلى {2} — {3}', [m.from ?? '—', m.to ?? '—', m.store_name || m.store_id || '']);
     case 'store.plan': return `${m.plan || ''} — ${m.store_name || m.store_id || ''}`;
-    case 'broadcast.send': return `رسالة ${m.length || 0} حرف`;
-    case 'order.status': return `طلب ${m.order_id || ''} ← ${STATUS_AR[m.status] || m.status || ''}`;
+    case 'broadcast.send': return trNow('رسالة {1} حرف', [m.length || 0]);
+    case 'order.status': return trNow('طلب {1} ← {2}', [m.order_id || '', trNow(STATUS_AR[m.status] || '') || m.status || '']);
     case 'product.create': return m.title || '';
     case 'admin.create': return m.email || '';
     case 'admin.revoke': return m.email || '';
-    case 'settings.update': return `سعر الصرف ${m.exchangeRate ?? '—'} · العمولة ${m.platformCommission ?? '—'}% · حد السحب ${m.withdrawThreshold ?? '—'}`;
+    case 'settings.update': return trNow('سعر الصرف {1} · العمولة {2}% · حد السحب {3}', [m.exchangeRate ?? '—', m.platformCommission ?? '—', m.withdrawThreshold ?? '—']);
     default: { const s = JSON.stringify(m); return s === '{}' ? '' : s.slice(0, 140); }
   }
 }
@@ -45,6 +47,7 @@ const fdt = (v) => { try { return new Date(v).toLocaleString('ar-EG', { dateStyl
 const PER = 25;
 
 export default function AdminAuditLog({ isDark }) {
+  const tx = useT();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
@@ -72,7 +75,7 @@ export default function AdminAuditLog({ isDark }) {
       if (actor !== 'all' && r.actor_email !== actor) return false;
       if (from && new Date(r.created_at).getTime() < from) return false;
       if (!t) return true;
-      const label = (ACTIONS[r.action]?.[0] || r.action || '');
+      const label = (tx(ACTIONS[r.action]?.[0] || r.action) || '');
       return `${label} ${r.action} ${r.actor_email || ''} ${details(r)}`.toLowerCase().includes(t);
     });
   }, [rows, q, act, actor, days]);
@@ -82,8 +85,8 @@ export default function AdminAuditLog({ isDark }) {
   const view = list.slice((page - 1) * PER, page * PER);
 
   const exportCsv = () => {
-    const head = ['الوقت', 'الحركة', 'الكود', 'بواسطة', 'التفاصيل'];
-    const body = list.map((r) => [r.created_at, ACTIONS[r.action]?.[0] || r.action, r.action, r.actor_email || '', details(r)]);
+    const head = [tx('الوقت'), tx('الحركة'), tx('الكود'), tx('بواسطة'), tx('التفاصيل')];
+    const body = list.map((r) => [r.created_at, tx(ACTIONS[r.action]?.[0] || r.action), r.action, r.actor_email || '', details(r)]);
     const csv = '\ufeff' + [head, ...body].map((x) => x.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -98,44 +101,44 @@ export default function AdminAuditLog({ isDark }) {
     <div className={card}>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h3 className="text-lg font-black">📑 سجل نشاط الإدارة</h3>
-          <p className="text-xs text-slate-400">كل إجراء إداري على المنصة: مين عمله، وإيه هو، وإمتى. ({list.length} حركة)</p>
+          <h3 className="text-lg font-black">{tx('📑 سجل نشاط الإدارة')}</h3>
+          <p className="text-xs text-slate-400">{tx('كل إجراء إداري على المنصة: مين عمله، وإيه هو، وإمتى. ({1} حركة)', [list.length])}</p>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={load} className={`${ctl} font-black cursor-pointer`}>↻ تحديث</button>
-          <button type="button" onClick={exportCsv} className="px-3 py-2 rounded-lg bg-[#014D6F] text-white text-xs font-black cursor-pointer">⬇ تصدير CSV</button>
+          <button type="button" onClick={load} className={`${ctl} font-black cursor-pointer`}>{tx('↻ تحديث')}</button>
+          <button type="button" onClick={exportCsv} className="px-3 py-2 rounded-lg bg-[#014D6F] text-white text-xs font-black cursor-pointer">{tx('⬇ تصدير CSV')}</button>
         </div>
       </div>
 
       <div className="flex flex-wrap gap-2 mb-4">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث في الحركات..." className={`${ctl} flex-1 min-w-[160px]`} />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('بحث في الحركات...')} className={`${ctl} flex-1 min-w-[160px]`} />
         <select value={act} onChange={(e) => setAct(e.target.value)} className={ctl}>
-          <option value="all">كل أنواع الحركات</option>
+          <option value="all">{tx('كل أنواع الحركات')}</option>
           {Object.entries(ACTIONS).map(([k, v]) => <option key={k} value={k}>{v[0]}</option>)}
         </select>
         <select value={actor} onChange={(e) => setActor(e.target.value)} className={ctl}>
-          <option value="all">كل المشرفين</option>
+          <option value="all">{tx('كل المشرفين')}</option>
           {actors.map((a) => <option key={a} value={a}>{a}</option>)}
         </select>
         <select value={days} onChange={(e) => setDays(e.target.value)} className={ctl}>
-          <option value="1">آخر 24 ساعة</option>
-          <option value="7">آخر 7 أيام</option>
-          <option value="30">آخر 30 يوم</option>
-          <option value="90">آخر 90 يوم</option>
-          <option value="all">الكل</option>
+          <option value="1">{tx('آخر 24 ساعة')}</option>
+          <option value="7">{tx('آخر 7 أيام')}</option>
+          <option value="30">{tx('آخر 30 يوم')}</option>
+          <option value="90">{tx('آخر 90 يوم')}</option>
+          <option value="all">{tx('الكل')}</option>
         </select>
       </div>
 
       {err ? <div className="mb-3 p-3 rounded-xl bg-rose-500/10 text-rose-500 text-xs font-bold">⚠️ {err}</div> : null}
-      {loading ? <p className="text-xs text-slate-400">جاري التحميل...</p> : view.length === 0 ? (
-        <div className="text-center py-12 text-slate-400 text-xs">لا توجد حركات مطابقة</div>
+      {loading ? <p className="text-xs text-slate-400">{tx('جاري التحميل...')}</p> : view.length === 0 ? (
+        <div className="text-center py-12 text-slate-400 text-xs">{tx('لا توجد حركات مطابقة')}</div>
       ) : (
         <div className="space-y-2">
           {view.map((l) => {
             const a = ACTIONS[l.action] || [l.action, '•', 'neutral'];
             return (
               <div key={l.id ?? `${l.created_at}${l.action}`} className={`p-3 border rounded-xl flex flex-wrap items-center gap-x-3 gap-y-1 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
-                <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black whitespace-nowrap ${TONE[a[2]] || TONE.neutral}`}>{a[1]} {a[0]}</span>
+                <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black whitespace-nowrap ${TONE[a[2]] || TONE.neutral}`}>{a[1]} {tx(a[0])}</span>
                 <span className="text-xs font-bold flex-1 min-w-[140px]">{details(l) || <span className="text-slate-400 font-normal">—</span>}</span>
                 <span className="text-[11px] text-slate-400" dir="ltr">{l.actor_email || ''}</span>
                 <span className="text-[11px] text-slate-400 whitespace-nowrap">{fdt(l.created_at)}</span>
@@ -147,9 +150,9 @@ export default function AdminAuditLog({ isDark }) {
 
       {pages > 1 && (
         <div className="flex items-center justify-center gap-3 mt-4 text-xs font-black">
-          <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className={`${ctl} cursor-pointer disabled:opacity-40`}>السابق</button>
+          <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className={`${ctl} cursor-pointer disabled:opacity-40`}>{tx('السابق')}</button>
           <span className="text-slate-400">{page} / {pages}</span>
-          <button type="button" disabled={page >= pages} onClick={() => setPage((p) => p + 1)} className={`${ctl} cursor-pointer disabled:opacity-40`}>التالي</button>
+          <button type="button" disabled={page >= pages} onClick={() => setPage((p) => p + 1)} className={`${ctl} cursor-pointer disabled:opacity-40`}>{tx('التالي')}</button>
         </div>
       )}
     </div>

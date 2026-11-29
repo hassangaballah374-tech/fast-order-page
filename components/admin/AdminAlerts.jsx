@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../I18n';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 
@@ -8,6 +9,7 @@ const ROLE = { merchant: 'التاجر', admin: 'الأدمن', system: 'الن�
 const fdt = (v) => { try { return new Date(v).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }); } catch { return v || ''; } };
 
 export default function AdminAlerts({ isDark }) {
+  const tx = useT();
   const [days, setDays] = useState(30);
   const [rows, setRows] = useState([]);
   const [log, setLog] = useState([]);
@@ -33,9 +35,9 @@ export default function AdminAlerts({ isDark }) {
     const done = num(s.delivered) + num(s.returned) + num(s.cancelled);
     const bad = done > 0 ? ((num(s.returned) + num(s.cancelled)) / done) * 100 : 0;
     const reasons = [];
-    if (num(s.orders) >= th.minOrders && bad >= th.badRate) reasons.push(`نسبة إلغاء + مرتجع ${bad.toFixed(0)}%`);
-    if (num(s.stale_pending) >= th.stale) reasons.push(`${num(s.stale_pending)} طلب معلّق أكثر من 48 ساعة`);
-    if (num(s.reversals) >= th.reversals) reasons.push(`${num(s.reversals)} طلب مسلّم تحوّل لملغي/مرتجع`);
+    if (num(s.orders) >= th.minOrders && bad >= th.badRate) reasons.push(tx('نسبة إلغاء + مرتجع {1}%', [bad.toFixed(0)]));
+    if (num(s.stale_pending) >= th.stale) reasons.push(tx('{1} طلب معلّق أكثر من 48 ساعة', [num(s.stale_pending)]));
+    if (num(s.reversals) >= th.reversals) reasons.push(tx('{1} طلب مسلّم تحوّل لملغي/مرتجع', [num(s.reversals)]));
     return { ...s, bad, reasons };
   }).filter((s) => s.reasons.length).sort((x, y) => y.reasons.length - x.reasons.length || y.bad - x.bad), [rows, th]);
 
@@ -47,33 +49,33 @@ export default function AdminAlerts({ isDark }) {
       <div className={card}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-lg font-black">🚨 تنبيهات التجار المشبوهين</h3>
-            <p className="text-xs text-slate-400">التاجر ميقدرش يحذف الطلبات ولا يمسح سجل تغيير الحالة. هنا بتشوف اللي سلوكه غير طبيعي.</p>
+            <h3 className="text-lg font-black">{tx('🚨 تنبيهات التجار المشبوهين')}</h3>
+            <p className="text-xs text-slate-400">{tx('التاجر ميقدرش يحذف الطلبات ولا يمسح سجل تغيير الحالة. هنا بتشوف اللي سلوكه غير طبيعي.')}</p>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {[7, 30, 90].map((d) => (
-              <button key={d} type="button" onClick={() => setDays(d)} className={`px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer border ${days === d ? 'bg-[#014D6F] text-white border-[#014D6F]' : isDark ? 'border-slate-700 text-slate-300' : 'border-slate-200 text-slate-600'}`}>آخر {d} يوم</button>
+              <button key={d} type="button" onClick={() => setDays(d)} className={`px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer border ${days === d ? 'bg-[#014D6F] text-white border-[#014D6F]' : isDark ? 'border-slate-700 text-slate-300' : 'border-slate-200 text-slate-600'}`}>{tx('آخر {1} يوم', [d])}</button>
             ))}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3 mt-3 text-xs text-slate-400">
-          <label className="flex items-center gap-1">إلغاء+مرتجع ≥ <input className={inp} type="number" value={th.badRate} onChange={(e) => setTh({ ...th, badRate: num(e.target.value) })} />%</label>
-          <label className="flex items-center gap-1">معلّق &gt;48س ≥ <input className={inp} type="number" value={th.stale} onChange={(e) => setTh({ ...th, stale: num(e.target.value) })} /></label>
-          <label className="flex items-center gap-1">مسلّم→ملغي ≥ <input className={inp} type="number" value={th.reversals} onChange={(e) => setTh({ ...th, reversals: num(e.target.value) })} /></label>
-          <label className="flex items-center gap-1">أقل عدد طلبات للحكم <input className={inp} type="number" value={th.minOrders} onChange={(e) => setTh({ ...th, minOrders: num(e.target.value) })} /></label>
+          <label className="flex items-center gap-1">{tx('إلغاء+مرتجع ≥')} <input className={inp} type="number" value={th.badRate} onChange={(e) => setTh({ ...th, badRate: num(e.target.value) })} />%</label>
+          <label className="flex items-center gap-1">{tx('معلّق &gt;48س ≥')} <input className={inp} type="number" value={th.stale} onChange={(e) => setTh({ ...th, stale: num(e.target.value) })} /></label>
+          <label className="flex items-center gap-1">{tx('مسلّم→ملغي ≥')} <input className={inp} type="number" value={th.reversals} onChange={(e) => setTh({ ...th, reversals: num(e.target.value) })} /></label>
+          <label className="flex items-center gap-1">{tx('أقل عدد طلبات للحكم')} <input className={inp} type="number" value={th.minOrders} onChange={(e) => setTh({ ...th, minOrders: num(e.target.value) })} /></label>
         </div>
-        {err ? <div className="mt-3 p-3 rounded-xl bg-rose-500/10 text-rose-500 text-xs font-bold">⚠️ {err} — شغّل ملف spike_stage6b.sql في Supabase.</div> : null}
+        {err ? <div className="mt-3 p-3 rounded-xl bg-rose-500/10 text-rose-500 text-xs font-bold">{tx('⚠️ {1} — شغّل ملف spike_stage6b.sql في Supabase.', [err])}</div> : null}
       </div>
 
       <div className={card}>
-        <h4 className="font-black text-sm mb-3">تجار محتاجين مراجعة ({flagged.length})</h4>
-        {loading ? <p className="text-xs text-slate-400">جاري التحميل...</p> : flagged.length === 0 ? <p className="text-sm text-emerald-500 font-bold">✅ مفيش تاجر تخطّى الحدود دي في الفترة.</p> : (
+        <h4 className="font-black text-sm mb-3">{tx('تجار محتاجين مراجعة ({1})', [flagged.length])}</h4>
+        {loading ? <p className="text-xs text-slate-400">{tx('جاري التحميل...')}</p> : flagged.length === 0 ? <p className="text-sm text-emerald-500 font-bold">{tx('✅ مفيش تاجر تخطّى الحدود دي في الفترة.')}</p> : (
           <div className="space-y-2">
             {flagged.map((s) => (
               <div key={s.store_id} className={`p-3 rounded-xl border ${isDark ? 'border-rose-500/30 bg-rose-500/5' : 'border-rose-200 bg-rose-50'}`}>
                 <div className="flex flex-wrap justify-between gap-2">
                   <b>{s.store_name || '—'} <span className="text-[10px] text-slate-400 font-mono" dir="ltr">{s.store_slug}</span></b>
-                  <span className="text-xs text-slate-500">{num(s.orders)} طلب · {num(s.delivered)} مسلّم · {num(s.returned)} مرتجع · {num(s.cancelled)} ملغي · {num(s.archived)} مؤرشف · {num(s.merchant_changes)} تغيير حالة</span>
+                  <span className="text-xs text-slate-500">{tx('{1} طلب · {2} مسلّم · {3} مرتجع · {4} ملغي · {5} مؤرشف · {6} تغيير حالة', [num(s.orders), num(s.delivered), num(s.returned), num(s.cancelled), num(s.archived), num(s.merchant_changes)])}</span>
                 </div>
                 <ul className="mt-1 text-xs text-rose-600 list-disc pr-5">{s.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
               </div>
@@ -83,10 +85,10 @@ export default function AdminAlerts({ isDark }) {
       </div>
 
       <div className={card}>
-        <h4 className="font-black text-sm mb-3">آخر تغييرات حالة الطلبات</h4>
+        <h4 className="font-black text-sm mb-3">{tx('آخر تغييرات حالة الطلبات')}</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
-            <thead><tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400">{['الوقت', 'المتجر', 'طلب', 'من', 'إلى', 'بواسطة'].map((h) => <th key={h} className="p-2 text-right whitespace-nowrap">{h}</th>)}</tr></thead>
+            <thead><tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400">{[tx('الوقت'), tx('المتجر'), tx('طلب'), tx('من'), tx('إلى'), tx('بواسطة')].map((h) => <th key={h} className="p-2 text-right whitespace-nowrap">{h}</th>)}</tr></thead>
             <tbody>
               {log.map((l) => {
                 const sus = l.from_status === 'delivered' && ['cancelled', 'returned'].includes(l.to_status);
@@ -95,17 +97,17 @@ export default function AdminAlerts({ isDark }) {
                     <td className="p-2 whitespace-nowrap">{fdt(l.created_at)}</td>
                     <td className="p-2">{names[l.store_id] || String(l.store_id).slice(0, 8)}</td>
                     <td className="p-2 font-mono">#{l.order_no ?? l.order_id}</td>
-                    <td className="p-2">{l.from_status ? (ST[l.from_status] || l.from_status) : '—'}</td>
-                    <td className="p-2 font-bold">{ST[l.to_status] || l.to_status}</td>
-                    <td className="p-2">{ROLE[l.by_role] || l.by_role}</td>
+                    <td className="p-2">{l.from_status ? tx(ST[l.from_status] || l.from_status) : '—'}</td>
+                    <td className="p-2 font-bold">{tx(ST[l.to_status] || l.to_status)}</td>
+                    <td className="p-2">{tx(ROLE[l.by_role] || l.by_role)}</td>
                   </tr>
                 );
               })}
-              {log.length === 0 ? <tr><td colSpan={6} className="p-5 text-center text-slate-400">السجل فاضي لحد دلوقتي — بيبدأ من وقت تشغيل الـ SQL.</td></tr> : null}
+              {log.length === 0 ? <tr><td colSpan={6} className="p-5 text-center text-slate-400">{tx('السجل فاضي لحد دلوقتي — بيبدأ من وقت تشغيل الـ SQL.')}</td></tr> : null}
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-slate-400 mt-2">الصف الأحمر = طلب كان مسلّم واتحوّل لملغي أو مرتجع (أخطر نمط للتهرّب من العمولة).</p>
+        <p className="text-[10px] text-slate-400 mt-2">{tx('الصف الأحمر = طلب كان مسلّم واتحوّل لملغي أو مرتجع (أخطر نمط للتهرّب من العمولة).')}</p>
       </div>
     </div>
   );

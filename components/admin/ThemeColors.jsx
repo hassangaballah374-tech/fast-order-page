@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../I18n';
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 
@@ -12,6 +13,7 @@ const NAMES = { bg: 'الخلفية', card: 'لون البطاقة', accent: 'ل
 
 /* ألوان واجهة التسجيل/الدخول للوضع النهاري والداكن + عنوان مخصص */
 export default function ThemeColors({ isDark }) {
+  const tx = useT();
   const [v, setV] = useState(DEF);
   const [msg, setMsg] = useState('');
   useEffect(() => {
@@ -21,9 +23,9 @@ export default function ThemeColors({ isDark }) {
   }, []);
   const set = (mode, k, val) => setV((s) => ({ ...s, [mode]: { ...s[mode], [k]: val } }));
   const save = async (value) => {
-    for (const m of ['light', 'dark']) for (const k of Object.keys(NAMES)) if (!HEX.test(value[m][k])) { setMsg('لون غير صحيح'); return; }
+    for (const m of ['light', 'dark']) for (const k of Object.keys(NAMES)) if (!HEX.test(value[m][k])) { setMsg(tx('لون غير صحيح')); return; }
     const { error } = await supabase.from('platform_kv').upsert({ key: 'theme_colors', value: JSON.stringify(value), updated_at: new Date().toISOString() }, { onConflict: 'key' });
-    setMsg(error ? 'خطأ: ' + error.message : 'تم الحفظ ✓');
+    setMsg(error ? tx('خطأ: ') + error.message : tx('تم الحفظ ✓'));
     setTimeout(() => setMsg(''), 3000);
   };
   const reset = () => { setV(DEF); save(DEF); };
@@ -31,9 +33,9 @@ export default function ThemeColors({ isDark }) {
   const inp = 'w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent text-xs outline-none focus:border-[#014D6F]';
   return (
     <div className={box}>
-      <h3 className="font-black text-sm mb-3">واجهة التسجيل والدخول: الألوان والعنوان</h3>
+      <h3 className="font-black text-sm mb-3">{tx('واجهة التسجيل والدخول: الألوان والعنوان')}</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {[['light', 'الوضع النهاري'], ['dark', 'الوضع الداكن']].map(([m, label]) => (
+        {[['light', tx('الوضع النهاري')], ['dark', tx('الوضع الداكن')]].map(([m, label]) => (
           <div key={m} className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="font-black text-xs">{label}</div>
             {Object.entries(NAMES).map(([k, n]) => (
@@ -45,19 +47,19 @@ export default function ThemeColors({ isDark }) {
             ))}
             <div className="rounded-lg p-3 text-center text-xs font-bold" style={{ background: v[m].bg }}>
               <div className="rounded-lg p-3" style={{ background: v[m].card, color: m === 'dark' ? '#fff' : '#0f172a' }}>
-                معاينة <span className="inline-block mt-1 px-3 py-1 rounded-lg text-white" style={{ background: v[m].accent }}>زر</span>
+                {tx('معاينة')} <span className="inline-block mt-1 px-3 py-1 rounded-lg text-white" style={{ background: v[m].accent }}>{tx('زر')}</span>
               </div>
             </div>
           </div>
         ))}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
-        <label className="text-xs">عنوان صفحة التسجيل (اختياري)<input className={inp} value={v.headline} onChange={(e) => setV({ ...v, headline: e.target.value })} placeholder="ابدأ متجرك في دقائق" /></label>
-        <label className="text-xs">سطر توضيحي (اختياري)<input className={inp} value={v.subline} onChange={(e) => setV({ ...v, subline: e.target.value })} placeholder="سجّل مجاناً وجرّب المنصة" /></label>
+        <label className="text-xs">{tx('عنوان صفحة التسجيل (اختياري)')}<input className={inp} value={v.headline} onChange={(e) => setV({ ...v, headline: e.target.value })} placeholder={tx('ابدأ متجرك في دقائق')} /></label>
+        <label className="text-xs">{tx('سطر توضيحي (اختياري)')}<input className={inp} value={v.subline} onChange={(e) => setV({ ...v, subline: e.target.value })} placeholder={tx('سجّل مجاناً وجرّب المنصة')} /></label>
       </div>
       <div className="flex items-center gap-3 mt-3">
-        <button onClick={() => save(v)} className="px-4 py-2 bg-[#014D6F] text-white rounded-lg text-xs font-bold cursor-pointer">حفظ</button>
-        <button onClick={reset} className="px-4 py-2 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-bold cursor-pointer">استرجاع الافتراضي</button>
+        <button onClick={() => save(v)} className="px-4 py-2 bg-[#014D6F] text-white rounded-lg text-xs font-bold cursor-pointer">{tx('حفظ')}</button>
+        <button onClick={reset} className="px-4 py-2 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-bold cursor-pointer">{tx('استرجاع الافتراضي')}</button>
         {msg ? <span className="text-xs font-bold text-[#014D6F]">{msg}</span> : null}
       </div>
     </div>

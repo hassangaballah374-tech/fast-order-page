@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../I18n';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { api } from '../dash/hooks';
@@ -7,7 +8,8 @@ import { LOCKS_KEY, NEVER_LOCK, EMPTY_LOCKS, PLAN_TYPES, parseLocks, cleanLocks,
 
 /* أدمن: قفل وتفعيل شاشات لوحة التاجر لكل التجار أو لتاجر معين (الاستثناء بيغلب الإعداد العام) */
 const GROUPS = MENU.map((m) => {
-  if (m.id) return { key: m.id, title: 'عام', items: [{ id: m.id, t: m.t }] };
+  const tx = useT();
+  if (m.id) return { key: m.id, title: tx('عام'), items: [{ id: m.id, t: m.t }] };
   return { key: m.g || m.h, title: m.t || m.h, items: (m.items || []).map((x) => ({ id: x.id, t: x.t })) };
 });
 const SECTIONS = (() => {
@@ -16,6 +18,7 @@ const SECTIONS = (() => {
 })();
 
 export default function AdminFeatureLocks({ isDark }) {
+  const tx = useT();
   const [locks, setLocks] = useState(EMPTY_LOCKS);
   const [stores, setStores] = useState([]);
   const [scope, setScope] = useState('global');
@@ -30,7 +33,7 @@ export default function AdminFeatureLocks({ isDark }) {
       api('/api/platform/locks', { action: 'all' }),
       supabase.from('store_profiles').select('user_id,store_name,store_slug,plan_type').order('store_name'),
     ]);
-    if (k?.ok) setLocks(parseLocks(k.locks)); else flash('تعذر تحميل الأقفال: ' + (k?.error || ''));
+    if (k?.ok) setLocks(parseLocks(k.locks)); else flash(tx('تعذر تحميل الأقفال: ') + (k?.error || ''));
     setStores(s.data || []);
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -64,8 +67,8 @@ export default function AdminFeatureLocks({ isDark }) {
     setBusy(true);
     const r = await api('/api/platform/locks', { action: 'save', value: cleanLocks(locks) });
     setBusy(false);
-    if (!r?.ok) { flash('خطأ: ' + (r?.error || 'فشل الحفظ')); return; }
-    setDirty(false); flash('تم الحفظ ✓ — التجار هيشوفوا التغيير عند فتح لوحتهم');
+    if (!r?.ok) { flash(tx('خطأ: ') + (r?.error || tx('فشل الحفظ'))); return; }
+    setDirty(false); flash(tx('تم الحفظ ✓ — التجار هيشوفوا التغيير عند فتح لوحتهم'));
   };
 
   const planKey = scope.startsWith('plan:') ? scope.slice(5) : '';
@@ -81,21 +84,21 @@ export default function AdminFeatureLocks({ isDark }) {
     <div dir="rtl" style={{ display: 'grid', gap: 0 }}>
       <div style={card}>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          <b style={{ fontSize: 16 }}>🔒 قفل وتفعيل ميزات لوحة التاجر</b>
+          <b style={{ fontSize: 16 }}>{tx('🔒 قفل وتفعيل ميزات لوحة التاجر')}</b>
           <span style={{ flex: 1 }} />
           {msg ? <span style={{ fontWeight: 700, fontSize: 13 }}>{msg}</span> : null}
-          <button type="button" disabled={!dirty || busy} onClick={save} style={{ ...btn(true), opacity: !dirty || busy ? 0.5 : 1, padding: '9px 20px', fontSize: 14 }}>{busy ? 'جاري الحفظ...' : 'حفظ'}</button>
+          <button type="button" disabled={!dirty || busy} onClick={save} style={{ ...btn(true), opacity: !dirty || busy ? 0.5 : 1, padding: '9px 20px', fontSize: 14 }}>{busy ? tx('جاري الحفظ...') : tx('حفظ')}</button>
         </div>
-        <p style={{ color: c.mut, fontSize: 13, margin: '8px 0 12px', lineHeight: 1.7 }}>الشاشة المقفولة بتظهر عند التاجر بعلامة 🔒 ورسالة «غير مفعّلة». «الرئيسية» و«الإعدادات» مش بتتقفل. استثناء تاجر معين بيغلب الإعداد العام.</p>
+        <p style={{ color: c.mut, fontSize: 13, margin: '8px 0 12px', lineHeight: 1.7 }}>{tx('الشاشة المقفولة بتظهر عند التاجر بعلامة 🔒 ورسالة «غير مفعّلة». «الرئيسية» و«الإعدادات» مش بتتقفل. استثناء تاجر معين بيغلب الإعداد العام.')}</p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <select value={scope} onChange={(e) => setScope(e.target.value)} aria-label="النطاق" style={{ padding: '9px 12px', borderRadius: 10, border: `1px solid ${c.line}`, background: c.soft, color: c.ink, fontWeight: 700, minWidth: 220 }}>
-            <option value="global">🌍 كل التجار (الإعداد العام)</option>
-            {PLAN_TYPES.map(([k, l]) => <option key={k} value={`plan:${k}`}>💎 باقة {l}{(locks.plans || {})[k]?.length ? ` • ${locks.plans[k].length} مقفولة` : ''}</option>)}
-            {stores.map((s) => <option key={s.user_id} value={String(s.user_id)}>🏬 {storeName(s)}{(locks.stores[String(s.user_id)] ? ' • له استثناءات' : '')}</option>)}
+          <select value={scope} onChange={(e) => setScope(e.target.value)} aria-label={tx('النطاق')} style={{ padding: '9px 12px', borderRadius: 10, border: `1px solid ${c.line}`, background: c.soft, color: c.ink, fontWeight: 700, minWidth: 220 }}>
+            <option value="global">{tx('🌍 كل التجار (الإعداد العام)')}</option>
+            {PLAN_TYPES.map(([k, l]) => <option key={k} value={`plan:${k}`}>{tx('💎 باقة {1}', [l])}{(locks.plans || {})[k]?.length ? tx(' • {1} مقفولة', [locks.plans[k].length]) : ''}</option>)}
+            {stores.map((s) => <option key={s.user_id} value={String(s.user_id)}>🏬 {storeName(s)}{(locks.stores[String(s.user_id)] ? tx(' • له استثناءات') : '')}</option>)}
           </select>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن ميزة..." aria-label="بحث" style={{ flex: 1, minWidth: 160, padding: '9px 12px', borderRadius: 10, border: `1px solid ${c.line}`, background: c.soft, color: c.ink }} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('ابحث عن ميزة...')} aria-label={tx('بحث')} style={{ flex: 1, minWidth: 160, padding: '9px 12px', borderRadius: 10, border: `1px solid ${c.line}`, background: c.soft, color: c.ink }} />
         </div>
-        <div style={{ color: c.mut, fontSize: 12.5, marginTop: 10 }}>مقفول عند الجميع حالياً: <b className="num">{lockedGlobal}</b> ميزة{!isGlobal ? ' · أنت بتعدّل تاجر واحد بس' : planKey ? ' · أنت بتعدّل باقة كاملة (تتطبق على كل تجارها)' : ''}</div>
+        <div style={{ color: c.mut, fontSize: 12.5, marginTop: 10 }}>{tx('مقفول عند الجميع حالياً:')} <b className="num">{lockedGlobal}</b> {tx('ميزة')}{!isGlobal ? tx(' · أنت بتعدّل تاجر واحد بس') : planKey ? tx(' · أنت بتعدّل باقة كاملة (تتطبق على كل تجارها)') : ''}</div>
       </div>
 
       {sections.map((g) => {
@@ -107,14 +110,14 @@ export default function AdminFeatureLocks({ isDark }) {
               <span style={{ flex: 1 }} />
               {ids.length > 0 && (isGlobal ? (
                 <>
-                  <button type="button" style={btn(false)} onClick={() => setGlobal(ids, false)}>فتح الكل</button>
-                  <button type="button" style={btn(false)} onClick={() => setGlobal(ids, true)}>قفل الكل</button>
+                  <button type="button" style={btn(false)} onClick={() => setGlobal(ids, false)}>{tx('فتح الكل')}</button>
+                  <button type="button" style={btn(false)} onClick={() => setGlobal(ids, true)}>{tx('قفل الكل')}</button>
                 </>
               ) : (
                 <>
-                  <button type="button" style={btn(false)} onClick={() => setStore(ids, 'default')}>اتباع العام</button>
-                  <button type="button" style={btn(false)} onClick={() => setStore(ids, 'open')}>فتح الكل له</button>
-                  <button type="button" style={btn(false)} onClick={() => setStore(ids, 'locked')}>قفل الكل عنده</button>
+                  <button type="button" style={btn(false)} onClick={() => setStore(ids, 'default')}>{tx('اتباع العام')}</button>
+                  <button type="button" style={btn(false)} onClick={() => setStore(ids, 'open')}>{tx('فتح الكل له')}</button>
+                  <button type="button" style={btn(false)} onClick={() => setStore(ids, 'locked')}>{tx('قفل الكل عنده')}</button>
                 </>
               ))}
             </div>
@@ -128,13 +131,13 @@ export default function AdminFeatureLocks({ isDark }) {
                 return (
                   <div key={it.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 12, background: effective ? (isDark ? '#3a1f26' : '#FDECEC') : c.soft, border: `1px solid ${c.line}` }}>
                     <span style={{ flex: 1, fontWeight: 700, fontSize: 13 }}>{effective ? '🔒 ' : ''}{it.t}</span>
-                    {never ? <small style={{ color: c.mut }}>ثابتة</small> : isGlobal ? (
-                      <button type="button" onClick={() => setGlobal([it.id], !globalLocked)} aria-pressed={!globalLocked} style={btn(!globalLocked)}>{globalLocked ? 'مقفولة' : 'مفتوحة'}</button>
+                    {never ? <small style={{ color: c.mut }}>{tx('ثابتة')}</small> : isGlobal ? (
+                      <button type="button" onClick={() => setGlobal([it.id], !globalLocked)} aria-pressed={!globalLocked} style={btn(!globalLocked)}>{globalLocked ? tx('مقفولة') : tx('مفتوحة')}</button>
                     ) : (
-                      <select value={st} onChange={(e) => setStore([it.id], e.target.value)} aria-label={`حالة ${it.t}`} style={{ padding: '5px 8px', borderRadius: 8, border: `1px solid ${c.line}`, background: c.bg, color: c.ink, fontSize: 12 }}>
-                        <option value="default">{globalLocked ? 'يتبع العام (مقفولة)' : 'يتبع العام (مفتوحة)'}</option>
-                        <option value="open">مفتوحة له</option>
-                        <option value="locked">مقفولة عنده</option>
+                      <select value={st} onChange={(e) => setStore([it.id], e.target.value)} aria-label={tx('حالة {1}', [it.t])} style={{ padding: '5px 8px', borderRadius: 8, border: `1px solid ${c.line}`, background: c.bg, color: c.ink, fontSize: 12 }}>
+                        <option value="default">{globalLocked ? tx('يتبع العام (مقفولة)') : tx('يتبع العام (مفتوحة)')}</option>
+                        <option value="open">{tx('مفتوحة له')}</option>
+                        <option value="locked">{tx('مقفولة عنده')}</option>
                       </select>
                     )}
                   </div>

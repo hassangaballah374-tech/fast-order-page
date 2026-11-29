@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../../components/I18n';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -38,6 +39,7 @@ const ICON_PNG = `${BRAND_BASE}/icon.png?v=3`;
 const SUPER_ADMIN_EMAIL = 'hassanhosny2007@gmail.com';
 
 export default function SpikeSuperAdminDashboard() {
+  const tx = useT();
   const router = useRouter();
   const { lang, theme, toggleLanguage, toggleTheme, isDark, isMobileView, toggleMobileView } = useApp();
   const isAr = lang === 'ar';
@@ -141,7 +143,7 @@ export default function SpikeSuperAdminDashboard() {
   const shown = (id) => activeTab === id && tabAllowed(id);
   const guard = (perm) => {
     if (can(perm)) return true;
-    alert(isAr ? '⛔ ليس لديك صلاحية لهذا الإجراء' : 'You do not have permission for this action');
+    alert(isAr ? tx('⛔ ليس لديك صلاحية لهذا الإجراء') : 'You do not have permission for this action');
     return false;
   };
   // ===== سجل الحركات =====
@@ -153,38 +155,38 @@ export default function SpikeSuperAdminDashboard() {
 
   const tRaw = {
     ar: {
-      dashboard: 'داشبورد',
-      overviewTitle: 'نظرة عامة على أداء منصة سبايك',
-      overviewSubtitle: 'مؤشرات الأداء اللحظية، طلبات المتاجر، والتسويات المالية',
-      addStore: 'إضافة متجر جديد',
-      refreshData: 'تحديث البيانات',
-      statStores: 'إجمالي المتاجر',
-      statPending: 'بانتظار الشحن',
-      statActiveUsers: 'العملاء المفعلين',
-      statSales: 'إجمالي المبيعات',
-      comparedLastMonth: 'مقارنة بالشهر الماضي',
-      underProcess: 'تحت التجهيز',
-      activeRate: 'معدل التفعيل',
-      totalReceipts: 'إجمالي المتحصلات',
-      adminRole: 'مدير النظام الأساسي',
-      logoutText: 'تسجيل الخروج',
-      navOverview: 'الرئيسية والمؤشرات',
-      navStores: 'المتاجر والتجار',
-      navOrders: 'كافة الطلبات',
-      navInventory: 'المنتجات والمخزون',
-      navPolicies: 'سياسات سبايك',
-      navRates: 'سعر الصرف والعمولة',
-      navDomains: 'الدومينات والربط',
-      navPlans: 'باقات الاشتراك',
-      navLogs: 'سجل الحركات',
-      navBroadcast: 'الإعلانات الجماعية',
-      navIntegrations: 'التكاملات والإضافات',
-      navAdmins: 'فريق الإدارة والصلاحيات',
-      adminStoresBtn: 'متاجر الأدمن الخاصة',
-      ordersCount: 'أوردر',
-      activeStatus: 'نشط',
-      save: 'حفظ التعديلات',
-      cancel: 'إلغاء'
+      dashboard: tx('داشبورد'),
+      overviewTitle: tx('نظرة عامة على أداء منصة سبايك'),
+      overviewSubtitle: tx('مؤشرات الأداء اللحظية، طلبات المتاجر، والتسويات المالية'),
+      addStore: tx('إضافة متجر جديد'),
+      refreshData: tx('تحديث البيانات'),
+      statStores: tx('إجمالي المتاجر'),
+      statPending: tx('بانتظار الشحن'),
+      statActiveUsers: tx('العملاء المفعلين'),
+      statSales: tx('إجمالي المبيعات'),
+      comparedLastMonth: tx('مقارنة بالشهر الماضي'),
+      underProcess: tx('تحت التجهيز'),
+      activeRate: tx('معدل التفعيل'),
+      totalReceipts: tx('إجمالي المتحصلات'),
+      adminRole: tx('مدير النظام الأساسي'),
+      logoutText: tx('تسجيل الخروج'),
+      navOverview: tx('الرئيسية والمؤشرات'),
+      navStores: tx('المتاجر والتجار'),
+      navOrders: tx('كافة الطلبات'),
+      navInventory: tx('المنتجات والمخزون'),
+      navPolicies: tx('سياسات سبايك'),
+      navRates: tx('سعر الصرف والعمولة'),
+      navDomains: tx('الدومينات والربط'),
+      navPlans: tx('باقات الاشتراك'),
+      navLogs: tx('سجل الحركات'),
+      navBroadcast: tx('الإعلانات الجماعية'),
+      navIntegrations: tx('التكاملات والإضافات'),
+      navAdmins: tx('فريق الإدارة والصلاحيات'),
+      adminStoresBtn: tx('متاجر الأدمن الخاصة'),
+      ordersCount: tx('أوردر'),
+      activeStatus: tx('نشط'),
+      save: tx('حفظ التعديلات'),
+      cancel: tx('إلغاء')
     },
     en: {
       dashboard: 'Dashboard',
@@ -260,7 +262,7 @@ export default function SpikeSuperAdminDashboard() {
         }
 
         if (!authEmail) { router.replace('/register'); return; }
-        alert(isAr ? '⛔ عذراً، غير مسموح لك بالدخول. هذه لوحة تحكم الإدارة العليا.' : 'Access Denied: Admins Only.');
+        alert(isAr ? tx('⛔ عذراً، غير مسموح لك بالدخول. هذه لوحة تحكم الإدارة العليا.') : 'Access Denied: Admins Only.');
         router.replace('/dashboard');
       } catch (err) {
         console.error('Auth verification failed:', err);
@@ -324,7 +326,7 @@ export default function SpikeSuperAdminDashboard() {
     if (!guard('manage_stores')) { e.preventDefault(); return; }
     e.preventDefault();
     if (!newStoreData.store_name || !newStoreData.store_slug) {
-      alert(isAr ? 'يرجى كتابة اسم ورابط المتجر' : 'Please fill required fields');
+      alert(isAr ? tx('يرجى كتابة اسم ورابط المتجر') : 'Please fill required fields');
       return;
     }
     const cleanSlug = newStoreData.store_slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
@@ -334,7 +336,7 @@ export default function SpikeSuperAdminDashboard() {
       user_id: newUserId,
       store_name: newStoreData.store_name,
       store_slug: cleanSlug,
-      owner_name: newStoreData.owner_name || 'تاجر جديد',
+      owner_name: newStoreData.owner_name || tx('تاجر جديد'),
       phone: newStoreData.phone,
       wallet_balance_usd: parseFloat(newStoreData.initial_wallet) || 0,
       is_active: true,
@@ -344,7 +346,7 @@ export default function SpikeSuperAdminDashboard() {
 
     if (!error) {
       logAction('store.create', { name: newStoreData.store_name, slug: cleanSlug });
-      alert(isAr ? '✅ تم إنشاء المتجر بنجاح' : 'Store created successfully');
+      alert(isAr ? tx('✅ تم إنشاء المتجر بنجاح') : 'Store created successfully');
       setNewStoreModal(false);
       setNewStoreData({ store_name: '', store_slug: '', owner_name: '', phone: '', currency: 'USD', initial_wallet: 10 });
       fetchAllData();
@@ -369,7 +371,7 @@ export default function SpikeSuperAdminDashboard() {
 
   const handleUpdateWallet = async (storeId, currentBalance) => {
     if (!guard('manage_stores')) return;
-    const amount = prompt(isAr ? 'أدخل الرصيد الجديد بالدولار:' : 'Enter new balance in USD:', currentBalance);
+    const amount = prompt(isAr ? tx('أدخل الرصيد الجديد بالدولار:') : 'Enter new balance in USD:', currentBalance);
     if (amount === null) return;
     const num = parseFloat(amount);
     if (isNaN(num)) return;
@@ -403,7 +405,7 @@ export default function SpikeSuperAdminDashboard() {
     logAction('broadcast.send', { length: msg.length });
     setBroadcastMessage('');
     fetchAllData();
-    alert(isAr ? '✅ تم إرسال التنبيه لجميع التجار' : 'Broadcast sent');
+    alert(isAr ? tx('✅ تم إرسال التنبيه لجميع التجار') : 'Broadcast sent');
   };
 
   const handleUpdateOrderStatus = async (orderId, newStatus) => {
@@ -423,7 +425,7 @@ export default function SpikeSuperAdminDashboard() {
     if (!guard('manage_stores')) { e.preventDefault(); return; }
     e.preventDefault();
     if (!newProductData.title || !newProductData.price) {
-      alert(isAr ? 'يرجى إدخال اسم المنتج والسعر' : 'Please fill product title and price');
+      alert(isAr ? tx('يرجى إدخال اسم المنتج والسعر') : 'Please fill product title and price');
       return;
     }
     const { error } = await supabase.from('products').insert([{
@@ -437,7 +439,7 @@ export default function SpikeSuperAdminDashboard() {
 
     if (!error) {
       logAction('product.create', { title: newProductData.title });
-      alert(isAr ? '✅ تمت إضافة المنتج بنجاح' : 'Product added successfully');
+      alert(isAr ? tx('✅ تمت إضافة المنتج بنجاح') : 'Product added successfully');
       setNewProductModal(false);
       setNewProductData({ title: '', price: '', cost_price: '', stock: 100, store_id: '' });
       fetchAllData();
@@ -454,14 +456,14 @@ export default function SpikeSuperAdminDashboard() {
     const cleanEmail = newAdminData.email.trim().toLowerCase();
     const { error } = await supabase.from('admin_users').insert([{
       email: cleanEmail,
-      name: newAdminData.name.trim() || 'مشرف جديد',
+      name: newAdminData.name.trim() || tx('مشرف جديد'),
       role: newAdminData.role,
       permissions: newAdminData.permissions
     }]);
 
     if (!error) {
       logAction('admin.create', { email: cleanEmail, permissions: newAdminData.permissions });
-      alert(isAr ? '✅ تمت إضافة المشرف وتعيين الصلاحيات بنجاح' : 'Admin created successfully');
+      alert(isAr ? tx('✅ تمت إضافة المشرف وتعيين الصلاحيات بنجاح') : 'Admin created successfully');
       setNewAdminModal(false);
       setNewAdminData({
         email: '',
@@ -478,10 +480,10 @@ export default function SpikeSuperAdminDashboard() {
   const handleDeleteAdmin = async (id, email) => {
     if (!guard('manage_admins')) return;
     if (email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase()) {
-      alert(isAr ? '⚠️ لا يمكن حذف حساب المالك الأساسي للنظام!' : 'Primary Super Admin cannot be deleted!');
+      alert(isAr ? tx('⚠️ لا يمكن حذف حساب المالك الأساسي للنظام!') : 'Primary Super Admin cannot be deleted!');
       return;
     }
-    if (!confirm(isAr ? `هل أنت متأكد من إلغاء صلاحيات المسؤول ${email}؟` : `Revoke access for ${email}?`)) return;
+    if (!confirm(isAr ? tx('هل أنت متأكد من إلغاء صلاحيات المسؤول {1}؟', [email]) : `Revoke access for ${email}?`)) return;
 
     const { error } = await supabase.from('admin_users').delete().eq('id', id);
     if (!error) {
@@ -502,7 +504,7 @@ export default function SpikeSuperAdminDashboard() {
 
     if (!error) {
       logAction('settings.update', { exchangeRate, platformCommission, withdrawThreshold });
-      alert(isAr ? '✅ تم حفظ إعدادات النظام وسعر الصرف بنجاح' : 'Settings saved successfully');
+      alert(isAr ? tx('✅ تم حفظ إعدادات النظام وسعر الصرف بنجاح') : 'Settings saved successfully');
     } else {
       alert(error.message);
     }
@@ -572,11 +574,11 @@ export default function SpikeSuperAdminDashboard() {
   const chartOrders = ordersSeries30.slice(-range);
 
   const statusMeta = [
-    { key: 'pending', label: isAr ? 'بانتظار الشحن' : 'Pending', color: '#f2a066' },
-    { key: 'confirmed', label: isAr ? 'تم التأكيد' : 'Confirmed', color: '#c9a45c' },
-    { key: 'shipped', label: isAr ? 'تم الشحن' : 'Shipped', color: '#5BB6E0' },
-    { key: 'delivered', label: isAr ? 'تم التسليم' : 'Delivered', color: '#014D6F' },
-    { key: 'cancelled', label: isAr ? 'ملغي' : 'Cancelled', color: '#c95e53' },
+    { key: 'pending', label: isAr ? tx('بانتظار الشحن') : 'Pending', color: '#f2a066' },
+    { key: 'confirmed', label: isAr ? tx('تم التأكيد') : 'Confirmed', color: '#c9a45c' },
+    { key: 'shipped', label: isAr ? tx('تم الشحن') : 'Shipped', color: '#5BB6E0' },
+    { key: 'delivered', label: isAr ? tx('تم التسليم') : 'Delivered', color: '#014D6F' },
+    { key: 'cancelled', label: isAr ? tx('ملغي') : 'Cancelled', color: '#c95e53' },
   ];
   const statusSegments = statusMeta.map((m) => ({
     label: m.label,
@@ -600,24 +602,24 @@ export default function SpikeSuperAdminDashboard() {
 
   const navItemsAll = [
     { id: 'overview', title: t.navOverview, icon: '📊', count: null },
-    { id: 'profile', title: isAr ? 'بروفايلي' : 'My profile', icon: '👤', count: null },
+    { id: 'profile', title: isAr ? tx('بروفايلي') : 'My profile', icon: '👤', count: null },
     { id: 'merchants', title: t.navStores, icon: '🏬', count: totalStoresCount },
-    { id: 'billing', title: 'الحصص والاشتراكات', icon: '💳', count: null },
-    { id: 'services', title: 'طلبات الخدمات', icon: '🧰', count: null },
-    { id: 'promos', title: isAr ? 'العروض والأكواد' : 'Offers & Codes', icon: '🎟️', count: null },
-    { id: 'apps', title: isAr ? 'التطبيقات والمميزات' : 'Apps & Features', icon: '🧩', count: null },
-    { id: 'features', title: isAr ? 'قفل ميزات التاجر' : 'Merchant feature locks', icon: '🔒', count: null },
+    { id: 'billing', title: tx('الحصص والاشتراكات'), icon: '💳', count: null },
+    { id: 'services', title: tx('طلبات الخدمات'), icon: '🧰', count: null },
+    { id: 'promos', title: isAr ? tx('العروض والأكواد') : 'Offers & Codes', icon: '🎟️', count: null },
+    { id: 'apps', title: isAr ? tx('التطبيقات والمميزات') : 'Apps & Features', icon: '🧩', count: null },
+    { id: 'features', title: isAr ? tx('قفل ميزات التاجر') : 'Merchant feature locks', icon: '🔒', count: null },
     { id: 'orders', title: t.navOrders, icon: '📦', count: orders.length },
     { id: 'inventory', title: t.navInventory, icon: '🏷️', count: products.length },
     { id: 'integrations', title: t.navIntegrations, icon: '🔌', count: null },
     { id: 'admins', title: t.navAdmins, icon: '🛡️', count: adminUsers.length + 1 },
-    { id: 'settings', title: isAr ? 'إعدادات المنصة' : 'Platform settings', icon: '⚙️', count: null },
+    { id: 'settings', title: isAr ? tx('إعدادات المنصة') : 'Platform settings', icon: '⚙️', count: null },
     { id: 'rates', title: t.navRates, icon: '💱', count: null },
     { id: 'domains', title: t.navDomains, icon: '🌐', count: domains.length },
     { id: 'plans', title: t.navPlans, icon: '💎', count: null },
-    { id: 'analytics', title: isAr ? 'إحصائيات المنصة' : 'Platform analytics', icon: '📈', count: null },
+    { id: 'analytics', title: isAr ? tx('إحصائيات المنصة') : 'Platform analytics', icon: '📈', count: null },
     { id: 'audit', title: t.navLogs, icon: '📑', count: auditLogs.length },
-    { id: 'health', title: isAr ? 'صحة المنصة' : 'Platform health', icon: '🩺', count: null },
+    { id: 'health', title: isAr ? tx('صحة المنصة') : 'Platform health', icon: '🩺', count: null },
     { id: 'broadcast', title: t.navBroadcast, icon: '📢', count: null },
   ];
 
@@ -632,10 +634,10 @@ export default function SpikeSuperAdminDashboard() {
       id: 'stores',
       title: t.statStores,
       value: totalStoresCount.toString(),
-      change: `${storesThisMonth >= 0 ? '+' : ''}${storesThisMonth} ${isAr ? 'هذا الشهر' : 'this month'}`,
+      change: `${storesThisMonth >= 0 ? '+' : ''}${storesThisMonth} ${isAr ? tx('هذا الشهر') : 'this month'}`,
       icon: '🏬',
       badgeColor: upCls,
-      desc1: isAr ? 'متاجر جديدة آخر 30 يوم' : 'New stores, last 30 days',
+      desc1: isAr ? tx('متاجر جديدة آخر 30 يوم') : 'New stores, last 30 days',
       desc2: t.statStores,
       progress: `${Math.min(100, totalStoresCount * 10)}%`,
       spark: newStoresSeries30,
@@ -648,7 +650,7 @@ export default function SpikeSuperAdminDashboard() {
       icon: '⏳',
       badgeColor: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
       desc1: t.underProcess,
-      desc2: isAr ? 'من إجمالي الطلبات' : 'of all orders',
+      desc2: isAr ? tx('من إجمالي الطلبات') : 'of all orders',
       progress: orders.length ? `${Math.round((pendingOrdersCount / orders.length) * 100)}%` : '0%',
       spark: pendingSeries30,
     },
@@ -667,7 +669,7 @@ export default function SpikeSuperAdminDashboard() {
     {
       id: 'sales',
       title: t.statSales,
-      value: `${fmt(totalSalesAmount, 2)} ج.م`,
+      value: tx('{1} ج.م', [fmt(totalSalesAmount, 2)]),
       change: pctLabel(salesGrowth),
       icon: '💰',
       badgeColor: salesGrowth >= 0 ? 'text-[#014D6F] bg-[#014D6F]/10 border-[#014D6F]/20' : downCls,
@@ -681,7 +683,7 @@ export default function SpikeSuperAdminDashboard() {
   if (loading) {
     return (
       <div className={`min-h-screen flex items-center justify-center font-sans ${isDark ? 'bg-[#061C2A] text-white' : 'bg-[#ECF3FD] text-slate-900'}`}>
-        <div className="animate-pulse text-sm font-bold">جاري التحقق الأمني وفتح لوحة الإدارة...</div>
+        <div className="animate-pulse text-sm font-bold">{tx('جاري التحقق الأمني وفتح لوحة الإدارة...')}</div>
       </div>
     );
   }
@@ -720,7 +722,7 @@ export default function SpikeSuperAdminDashboard() {
 
               <Link href="/" className="flex flex-col items-center gap-1">
               <SpikeLogo dark={!!isDark} className="h-24 sm:h-28 w-auto object-contain" />
-              <span className="text-[10px] text-slate-400 block font-bold">لوحة التحكم والإدارة</span>
+              <span className="text-[10px] text-slate-400 block font-bold">{tx('لوحة التحكم والإدارة')}</span>
             </Link>
           </div>
 
@@ -773,7 +775,7 @@ export default function SpikeSuperAdminDashboard() {
             data-admin-stores
             onClick={() => { setPickQ(''); setPickStore(true); }}
             className="w-full py-2 mt-3 bg-gradient-to-r from-[#014D6F] to-emerald-600 text-white rounded-xl text-xs font-black shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer"
-            title="الدخول إلى متاجر الأدمن الخاصة بك"
+            title={tx('الدخول إلى متاجر الأدمن الخاصة بك')}
           >
             <span>👑</span>
             <span>{t.adminStoresBtn}</span>
@@ -816,14 +818,14 @@ export default function SpikeSuperAdminDashboard() {
             style={{ width: '100%', maxWidth: 520, maxHeight: '80vh', borderRadius: 16, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
           >
             <div style={{ padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(127,127,127,.25)' }}>
-              <b>{isAr ? 'اختر متجراً للدخول إليه' : 'Choose a store'} ({stores.length})</b>
+              <b>{isAr ? tx('اختر متجراً للدخول إليه') : 'Choose a store'} ({stores.length})</b>
               <button type="button" onClick={() => setPickStore(false)} className="cursor-pointer" style={{ fontSize: 18 }}>✕</button>
             </div>
             <div style={{ padding: '10px 16px' }}>
               <input
                 value={pickQ}
                 onChange={(e) => setPickQ(e.target.value)}
-                placeholder={isAr ? 'ابحث باسم المتجر أو المالك...' : 'Search...'}
+                placeholder={isAr ? tx('ابحث باسم المتجر أو المالك...') : 'Search...'}
                 style={{ width: '100%', padding: '8px 12px', borderRadius: 10, border: '1px solid rgba(127,127,127,.35)', background: 'transparent', color: 'inherit' }}
               />
             </div>
@@ -834,7 +836,7 @@ export default function SpikeSuperAdminDashboard() {
                 onClick={() => { localStorage.setItem('merchant_user_id', 'main_flagship_owner'); router.push('/dashboard'); }}
                 style={{ textAlign: 'right', padding: 12, borderRadius: 12, border: '1px solid #014D6F', background: 'rgba(1,77,111,.1)' }}
               >
-                <b>👑 {isAr ? 'متجر الأدمن الرئيسي' : 'Main admin store'}</b>
+                <b>👑 {isAr ? tx('متجر الأدمن الرئيسي') : 'Main admin store'}</b>
               </button>
               {stores
                 .filter((s) => `${s.store_name || ''} ${s.owner_name || ''} ${s.store_slug || ''}`.toLowerCase().includes(pickQ.trim().toLowerCase()))
@@ -851,7 +853,7 @@ export default function SpikeSuperAdminDashboard() {
                       <span className="text-[10px] text-slate-400 font-mono" dir="ltr">{s.store_slug}.spike.shop</span>
                     </span>
                     <span className="text-[11px]" style={{ color: s.is_active !== false ? '#014D6F' : '#e11d48' }}>
-                      {s.is_active !== false ? (isAr ? 'مفعل' : 'Active') : (isAr ? 'معطل' : 'Off')}
+                      {s.is_active !== false ? (isAr ? tx('مفعل') : 'Active') : (isAr ? tx('معطل') : 'Off')}
                     </span>
                   </button>
                 ))}
@@ -874,7 +876,7 @@ export default function SpikeSuperAdminDashboard() {
                   ? 'border-slate-700 bg-slate-800 text-white hover:bg-slate-700'
                   : 'border-slate-200 bg-slate-100 text-slate-800 hover:bg-slate-200'
               }`}
-              title="القائمة"
+              title={tx('القائمة')}
             >
               ☰
             </button>
@@ -900,7 +902,7 @@ export default function SpikeSuperAdminDashboard() {
             >
               <span>+</span>
               <span className="hidden sm:inline">{t.addStore}</span>
-              <span className="sm:hidden">متجر</span>
+              <span className="sm:hidden">{tx('متجر')}</span>
             </button>
 
             <button
@@ -911,10 +913,10 @@ export default function SpikeSuperAdminDashboard() {
                   ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
                   : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 shadow-2xs'
               }`}
-              title={isAr ? 'English' : 'العربية'}
+              title={isAr ? 'English' : tx('العربية')}
             >
               <span>🌐</span>
-              <span className="font-mono">{isAr ? 'EN' : 'العربية'}</span>
+              <span className="font-mono">{isAr ? 'EN' : tx('العربية')}</span>
             </button>
 
             <button
@@ -925,10 +927,10 @@ export default function SpikeSuperAdminDashboard() {
                   ? 'border-slate-700 bg-slate-800 text-amber-300 hover:bg-slate-700'
                   : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 shadow-2xs'
               }`}
-              title={isDark ? 'الوضع النهاري' : 'الوضع الليلي'}
+              title={isDark ? tx('الوضع النهاري') : tx('الوضع الليلي')}
             >
               <span>{isDark ? '☀️' : '🌙'}</span>
-              <span className="hidden sm:inline">{isDark ? 'نهاري' : 'ليلي'}</span>
+              <span className="hidden sm:inline">{isDark ? tx('نهاري') : tx('ليلي')}</span>
             </button>
 
             <AdminBell isDark={isDark} onNewOrder={fetchAllData} onOpenTab={(id) => setActiveTab(id)} />
@@ -940,7 +942,7 @@ export default function SpikeSuperAdminDashboard() {
                   ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
                   : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 shadow-2xs'
               }`}
-              title="تحديث البيانات"
+              title={tx('تحديث البيانات')}
             >
               <span className={refreshing ? 'animate-spin' : ''}>🔄</span>
             </button>
@@ -954,7 +956,7 @@ export default function SpikeSuperAdminDashboard() {
                   ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
                   : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 shadow-2xs'
               }`}
-              title={isMobileView ? 'التبديل إلى شاشة اللاب توب' : 'التبديل إلى شاشة الهاتف'}
+              title={isMobileView ? tx('التبديل إلى شاشة اللاب توب') : tx('التبديل إلى شاشة الهاتف')}
             >
               {isMobileView ? '💻' : '📱'}
             </button>
@@ -1004,10 +1006,10 @@ export default function SpikeSuperAdminDashboard() {
               {/* مؤشرات مالية ثانوية */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
                 {[
-                  { icon: '🏦', label: isAr ? `عمولة المنصة الفعلية (${ledgerOrders} طلب)` : `Platform commission (${ledgerOrders} orders)`, val: ledgerUsd === null ? '—' : `$${fmt(ledgerUsd, 2)} ≈ ${fmt(ledgerUsd * (Number(exchangeRate) || 0), 0)} ج.م` },
-                  { icon: '🧾', label: isAr ? 'متوسط قيمة الطلب' : 'Avg order value', val: `${fmt(avgOrderValue, 2)} ج.م` },
-                  { icon: '👛', label: isAr ? 'إجمالي محافظ التجار' : 'Merchant wallets', val: `$${fmt(walletsTotalUsd, 2)}` },
-                  { icon: '⚠️', label: isAr ? 'منتجات مخزونها ≤ 5' : 'Low stock items', val: String(lowStockCount) },
+                  { icon: '🏦', label: isAr ? tx('عمولة المنصة الفعلية ({1} طلب)', [ledgerOrders]) : `Platform commission (${ledgerOrders} orders)`, val: ledgerUsd === null ? '—' : tx('${1} ≈ {2} ج.م', [fmt(ledgerUsd, 2), fmt(ledgerUsd * (Number(exchangeRate) || 0), 0)]) },
+                  { icon: '🧾', label: isAr ? tx('متوسط قيمة الطلب') : 'Avg order value', val: tx('{1} ج.م', [fmt(avgOrderValue, 2)]) },
+                  { icon: '👛', label: isAr ? tx('إجمالي محافظ التجار') : 'Merchant wallets', val: `$${fmt(walletsTotalUsd, 2)}` },
+                  { icon: '⚠️', label: isAr ? tx('منتجات مخزونها ≤ 5') : 'Low stock items', val: String(lowStockCount) },
                 ].map((k, i) => (
                  <div key={i} className="p-3 sm:p-5 rounded-2xl border">
                     <div className="flex items-center gap-2 text-xs font-bold text-slate-400 mb-2"><span className="text-base">{k.icon}</span>{k.label}</div>
@@ -1020,19 +1022,19 @@ export default function SpikeSuperAdminDashboard() {
               <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-5">
                 <ChartCard
                   className="xl:col-span-2"
-                  title={metric === 'sales' ? (isAr ? 'المبيعات اليومية' : 'Daily sales') : (isAr ? 'الطلبات اليومية' : 'Daily orders')}
-                  subtitle={isAr ? `آخر ${range} يوم` : `Last ${range} days`}
+                  title={metric === 'sales' ? (isAr ? tx('المبيعات اليومية') : 'Daily sales') : (isAr ? tx('الطلبات اليومية') : 'Daily orders')}
+                  subtitle={isAr ? tx('آخر {1} يوم', [range]) : `Last ${range} days`}
                   right={
                     <div className="flex flex-col items-end gap-2">
                       <Segmented
                         value={metric}
                         onChange={setMetric}
-                        options={[{ value: 'sales', label: isAr ? 'المبيعات' : 'Sales' }, { value: 'orders', label: isAr ? 'الطلبات' : 'Orders' }]}
+                        options={[{ value: 'sales', label: isAr ? tx('المبيعات') : 'Sales' }, { value: 'orders', label: isAr ? tx('الطلبات') : 'Orders' }]}
                       />
                       <Segmented
                         value={range}
                         onChange={setRange}
-                        options={[{ value: 7, label: isAr ? '7 أيام' : '7d' }, { value: 30, label: isAr ? '30 يوم' : '30d' }]}
+                        options={[{ value: 7, label: isAr ? tx('7 أيام') : '7d' }, { value: 30, label: isAr ? tx('30 يوم') : '30d' }]}
                       />
                     </div>
                   }
@@ -1040,42 +1042,42 @@ export default function SpikeSuperAdminDashboard() {
                   <AreaChart
                     labels={chartLabels}
                     values={metric === 'sales' ? chartSales : chartOrders}
-                    unit={metric === 'sales' ? 'ج.م' : isAr ? 'طلب' : 'orders'}
+                    unit={metric === 'sales' ? tx('ج.م') : isAr ? tx('طلب') : 'orders'}
                     name={metric}
                   />
                 </ChartCard>
 
-                <ChartCard title={isAr ? 'حالة الطلبات' : 'Order status'} subtitle={isAr ? 'توزيع كل الطلبات' : 'All orders'}>
-                  <Donut segments={statusSegments} centerValue={fmt(orders.length)} centerLabel={isAr ? 'طلب' : 'orders'} />
+                <ChartCard title={isAr ? tx('حالة الطلبات') : 'Order status'} subtitle={isAr ? tx('توزيع كل الطلبات') : 'All orders'}>
+                  <Donut segments={statusSegments} centerValue={fmt(orders.length)} centerLabel={isAr ? tx('طلب') : 'orders'} />
                 </ChartCard>
               </div>
 
               {/* محافظات + متاجر + طلبات يومية */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
-                <ChartCard title={isAr ? 'أكثر المحافظات طلباً' : 'Top governorates'} subtitle={isAr ? 'عدد الطلبات' : 'Order count'}>
-                  <HBarList items={topGovernorates} unit={isAr ? 'طلب' : ''} empty={isAr ? 'لا توجد بيانات بعد' : 'No data yet'} />
+                <ChartCard title={isAr ? tx('أكثر المحافظات طلباً') : 'Top governorates'} subtitle={isAr ? tx('عدد الطلبات') : 'Order count'}>
+                  <HBarList items={topGovernorates} unit={isAr ? tx('طلب') : ''} empty={isAr ? tx('لا توجد بيانات بعد') : 'No data yet'} />
                 </ChartCard>
-                <ChartCard title={isAr ? 'أفضل المتاجر مبيعاً' : 'Top stores'} subtitle={isAr ? 'بالجنيه' : 'EGP'}>
-                  <HBarList items={topStores} unit="ج.م" color="var(--orange)" empty={isAr ? 'لا توجد بيانات بعد' : 'No data yet'} />
+                <ChartCard title={isAr ? tx('أفضل المتاجر مبيعاً') : 'Top stores'} subtitle={isAr ? tx('بالجنيه') : 'EGP'}>
+                  <HBarList items={topStores} unit={tx('ج.م')} color="var(--orange)" empty={isAr ? tx('لا توجد بيانات بعد') : 'No data yet'} />
                 </ChartCard>
-                <ChartCard title={isAr ? 'عدد الطلبات' : 'Orders per day'} subtitle={isAr ? `آخر ${range} يوم` : `Last ${range} days`}>
+                <ChartCard title={isAr ? tx('عدد الطلبات') : 'Orders per day'} subtitle={isAr ? tx('آخر {1} يوم', [range]) : `Last ${range} days`}>
                   <BarChart labels={chartLabels} values={chartOrders} height={210} />
                 </ChartCard>
               </div>
 
               {/* المنتجات الأعلى هامش ربح */}
-              <ChartCard title={isAr ? 'المنتجات الأعلى هامش ربح' : 'Highest-margin products'} subtitle={isAr ? 'من سعر البيع وسعر التكلفة' : 'From price and cost'}>
+              <ChartCard title={isAr ? tx('المنتجات الأعلى هامش ربح') : 'Highest-margin products'} subtitle={isAr ? tx('من سعر البيع وسعر التكلفة') : 'From price and cost'}>
                 {topProducts.length === 0 ? (
-                  <div className="text-center py-10 text-slate-400 text-xs">{isAr ? 'أضف منتجات بسعر وتكلفة لتظهر هنا' : 'Add products with price and cost'}</div>
+                  <div className="text-center py-10 text-slate-400 text-xs">{isAr ? tx('أضف منتجات بسعر وتكلفة لتظهر هنا') : 'Add products with price and cost'}</div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
                       <thead>
                         <tr>
-                          <th className="p-3 text-right">المنتج</th>
-                          <th className="p-3 text-right">المخزون</th>
-                          <th className="p-3 text-right">هامش الربح</th>
-                          <th className="p-3 text-right">سعر البيع</th>
+                          <th className="p-3 text-right">{tx('المنتج')}</th>
+                          <th className="p-3 text-right">{tx('المخزون')}</th>
+                          <th className="p-3 text-right">{tx('هامش الربح')}</th>
+                          <th className="p-3 text-right">{tx('سعر البيع')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1089,7 +1091,7 @@ export default function SpikeSuperAdminDashboard() {
                                 <span className="font-mono text-[11px] w-12 text-left" dir="ltr">{p.margin.toFixed(0)}%</span>
                               </div>
                             </td>
-                            <td className="p-3 font-mono font-bold text-[#014D6F]">{fmt(p.price, 2)} ج.م</td>
+                            <td className="p-3 font-mono font-bold text-[#014D6F]">{tx('{1} ج.م', [fmt(p.price, 2)])}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1103,39 +1105,39 @@ export default function SpikeSuperAdminDashboard() {
               }`}>
                 <div className="flex justify-between items-center mb-6">
                   <div>
-                    <h3 className="text-base font-black">{isAr ? 'آخر طلبات المنصة الحية' : 'Latest Live Platform Orders'}</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">{isAr ? 'مزامنة لحظية للعمليات مع تأكيد الدفع والشحن' : 'Real-time sync'}</p>
+                    <h3 className="text-base font-black">{isAr ? tx('آخر طلبات المنصة الحية') : 'Latest Live Platform Orders'}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{isAr ? tx('مزامنة لحظية للعمليات مع تأكيد الدفع والشحن') : 'Real-time sync'}</p>
                   </div>
                   {can('manage_orders') && (
                     <button onClick={() => setActiveTab('orders')} className="text-xs text-[#014D6F] font-bold hover:underline cursor-pointer">
-                      {isAr ? 'عرض كل الطلبات ←' : 'View all orders →'}
+                      {isAr ? tx('عرض كل الطلبات ←') : 'View all orders →'}
                     </button>
                   )}
                 </div>
 
                 {orders.length === 0 ? (
                   <div className="text-center py-12 text-slate-400 text-xs">
-                    {isAr ? 'لا توجد طلبات مسجلة حتى اللحظة' : 'No recorded orders yet'}
+                    {isAr ? tx('لا توجد طلبات مسجلة حتى اللحظة') : 'No recorded orders yet'}
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
                       <thead>
                         <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400">
-                          <th className="p-3 text-right">رقم الطلب</th>
-                          <th className="p-3 text-right">العميل</th>
-                          <th className="p-3 text-right">المحافظة</th>
-                          <th className="p-3 text-right">الإجمالي</th>
-                          <th className="p-3 text-right">الحالة</th>
+                          <th className="p-3 text-right">{tx('رقم الطلب')}</th>
+                          <th className="p-3 text-right">{tx('العميل')}</th>
+                          <th className="p-3 text-right">{tx('المحافظة')}</th>
+                          <th className="p-3 text-right">{tx('الإجمالي')}</th>
+                          <th className="p-3 text-right">{tx('الحالة')}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {orders.slice(0, 5).map((o, idx) => (
                           <tr key={idx} className="border-b border-slate-100 dark:border-slate-800/50">
                             <td className="p-3 font-mono font-bold">#{o.id}</td>
-                            <td className="p-3">{o.customer_name || 'عميل نقدي'}</td>
-                            <td className="p-3">{o.governorate || 'القاهرة'}</td>
-                            <td className="p-3 font-mono font-bold text-[#014D6F]">{o.total_price} ج.م</td>
+                            <td className="p-3">{o.customer_name || tx('عميل نقدي')}</td>
+                            <td className="p-3">{o.governorate || tx('القاهرة')}</td>
+                            <td className="p-3 font-mono font-bold text-[#014D6F]">{tx('{1} ج.م', [o.total_price])}</td>
                             <td className="p-3">
                               <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-500 text-[10px] font-bold">
                                 {o.status || 'pending'}
@@ -1156,14 +1158,14 @@ export default function SpikeSuperAdminDashboard() {
             <div className={`p-4 sm:p-6 rounded-2xl border ${isDark ? 'bg-[#0A2A3E] border-slate-800' : 'bg-white border-slate-200'}`}>
               <div className="flex justify-between items-center mb-6">
                 <div>
-                  <h3 className="text-lg font-black">{isAr ? 'فريق إدارة منصة سبايك' : 'Platform Admins & Roles'}</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">الحسابات المصرح لها حصرياً بالدخول والتحكم في الداشبورد</p>
+                  <h3 className="text-lg font-black">{isAr ? tx('فريق إدارة منصة سبايك') : 'Platform Admins & Roles'}</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{tx('الحسابات المصرح لها حصرياً بالدخول والتحكم في الداشبورد')}</p>
                 </div>
                 <button
                   onClick={() => setNewAdminModal(true)}
                   className="px-4 py-2 bg-[#014D6F] hover:bg-[#013A55] text-white rounded-xl text-xs font-bold transition cursor-pointer"
                 >
-                  + إضافة مشرف جديد
+                  {tx('+ إضافة مشرف جديد')}
                 </button>
               </div>
 
@@ -1171,16 +1173,16 @@ export default function SpikeSuperAdminDashboard() {
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400">
-                      <th className="p-3 text-right">المسؤول</th>
-                      <th className="p-3 text-right">البريد الإلكتروني</th>
-                      <th className="p-3 text-right">الرتبة</th>
-                      <th className="p-3 text-right">الصلاحيات الممنوحة</th>
-                      <th className="p-3 text-center">الإجراءات</th>
+                      <th className="p-3 text-right">{tx('المسؤول')}</th>
+                      <th className="p-3 text-right">{tx('البريد الإلكتروني')}</th>
+                      <th className="p-3 text-right">{tx('الرتبة')}</th>
+                      <th className="p-3 text-right">{tx('الصلاحيات الممنوحة')}</th>
+                      <th className="p-3 text-center">{tx('الإجراءات')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr className="border-b border-slate-100 dark:border-slate-800/50 bg-emerald-500/5">
-                      <td className="p-3 font-black text-emerald-600 dark:text-emerald-400">حسن حسني (المالك)</td>
+                      <td className="p-3 font-black text-emerald-600 dark:text-emerald-400">{tx('حسن حسني (المالك)')}</td>
                       <td className="p-3 font-mono font-bold" dir="ltr">{SUPER_ADMIN_EMAIL}</td>
                       <td className="p-3">
                         <span className="px-2 py-0.5 rounded text-[10px] font-black bg-rose-500/10 text-rose-500 border border-rose-500/20">
@@ -1188,10 +1190,10 @@ export default function SpikeSuperAdminDashboard() {
                         </span>
                       </td>
                       <td className="p-3">
-                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">تحكم كامل ومطلق بكافة أقسام المنظومة</span>
+                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">{tx('تحكم كامل ومطلق بكافة أقسام المنظومة')}</span>
                       </td>
                       <td className="p-3 text-center text-slate-400 text-[10px]">
-                        🔒 محمي بالنظام
+                        {tx('🔒 محمي بالنظام')}
                       </td>
                     </tr>
 
@@ -1206,10 +1208,10 @@ export default function SpikeSuperAdminDashboard() {
                         </td>
                         <td className="p-3">
                           <div className="flex flex-wrap gap-1 text-[10px]">
-                            {user.permissions?.manage_stores && <span className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">المتاجر</span>}
-                            {user.permissions?.manage_orders && <span className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">الطلبات</span>}
-                            {user.permissions?.manage_finance && <span className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">المالية</span>}
-                            {user.permissions?.manage_admins && <span className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">الأدمن</span>}
+                            {user.permissions?.manage_stores && <span className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">{tx('المتاجر')}</span>}
+                            {user.permissions?.manage_orders && <span className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">{tx('الطلبات')}</span>}
+                            {user.permissions?.manage_finance && <span className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">{tx('المالية')}</span>}
+                            {user.permissions?.manage_admins && <span className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">{tx('الأدمن')}</span>}
                           </div>
                         </td>
                         <td className="p-3 text-center">
@@ -1217,7 +1219,7 @@ export default function SpikeSuperAdminDashboard() {
                             onClick={() => handleDeleteAdmin(user.id, user.email)}
                             className="text-rose-500 hover:text-rose-600 font-bold text-xs cursor-pointer"
                           >
-                            إلغاء الصلاحية
+                            {tx('إلغاء الصلاحية')}
                           </button>
                         </td>
                       </tr>
@@ -1233,8 +1235,8 @@ export default function SpikeSuperAdminDashboard() {
             <div className={`p-4 sm:p-6 rounded-2xl border ${isDark ? 'bg-[#0A2A3E] border-slate-800' : 'bg-white border-slate-200'}`}>
               <div className="flex justify-between items-center mb-6">
                 <div>
-                  <h3 className="text-lg font-black">{isAr ? 'قائمة المتاجر والتجار' : 'Stores & Merchants'} ({stores.length})</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{isAr ? 'التحكم في تفعيل المتاجر والأرصدة' : 'Manage stores and balances'}</p>
+                  <h3 className="text-lg font-black">{isAr ? tx('قائمة المتاجر والتجار') : 'Stores & Merchants'} ({stores.length})</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{isAr ? tx('التحكم في تفعيل المتاجر والأرصدة') : 'Manage stores and balances'}</p>
                 </div>
                 <button
                   onClick={() => setNewStoreModal(true)}
@@ -1248,20 +1250,20 @@ export default function SpikeSuperAdminDashboard() {
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400">
-                      <th className="p-3 text-right">المتجر</th>
-                      <th className="p-3 text-right">المالك</th>
-                      <th className="p-3 text-right">الهاتف</th>
-                      <th className="p-3 text-right">رصيد المحفظة</th>
-                      <th className="p-3 text-right">الباقة</th>
-                      <th className="p-3 text-right">الحالة</th>
-                      <th className="p-3 text-center">إجراءات</th>
+                      <th className="p-3 text-right">{tx('المتجر')}</th>
+                      <th className="p-3 text-right">{tx('المالك')}</th>
+                      <th className="p-3 text-right">{tx('الهاتف')}</th>
+                      <th className="p-3 text-right">{tx('رصيد المحفظة')}</th>
+                      <th className="p-3 text-right">{tx('الباقة')}</th>
+                      <th className="p-3 text-right">{tx('الحالة')}</th>
+                      <th className="p-3 text-center">{tx('إجراءات')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {stores.map((s, idx) => (
                       <tr key={idx} className="border-b border-slate-100 dark:border-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-800/40">
                         <td className="p-3">
-                          <button type="button" onClick={() => router.push(`/admin/merchant/${s.user_id}`)} title="بيانات التاجر" className="flex items-center gap-2 text-right cursor-pointer">
+                          <button type="button" onClick={() => router.push(`/admin/merchant/${s.user_id}`)} title={tx('بيانات التاجر')} className="flex items-center gap-2 text-right cursor-pointer">
                             <span className="w-9 h-9 rounded-full bg-[#014D6F] text-white grid place-items-center font-black text-sm flex-none">{String(s.store_name || s.owner_name || 'S').trim().charAt(0).toUpperCase()}</span>
                             <span>
                               <span className="font-bold block hover:underline">{s.store_name}</span>
@@ -1293,7 +1295,7 @@ export default function SpikeSuperAdminDashboard() {
                                 : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
                             }`}
                           >
-                            {s.is_active !== false ? 'مفعل' : 'معطل'}
+                            {s.is_active !== false ? tx('مفعل') : tx('معطل')}
                           </button>
                         </td>
                         <td className="p-3 text-center space-x-2">
@@ -1301,7 +1303,7 @@ export default function SpikeSuperAdminDashboard() {
                             onClick={() => handleUpdateWallet(s.id, s.wallet_balance_usd || 0)}
                             className="px-2 py-1 bg-slate-200 dark:bg-slate-700 rounded text-[11px] font-bold cursor-pointer"
                           >
-                            شحن/خصم
+                            {tx('شحن/خصم')}
                           </button>
                           <button
                             onClick={() => {
@@ -1310,7 +1312,7 @@ export default function SpikeSuperAdminDashboard() {
                             }}
                             className="px-2 py-1 bg-[#014D6F]/15 text-[#014D6F] rounded text-[11px] font-bold cursor-pointer"
                           >
-                            دخول كتاجر ↗
+                            {tx('دخول كتاجر ↗')}
                           </button>
                         </td>
                       </tr>
@@ -1326,26 +1328,26 @@ export default function SpikeSuperAdminDashboard() {
             <div className={`p-4 sm:p-6 rounded-2xl border ${isDark ? 'bg-[#0A2A3E] border-slate-800' : 'bg-white border-slate-200'}`}>
               <div className="flex justify-between items-center mb-6">
                 <div>
-                  <h3 className="text-lg font-black">{isAr ? 'كافة طلبات المنصة' : 'All Platform Orders'} ({orders.length})</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">تحديث وتأكيد طلبات الدفع عند الاستلام والشحن</p>
+                  <h3 className="text-lg font-black">{isAr ? tx('كافة طلبات المنصة') : 'All Platform Orders'} ({orders.length})</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{tx('تحديث وتأكيد طلبات الدفع عند الاستلام والشحن')}</p>
                 </div>
-                <button onClick={fetchAllData} className="px-3 py-1.5 border rounded-lg text-xs font-bold cursor-pointer">تحديث</button>
+                <button onClick={fetchAllData} className="px-3 py-1.5 border rounded-lg text-xs font-bold cursor-pointer">{tx('تحديث')}</button>
               </div>
 
               {orders.length === 0 ? (
-                <div className="text-center py-12 text-slate-400 text-sm">لا توجد طلبات حتى الآن</div>
+                <div className="text-center py-12 text-slate-400 text-sm">{tx('لا توجد طلبات حتى الآن')}</div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400">
-                        <th className="p-3 text-right">رقم الطلب</th>
-                        <th className="p-3 text-right">العميل</th>
-                        <th className="p-3 text-right">الهاتف</th>
-                        <th className="p-3 text-right">المحافظة / العنوان</th>
-                        <th className="p-3 text-right">المبلغ</th>
-                        <th className="p-3 text-right">الحالة</th>
-                        <th className="p-3 text-center">تحديث الحالة</th>
+                        <th className="p-3 text-right">{tx('رقم الطلب')}</th>
+                        <th className="p-3 text-right">{tx('العميل')}</th>
+                        <th className="p-3 text-right">{tx('الهاتف')}</th>
+                        <th className="p-3 text-right">{tx('المحافظة / العنوان')}</th>
+                        <th className="p-3 text-right">{tx('المبلغ')}</th>
+                        <th className="p-3 text-right">{tx('الحالة')}</th>
+                        <th className="p-3 text-center">{tx('تحديث الحالة')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1355,7 +1357,7 @@ export default function SpikeSuperAdminDashboard() {
                           <td className="p-3 font-bold">{o.customer_name}</td>
                           <td className="p-3 font-mono" dir="ltr">{o.customer_phone}</td>
                           <td className="p-3">{o.governorate} - {o.address}</td>
-                          <td className="p-3 font-mono font-bold text-[#014D6F]">{o.total_price} ج.م</td>
+                          <td className="p-3 font-mono font-bold text-[#014D6F]">{tx('{1} ج.م', [o.total_price])}</td>
                           <td className="p-3">
                             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-500">
                               {o.status || 'pending'}
@@ -1367,11 +1369,11 @@ export default function SpikeSuperAdminDashboard() {
                               onChange={(e) => handleUpdateOrderStatus(o.id, e.target.value)}
                               className="p-1 border rounded text-[11px] bg-transparent cursor-pointer"
                             >
-                              <option value="pending">بانتظار الشحن</option>
-                              <option value="confirmed">تم التأكيد</option>
-                              <option value="shipped">تم الشحن</option>
-                              <option value="delivered">تم التسليم</option>
-                              <option value="cancelled">ملغي</option>
+                              <option value="pending">{tx('بانتظار الشحن')}</option>
+                              <option value="confirmed">{tx('تم التأكيد')}</option>
+                              <option value="shipped">{tx('تم الشحن')}</option>
+                              <option value="delivered">{tx('تم التسليم')}</option>
+                              <option value="cancelled">{tx('ملغي')}</option>
                             </select>
                           </td>
                         </tr>
@@ -1388,19 +1390,19 @@ export default function SpikeSuperAdminDashboard() {
             <div className={`p-4 sm:p-6 rounded-2xl border ${isDark ? 'bg-[#0A2A3E] border-slate-800' : 'bg-white border-slate-200'}`}>
               <div className="flex justify-between items-center mb-6">
                 <div>
-                  <h3 className="text-lg font-black">{isAr ? 'المنتجات والمخزون' : 'Products & Inventory'} ({products.length})</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">إدارة المنتجات، تكلفة التوريد، وسعر البيع المقترح</p>
+                  <h3 className="text-lg font-black">{isAr ? tx('المنتجات والمخزون') : 'Products & Inventory'} ({products.length})</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{tx('إدارة المنتجات، تكلفة التوريد، وسعر البيع المقترح')}</p>
                 </div>
                 <button
                   onClick={() => setNewProductModal(true)}
                   className="px-4 py-2 bg-[#014D6F] text-white rounded-xl text-xs font-bold cursor-pointer"
                 >
-                  + إضافة منتج جديد
+                  {tx('+ إضافة منتج جديد')}
                 </button>
               </div>
 
               {products.length === 0 ? (
-                <div className="text-center py-12 text-slate-400 text-sm">المخزون فارغ حالياً، قم بإضافة أول منتج</div>
+                <div className="text-center py-12 text-slate-400 text-sm">{tx('المخزون فارغ حالياً، قم بإضافة أول منتج')}</div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {products.map((p, idx) => (
@@ -1408,13 +1410,13 @@ export default function SpikeSuperAdminDashboard() {
                       <div>
                         <span className="font-bold text-sm block">{p.title}</span>
                         <div className="flex justify-between text-xs text-slate-400 mt-2 font-mono">
-                          <span>سعر البيع: {p.price} ج.م</span>
-                          <span>التكلفة: {p.cost_price || 0} ج.م</span>
+                          <span>{tx('سعر البيع: {1} ج.م', [p.price])}</span>
+                          <span>{tx('التكلفة:')} {p.cost_price || 0} {tx('ج.م')}</span>
                         </div>
                       </div>
                       <div className="flex justify-between items-center pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
-                        <span className="text-slate-400">المخزون: <strong>{p.stock_quantity || 0}</strong></span>
-                        <span className="px-2 py-0.5 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded text-[10px] font-bold">متوفر</span>
+                        <span className="text-slate-400">{tx('المخزون:')} <strong>{p.stock_quantity || 0}</strong></span>
+                        <span className="px-2 py-0.5 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded text-[10px] font-bold">{tx('متوفر')}</span>
                       </div>
                     </div>
                   ))}
@@ -1426,12 +1428,12 @@ export default function SpikeSuperAdminDashboard() {
           {/* تبويب سعر الصرف والعمولة */}
           {shown('rates') && (
             <div className={`p-6 sm:p-8 rounded-2xl border max-w-2xl ${isDark ? 'bg-[#0A2A3E] border-slate-800' : 'bg-white border-slate-200'}`}>
-              <h3 className="text-lg font-black mb-2">{isAr ? 'إعدادات سعر الصرف والعمولات المالية' : 'Exchange Rates & Fees'}</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">يتم تطبيق هذه الإعدادات لحظياً على حسابات جميع المتاجر وسحب الأرباح.</p>
+              <h3 className="text-lg font-black mb-2">{isAr ? tx('إعدادات سعر الصرف والعمولات المالية') : 'Exchange Rates & Fees'}</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">{tx('يتم تطبيق هذه الإعدادات لحظياً على حسابات جميع المتاجر وسحب الأرباح.')}</p>
 
               <div className="space-y-4 text-xs font-bold">
                 <div>
-                  <label className="block text-slate-500 dark:text-slate-400 mb-1.5">سعر تحويل الدولار مقابل الجنيه المصري (USD to EGP)</label>
+                  <label className="block text-slate-500 dark:text-slate-400 mb-1.5">{tx('سعر تحويل الدولار مقابل الجنيه المصري (USD to EGP)')}</label>
                   <input
                     type="number"
                     step="0.1"
@@ -1442,7 +1444,7 @@ export default function SpikeSuperAdminDashboard() {
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 dark:text-slate-400 mb-1.5">نسبة عمولة المنصة من كل طلب ناجح (%)</label>
+                  <label className="block text-slate-500 dark:text-slate-400 mb-1.5">{tx('نسبة عمولة المنصة من كل طلب ناجح (%)')}</label>
                   <input
                     type="number"
                     step="0.1"
@@ -1453,7 +1455,7 @@ export default function SpikeSuperAdminDashboard() {
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 dark:text-slate-400 mb-1.5">الحد الأدنى لطلب سحب الأرباح بالدولار ($)</label>
+                  <label className="block text-slate-500 dark:text-slate-400 mb-1.5">{tx('الحد الأدنى لطلب سحب الأرباح بالدولار ($)')}</label>
                   <input
                     type="number"
                     value={withdrawThreshold}
@@ -1485,7 +1487,7 @@ export default function SpikeSuperAdminDashboard() {
 
           {/* تبويب الباقات */}
          {shown('plans') && <><PaymentNote isDark={isDark} /><ThemeColors isDark={isDark} /><AdminBilling isDark={isDark} initial="plans" onChanged={fetchAllData} /></>}
-          {shown('profile') && <AdminProfile isDark={isDark} role={isSuper ? (isAr ? 'سوبر أدمن' : 'Super admin') : (currentAdminRole || '')} />}
+          {shown('profile') && <AdminProfile isDark={isDark} role={isSuper ? (isAr ? tx('سوبر أدمن') : 'Super admin') : (currentAdminRole || '')} />}
           {shown('settings') && <AdminSettings isDark={isDark} />}
           {shown('promos') && <AdminPromos isDark={isDark} />}
           {shown('services') && <AdminServiceRequests isDark={isDark} />}
@@ -1498,9 +1500,9 @@ export default function SpikeSuperAdminDashboard() {
           {shown('health') && <AdminHealth isDark={isDark} />}
           {false && (
             <div className={`p-6 rounded-2xl border ${isDark ? 'bg-[#0A2A3E] border-slate-800' : 'bg-white border-slate-200'}`}>
-              <h3 className="text-lg font-black mb-4">سجل الحركات الإدارية (Audit Logs)</h3>
+              <h3 className="text-lg font-black mb-4">{tx('سجل الحركات الإدارية (Audit Logs)')}</h3>
               {auditLogs.length === 0 ? (
-                <div className="text-center py-12 text-slate-400 text-xs">لا توجد حركات مسجلة مؤخراً</div>
+                <div className="text-center py-12 text-slate-400 text-xs">{tx('لا توجد حركات مسجلة مؤخراً')}</div>
               ) : (
                 <div className="space-y-2 text-xs font-mono">
                   {auditLogs.map((log, i) => (
@@ -1529,24 +1531,24 @@ export default function SpikeSuperAdminDashboard() {
           {/* تبويب الإعلانات الجماعية */}
           {shown('broadcast') && (
             <div className={`p-6 sm:p-8 rounded-2xl border max-w-xl ${isDark ? 'bg-[#0A2A3E] border-slate-800' : 'bg-white border-slate-200'}`}>
-              <h3 className="text-lg font-black mb-2">إرسال تنبيه جماعي لجميع التجار</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">يظهر التنبيه داخل لوحة تحكم كل التجار المسجلين في المنصة فوراً.</p>
+              <h3 className="text-lg font-black mb-2">{tx('إرسال تنبيه جماعي لجميع التجار')}</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">{tx('يظهر التنبيه داخل لوحة تحكم كل التجار المسجلين في المنصة فوراً.')}</p>
               <textarea
                 rows="4"
                 value={broadcastMessage}
                 onChange={(e) => setBroadcastMessage(e.target.value)}
-                placeholder="اكتب التنبيه هنا..."
+                placeholder={tx('اكتب التنبيه هنا...')}
                 className="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs mb-3 outline-none focus:border-[#014D6F]"
               />
               <button
                 onClick={handleSendBroadcast}
                 className="px-5 py-2.5 bg-[#014D6F] text-white rounded-xl text-xs font-bold cursor-pointer"
               >
-                إرسال الإعلان الآن
+                {tx('إرسال الإعلان الآن')}
               </button>
               {broadcasts.length > 0 && (
                 <div className="mt-6 space-y-2">
-                  <div className="text-xs font-black text-slate-400">آخر الإعلانات المرسلة</div>
+                  <div className="text-xs font-black text-slate-400">{tx('آخر الإعلانات المرسلة')}</div>
                   {broadcasts.map((b) => (
                     <div key={b.id} className="p-3 rounded-xl border text-xs">
                       <div>{b.message}</div>
@@ -1563,10 +1565,10 @@ export default function SpikeSuperAdminDashboard() {
       {/* مودال تفاصيل المؤشرات (يفتح عند الضغط على كارت من الأعلى) */}
       {statModal && (() => {
         const cfgMap = {
-          stores:  { title: isAr ? 'إجمالي المتاجر' : 'All stores', kind: 'stores', rows: stores, tab: 'merchants' },
-          active:  { title: isAr ? 'المتاجر المفعلة' : 'Active stores', kind: 'stores', rows: stores.filter(s => s.is_active !== false), tab: 'merchants' },
-          pending: { title: isAr ? 'طلبات بانتظار الشحن' : 'Pending orders', kind: 'orders', rows: orders.filter(o => o.status === 'pending' || !o.status), tab: 'orders' },
-          sales:   { title: isAr ? 'إجمالي المبيعات' : 'Total sales', kind: 'orders', rows: orders, tab: 'orders' },
+          stores:  { title: isAr ? tx('إجمالي المتاجر') : 'All stores', kind: 'stores', rows: stores, tab: 'merchants' },
+          active:  { title: isAr ? tx('المتاجر المفعلة') : 'Active stores', kind: 'stores', rows: stores.filter(s => s.is_active !== false), tab: 'merchants' },
+          pending: { title: isAr ? tx('طلبات بانتظار الشحن') : 'Pending orders', kind: 'orders', rows: orders.filter(o => o.status === 'pending' || !o.status), tab: 'orders' },
+          sales:   { title: isAr ? tx('إجمالي المبيعات') : 'Total sales', kind: 'orders', rows: orders, tab: 'orders' },
         };
         const cfg = cfgMap[statModal];
         if (!cfg) return null;
@@ -1579,13 +1581,13 @@ export default function SpikeSuperAdminDashboard() {
               <div className="flex justify-between items-center mb-4 gap-3">
                 <h3 className="text-base font-black !mb-0">{cfg.title} ({cfg.rows.length})</h3>
                 <button type="button" onClick={() => setStatModal(null)} className="border rounded-xl cursor-pointer">
-                  {isAr ? 'إغلاق' : 'Close'}
+                  {isAr ? tx('إغلاق') : 'Close'}
                 </button>
               </div>
 
               {cfg.rows.length === 0 ? (
                 <div className="text-center py-10 text-slate-400 text-sm">
-                  {isAr ? 'لا توجد بيانات لعرضها' : 'Nothing to show yet'}
+                  {isAr ? tx('لا توجد بيانات لعرضها') : 'Nothing to show yet'}
                 </div>
               ) : (
                 <div className="overflow-auto" style={{ maxHeight: '55vh' }}>
@@ -1593,18 +1595,18 @@ export default function SpikeSuperAdminDashboard() {
                     <table className="w-full text-xs">
                       <thead>
                         <tr>
-                          <th className="p-3 text-right">المتجر</th>
-                          <th className="p-3 text-right">المالك</th>
-                          <th className="p-3 text-right">الهاتف</th>
-                          <th className="p-3 text-right">رصيد المحفظة</th>
-                          <th className="p-3 text-right">الحالة</th>
+                          <th className="p-3 text-right">{tx('المتجر')}</th>
+                          <th className="p-3 text-right">{tx('المالك')}</th>
+                          <th className="p-3 text-right">{tx('الهاتف')}</th>
+                          <th className="p-3 text-right">{tx('رصيد المحفظة')}</th>
+                          <th className="p-3 text-right">{tx('الحالة')}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {cfg.rows.map((s, idx) => (
                           <tr key={idx}>
                             <td className="p-3">
-                              <button type="button" onClick={() => router.push(`/admin/merchant/${s.user_id}`)} title="بيانات التاجر" className="flex items-center gap-2 text-right cursor-pointer">
+                              <button type="button" onClick={() => router.push(`/admin/merchant/${s.user_id}`)} title={tx('بيانات التاجر')} className="flex items-center gap-2 text-right cursor-pointer">
                             <span className="w-9 h-9 rounded-full bg-[#014D6F] text-white grid place-items-center font-black text-sm flex-none">{String(s.store_name || s.owner_name || 'S').trim().charAt(0).toUpperCase()}</span>
                             <span>
                               <span className="font-bold block hover:underline">{s.store_name}</span>
@@ -1619,7 +1621,7 @@ export default function SpikeSuperAdminDashboard() {
                               <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
                                 s.is_active !== false ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-500'
                               }`}>
-                                {s.is_active !== false ? 'مفعل' : 'معطل'}
+                                {s.is_active !== false ? tx('مفعل') : tx('معطل')}
                               </span>
                             </td>
                           </tr>
@@ -1630,20 +1632,20 @@ export default function SpikeSuperAdminDashboard() {
                     <table className="w-full text-xs">
                       <thead>
                         <tr>
-                          <th className="p-3 text-right">رقم الطلب</th>
-                          <th className="p-3 text-right">العميل</th>
-                          <th className="p-3 text-right">المحافظة</th>
-                          <th className="p-3 text-right">الإجمالي</th>
-                          <th className="p-3 text-right">الحالة</th>
+                          <th className="p-3 text-right">{tx('رقم الطلب')}</th>
+                          <th className="p-3 text-right">{tx('العميل')}</th>
+                          <th className="p-3 text-right">{tx('المحافظة')}</th>
+                          <th className="p-3 text-right">{tx('الإجمالي')}</th>
+                          <th className="p-3 text-right">{tx('الحالة')}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {cfg.rows.map((o, idx) => (
                           <tr key={idx}>
                             <td className="p-3 font-mono font-bold">#{o.id}</td>
-                            <td className="p-3">{o.customer_name || 'عميل نقدي'}</td>
+                            <td className="p-3">{o.customer_name || tx('عميل نقدي')}</td>
                             <td className="p-3">{o.governorate || '—'}</td>
-                            <td className="p-3 font-mono font-bold text-[#014D6F]">{o.total_price} ج.م</td>
+                            <td className="p-3 font-mono font-bold text-[#014D6F]">{tx('{1} ج.م', [o.total_price])}</td>
                             <td className="p-3">
                               <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-500 text-[10px] font-bold">
                                 {o.status || 'pending'}
@@ -1659,14 +1661,14 @@ export default function SpikeSuperAdminDashboard() {
 
               <div className="flex justify-between items-center gap-3 pt-4 mt-4 border-t border-slate-200 dark:border-slate-800">
                 <span className="text-xs text-slate-400 font-mono" dir="ltr">
-                  {statModal === 'sales' ? `${totalSalesAmount.toFixed(2)} ج.م` : ''}
+                  {statModal === 'sales' ? tx('{1} ج.م', [totalSalesAmount.toFixed(2)]) : ''}
                 </span>
                 <button
                   type="button"
                   onClick={() => { setActiveTab(cfg.tab); setStatModal(null); }}
                   className="px-4 py-2 bg-[#014D6F] text-white rounded-xl text-xs font-bold cursor-pointer"
                 >
-                  {isAr ? 'فتح الصفحة الكاملة' : 'Open full page'}
+                  {isAr ? tx('فتح الصفحة الكاملة') : 'Open full page'}
                 </button>
               </div>
             </div>
@@ -1678,10 +1680,10 @@ export default function SpikeSuperAdminDashboard() {
       {newStoreModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className={`p-6 rounded-2xl max-w-md w-full border ${isDark ? 'bg-[#0A2A3E] border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-800'}`}>
-            <h3 className="text-base font-black mb-4">إنشاء متجر جديد في المنصة</h3>
+            <h3 className="text-base font-black mb-4">{tx('إنشاء متجر جديد في المنصة')}</h3>
             <form onSubmit={handleCreateStore} className="space-y-3 text-xs">
               <div>
-                <label className="block mb-1">اسم المتجر</label>
+                <label className="block mb-1">{tx('اسم المتجر')}</label>
                 <input
                   type="text"
                   required
@@ -1691,7 +1693,7 @@ export default function SpikeSuperAdminDashboard() {
                 />
               </div>
               <div>
-                <label className="block mb-1">الدومين الفرعي (Slug)</label>
+                <label className="block mb-1">{tx('الدومين الفرعي (Slug)')}</label>
                 <input
                   type="text"
                   required
@@ -1702,7 +1704,7 @@ export default function SpikeSuperAdminDashboard() {
                 />
               </div>
               <div>
-                <label className="block mb-1">اسم المالك</label>
+                <label className="block mb-1">{tx('اسم المالك')}</label>
                 <input
                   type="text"
                   value={newStoreData.owner_name}
@@ -1711,7 +1713,7 @@ export default function SpikeSuperAdminDashboard() {
                 />
               </div>
               <div>
-                <label className="block mb-1">رقم الهاتف</label>
+                <label className="block mb-1">{tx('رقم الهاتف')}</label>
                 <input
                   type="text"
                   value={newStoreData.phone}
@@ -1720,7 +1722,7 @@ export default function SpikeSuperAdminDashboard() {
                 />
               </div>
               <div>
-                <label className="block mb-1">الرصيد الأولي ($)</label>
+                <label className="block mb-1">{tx('الرصيد الأولي ($)')}</label>
                 <input
                   type="number"
                   value={newStoreData.initial_wallet}
@@ -1729,8 +1731,8 @@ export default function SpikeSuperAdminDashboard() {
                 />
               </div>
               <div className="flex gap-2 pt-3">
-                <button type="submit" className="flex-1 py-2.5 bg-[#014D6F] text-white rounded-xl font-bold cursor-pointer">إنشاء المتجر</button>
-                <button type="button" onClick={() => setNewStoreModal(false)} className="px-4 py-2.5 border rounded-xl cursor-pointer">إلغاء</button>
+                <button type="submit" className="flex-1 py-2.5 bg-[#014D6F] text-white rounded-xl font-bold cursor-pointer">{tx('إنشاء المتجر')}</button>
+                <button type="button" onClick={() => setNewStoreModal(false)} className="px-4 py-2.5 border rounded-xl cursor-pointer">{tx('إلغاء')}</button>
               </div>
             </form>
           </div>
@@ -1741,10 +1743,10 @@ export default function SpikeSuperAdminDashboard() {
       {newProductModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className={`p-6 rounded-2xl max-w-md w-full border ${isDark ? 'bg-[#0A2A3E] border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-800'}`}>
-            <h3 className="text-base font-black mb-4">إضافة منتج للمخزون</h3>
+            <h3 className="text-base font-black mb-4">{tx('إضافة منتج للمخزون')}</h3>
             <form onSubmit={handleCreateProduct} className="space-y-3 text-xs">
               <div>
-                <label className="block mb-1">اسم المنتج</label>
+                <label className="block mb-1">{tx('اسم المنتج')}</label>
                 <input
                   type="text"
                   required
@@ -1754,7 +1756,7 @@ export default function SpikeSuperAdminDashboard() {
                 />
               </div>
               <div>
-                <label className="block mb-1">سعر البيع (ج.م)</label>
+                <label className="block mb-1">{tx('سعر البيع (ج.م)')}</label>
                 <input
                   type="number"
                   required
@@ -1764,7 +1766,7 @@ export default function SpikeSuperAdminDashboard() {
                 />
               </div>
               <div>
-                <label className="block mb-1">سعر التكلفة (ج.م)</label>
+                <label className="block mb-1">{tx('سعر التكلفة (ج.م)')}</label>
                 <input
                   type="number"
                   value={newProductData.cost_price}
@@ -1773,7 +1775,7 @@ export default function SpikeSuperAdminDashboard() {
                 />
               </div>
               <div>
-                <label className="block mb-1">الكمية بالمخزن</label>
+                <label className="block mb-1">{tx('الكمية بالمخزن')}</label>
                 <input
                   type="number"
                   value={newProductData.stock}
@@ -1782,8 +1784,8 @@ export default function SpikeSuperAdminDashboard() {
                 />
               </div>
               <div className="flex gap-2 pt-3">
-                <button type="submit" className="flex-1 py-2.5 bg-[#014D6F] text-white rounded-xl font-bold cursor-pointer">إضافة المنتج</button>
-                <button type="button" onClick={() => setNewProductModal(false)} className="px-4 py-2.5 border rounded-xl cursor-pointer">إلغاء</button>
+                <button type="submit" className="flex-1 py-2.5 bg-[#014D6F] text-white rounded-xl font-bold cursor-pointer">{tx('إضافة المنتج')}</button>
+                <button type="button" onClick={() => setNewProductModal(false)} className="px-4 py-2.5 border rounded-xl cursor-pointer">{tx('إلغاء')}</button>
               </div>
             </form>
           </div>
@@ -1794,14 +1796,14 @@ export default function SpikeSuperAdminDashboard() {
       {newAdminModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className={`p-6 rounded-2xl max-w-md w-full border ${isDark ? 'bg-[#0A2A3E] border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-800'}`}>
-            <h3 className="text-base font-black mb-4">إضافة مشرف وتحديد الصلاحيات</h3>
+            <h3 className="text-base font-black mb-4">{tx('إضافة مشرف وتحديد الصلاحيات')}</h3>
             <form onSubmit={handleCreateAdmin} className="space-y-4 text-xs font-bold">
               <div>
-                <label className="block mb-1">اسم المشرف</label>
+                <label className="block mb-1">{tx('اسم المشرف')}</label>
                 <input
                   type="text"
                   required
-                  placeholder="مثال: أحمد علي"
+                  placeholder={tx('مثال: أحمد علي')}
                   value={newAdminData.name}
                   onChange={(e) => setNewAdminData({ ...newAdminData, name: e.target.value })}
                   className="w-full p-2.5 rounded-lg border bg-transparent outline-none focus:border-[#014D6F]"
@@ -1809,7 +1811,7 @@ export default function SpikeSuperAdminDashboard() {
               </div>
 
               <div>
-                <label className="block mb-1">البريد الإلكتروني المعتمد</label>
+                <label className="block mb-1">{tx('البريد الإلكتروني المعتمد')}</label>
                 <input
                   type="email"
                   required
@@ -1822,7 +1824,7 @@ export default function SpikeSuperAdminDashboard() {
               </div>
 
               <div>
-                <label className="block mb-2">تحديد الصلاحيات المسموح بها:</label>
+                <label className="block mb-2">{tx('تحديد الصلاحيات المسموح بها:')}</label>
                 <div className="space-y-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
@@ -1833,7 +1835,7 @@ export default function SpikeSuperAdminDashboard() {
                         permissions: { ...newAdminData.permissions, manage_stores: e.target.checked }
                       })}
                     />
-                    <span>إدارة المتاجر (تفعيل، تعطيل، تعديل الأرصدة)</span>
+                    <span>{tx('إدارة المتاجر (تفعيل، تعطيل، تعديل الأرصدة)')}</span>
                   </label>
 
                   <label className="flex items-center gap-2 cursor-pointer">
@@ -1845,7 +1847,7 @@ export default function SpikeSuperAdminDashboard() {
                         permissions: { ...newAdminData.permissions, manage_orders: e.target.checked }
                       })}
                     />
-                    <span>إدارة ومتابعة طلبات الشحن</span>
+                    <span>{tx('إدارة ومتابعة طلبات الشحن')}</span>
                   </label>
 
                   <label className="flex items-center gap-2 cursor-pointer">
@@ -1857,7 +1859,7 @@ export default function SpikeSuperAdminDashboard() {
                         permissions: { ...newAdminData.permissions, manage_finance: e.target.checked }
                       })}
                     />
-                    <span>إعدادات المالية، العمولة، وسعر الصرف</span>
+                    <span>{tx('إعدادات المالية، العمولة، وسعر الصرف')}</span>
                   </label>
 
                   <label className="flex items-center gap-2 cursor-pointer">
@@ -1869,17 +1871,17 @@ export default function SpikeSuperAdminDashboard() {
                         permissions: { ...newAdminData.permissions, manage_admins: e.target.checked }
                       })}
                     />
-                    <span>إضافة وتعديل صلاحيات المشرفين الآخرين</span>
+                    <span>{tx('إضافة وتعديل صلاحيات المشرفين الآخرين')}</span>
                   </label>
                 </div>
               </div>
 
               <div className="flex gap-2 pt-2">
                 <button type="submit" className="flex-1 py-2.5 bg-[#014D6F] text-white rounded-xl font-bold cursor-pointer">
-                  حفظ المشرف
+                  {tx('حفظ المشرف')}
                 </button>
                 <button type="button" onClick={() => setNewAdminModal(false)} className="px-4 py-2.5 border rounded-xl cursor-pointer">
-                  إلغاء
+                  {tx('إلغاء')}
                 </button>
               </div>
             </form>

@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../I18n';
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 
@@ -7,6 +8,7 @@ const fd = (d) => { try { return d ? new Date(d).toLocaleString('ar-EG') : '—'
 const digits = (v) => String(v || '').replace(/[^\d+]/g, '').slice(0, 20);
 
 export default function AdminProfile({ isDark, role = '' }) {
+  const tx = useT();
   const [u, setU] = useState(null);
   const [f, setF] = useState({ name: '', title: '', phone: '', whatsapp: '', email: '', note: '' });
   const [pub, setPub] = useState(false);
@@ -31,7 +33,7 @@ export default function AdminProfile({ isDark, role = '' }) {
   const save = async () => {
     if (!u) return;
     const clean = { name: f.name.trim().slice(0, 60), title: f.title.trim().slice(0, 60), phone: digits(f.phone), whatsapp: digits(f.whatsapp), email: f.email.trim().slice(0, 120), note: f.note.trim().slice(0, 300) };
-    if (clean.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email)) return flash('البريد غير صحيح');
+    if (clean.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email)) return flash(tx('البريد غير صحيح'));
     const now = new Date().toISOString();
     let { error } = await supabase.from('platform_kv').upsert({ key, value: JSON.stringify(clean), updated_at: now }, { onConflict: 'key' });
     if (!error && pub) {
@@ -41,15 +43,15 @@ export default function AdminProfile({ isDark, role = '' }) {
       if (rows.length) ({ error } = await supabase.from('platform_kv').upsert(rows, { onConflict: 'key' }));
     }
     if (!error) setF(clean);
-    flash(error ? 'خطأ: ' + error.message : pub ? 'تم الحفظ ✓ وتحدّثت بيانات التواصل في صفحات المنصة' : 'تم الحفظ ✓');
+    flash(error ? tx('خطأ: ') + error.message : pub ? tx('تم الحفظ ✓ وتحدّثت بيانات التواصل في صفحات المنصة') : tx('تم الحفظ ✓'));
   };
 
   const changePw = async () => {
-    if (pw.a.length < 8) return flash('الباسورد لازم 8 حروف على الأقل', setPwMsg);
-    if (pw.a !== pw.b) return flash('الباسوردين مش متطابقين', setPwMsg);
+    if (pw.a.length < 8) return flash(tx('الباسورد لازم 8 حروف على الأقل'), setPwMsg);
+    if (pw.a !== pw.b) return flash(tx('الباسوردين مش متطابقين'), setPwMsg);
     const { error } = await supabase.auth.updateUser({ password: pw.a });
     if (!error) setPw({ a: '', b: '' });
-    flash(error ? 'خطأ: ' + error.message : 'تم تغيير الباسورد ✓', setPwMsg);
+    flash(error ? tx('خطأ: ') + error.message : tx('تم تغيير الباسورد ✓'), setPwMsg);
   };
 
   const card = `p-5 rounded-2xl border mb-4 ${isDark ? 'bg-[#0A2A3E] border-slate-800' : 'bg-white border-slate-200'}`;
@@ -62,58 +64,58 @@ export default function AdminProfile({ isDark, role = '' }) {
       <div className={card + ' flex items-center gap-4'}>
         <div className="w-16 h-16 rounded-full bg-[#014D6F] text-white flex items-center justify-center text-2xl font-black shrink-0">{initial}</div>
         <div className="min-w-0">
-          <div className="font-black text-lg truncate">{f.name || 'اسمك هنا'}</div>
+          <div className="font-black text-lg truncate">{f.name || tx('اسمك هنا')}</div>
           <div className="text-xs opacity-70 truncate" dir="ltr">{u?.email || '…'}</div>
-          <div className="mt-1 inline-block text-[11px] font-black px-2 py-0.5 rounded-full bg-[#014D6F]/10 text-[#014D6F]">{role || 'أدمن'}{f.title ? ` · ${f.title}` : ''}</div>
+          <div className="mt-1 inline-block text-[11px] font-black px-2 py-0.5 rounded-full bg-[#014D6F]/10 text-[#014D6F]">{role || tx('أدمن')}{f.title ? ` · ${f.title}` : ''}</div>
         </div>
       </div>
 
       <div className={card}>
-        <h3 className="font-black text-sm mb-3">بيانات الحساب (من تسجيل الدخول)</h3>
+        <h3 className="font-black text-sm mb-3">{tx('بيانات الحساب (من تسجيل الدخول)')}</h3>
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
-          <div><dt className="opacity-60">البريد المسجّل</dt><dd className="font-bold" dir="ltr">{u?.email || '—'}</dd></div>
-          <div><dt className="opacity-60">تأكيد البريد</dt><dd className="font-bold">{u?.email_confirmed_at ? 'مؤكد ✓' : 'غير مؤكد'}</dd></div>
-          <div><dt className="opacity-60">تاريخ إنشاء الحساب</dt><dd className="font-bold">{fd(u?.created_at)}</dd></div>
-          <div><dt className="opacity-60">آخر تسجيل دخول</dt><dd className="font-bold">{fd(u?.last_sign_in_at)}</dd></div>
-          <div className="sm:col-span-2"><dt className="opacity-60">معرّف الحساب</dt><dd className="font-mono text-[11px] break-all" dir="ltr">{u?.id || '—'}</dd></div>
+          <div><dt className="opacity-60">{tx('البريد المسجّل')}</dt><dd className="font-bold" dir="ltr">{u?.email || '—'}</dd></div>
+          <div><dt className="opacity-60">{tx('تأكيد البريد')}</dt><dd className="font-bold">{u?.email_confirmed_at ? tx('مؤكد ✓') : tx('غير مؤكد')}</dd></div>
+          <div><dt className="opacity-60">{tx('تاريخ إنشاء الحساب')}</dt><dd className="font-bold">{fd(u?.created_at)}</dd></div>
+          <div><dt className="opacity-60">{tx('آخر تسجيل دخول')}</dt><dd className="font-bold">{fd(u?.last_sign_in_at)}</dd></div>
+          <div className="sm:col-span-2"><dt className="opacity-60">{tx('معرّف الحساب')}</dt><dd className="font-mono text-[11px] break-all" dir="ltr">{u?.id || '—'}</dd></div>
         </dl>
       </div>
 
       <div className={card}>
-        <h3 className="font-black text-sm mb-3">بياناتك الشخصية وبيانات التواصل</h3>
-        {!loaded ? <div className="text-xs opacity-60">جاري التحميل…</div> : (
+        <h3 className="font-black text-sm mb-3">{tx('بياناتك الشخصية وبيانات التواصل')}</h3>
+        {!loaded ? <div className="text-xs opacity-60">{tx('جاري التحميل…')}</div> : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-bold">
-            <label>الاسم<input className={inp} value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="الاسم الكامل" /></label>
-            <label>المسمّى الوظيفي<input className={inp} value={f.title} onChange={(e) => set('title', e.target.value)} placeholder="مثال: مدير المنصة" /></label>
-            <label>بريد التواصل<input dir="ltr" className={inp} value={f.email} onChange={(e) => set('email', e.target.value)} placeholder="name@example.com" /></label>
-            <label>رقم الهاتف<input dir="ltr" className={inp} value={f.phone} onChange={(e) => set('phone', e.target.value)} placeholder="01XXXXXXXXX" /></label>
-            <label className="sm:col-span-2">رقم الواتساب
+            <label>{tx('الاسم')}<input className={inp} value={f.name} onChange={(e) => set('name', e.target.value)} placeholder={tx('الاسم الكامل')} /></label>
+            <label>{tx('المسمّى الوظيفي')}<input className={inp} value={f.title} onChange={(e) => set('title', e.target.value)} placeholder={tx('مثال: مدير المنصة')} /></label>
+            <label>{tx('بريد التواصل')}<input dir="ltr" className={inp} value={f.email} onChange={(e) => set('email', e.target.value)} placeholder="name@example.com" /></label>
+            <label>{tx('رقم الهاتف')}<input dir="ltr" className={inp} value={f.phone} onChange={(e) => set('phone', e.target.value)} placeholder="01XXXXXXXXX" /></label>
+            <label className="sm:col-span-2">{tx('رقم الواتساب')}
               <div className="flex gap-2 items-center">
                 <input dir="ltr" className={inp} value={f.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} placeholder="01XXXXXXXXX" />
-                {waNum.length >= 10 ? <a href={`https://wa.me/${waNum.startsWith('0') ? '2' + waNum : waNum}`} target="_blank" rel="noopener noreferrer" className="mt-1 px-3 py-2.5 rounded-lg bg-[#25D366] text-white text-xs font-black whitespace-nowrap">تجربة</a> : null}
+                {waNum.length >= 10 ? <a href={`https://wa.me/${waNum.startsWith('0') ? '2' + waNum : waNum}`} target="_blank" rel="noopener noreferrer" className="mt-1 px-3 py-2.5 rounded-lg bg-[#25D366] text-white text-xs font-black whitespace-nowrap">{tx('تجربة')}</a> : null}
               </div>
             </label>
-            <label className="sm:col-span-2">ملاحظات<textarea rows={2} className={inp} value={f.note} onChange={(e) => set('note', e.target.value)} placeholder="أي ملاحظة خاصة بك" /></label>
+            <label className="sm:col-span-2">{tx('ملاحظات')}<textarea rows={2} className={inp} value={f.note} onChange={(e) => set('note', e.target.value)} placeholder={tx('أي ملاحظة خاصة بك')} /></label>
             <label className="sm:col-span-2 flex items-center gap-2 font-normal cursor-pointer">
               <input type="checkbox" checked={pub} onChange={(e) => setPub(e.target.checked)} />
-              استخدم البريد والواتساب كبيانات تواصل المنصة (تظهر في صفحات «تواصل معنا» والشروط والخصوصية)
+              {tx('استخدم البريد والواتساب كبيانات تواصل المنصة (تظهر في صفحات «تواصل معنا» والشروط والخصوصية)')}
             </label>
           </div>
         )}
         <div className="flex items-center gap-3 mt-4">
-          <button onClick={save} disabled={!loaded} className="px-5 py-2 bg-[#014D6F] text-white rounded-lg text-xs font-bold cursor-pointer disabled:opacity-50">حفظ</button>
+          <button onClick={save} disabled={!loaded} className="px-5 py-2 bg-[#014D6F] text-white rounded-lg text-xs font-bold cursor-pointer disabled:opacity-50">{tx('حفظ')}</button>
           {msg ? <span className="text-xs font-bold text-[#014D6F]">{msg}</span> : null}
         </div>
       </div>
 
       <div className={card}>
-        <h3 className="font-black text-sm mb-3">تغيير الباسورد</h3>
+        <h3 className="font-black text-sm mb-3">{tx('تغيير الباسورد')}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-bold">
-          <label>باسورد جديد<input type="password" autoComplete="new-password" dir="ltr" className={inp} value={pw.a} onChange={(e) => setPw({ ...pw, a: e.target.value })} /></label>
-          <label>تأكيد الباسورد<input type="password" autoComplete="new-password" dir="ltr" className={inp} value={pw.b} onChange={(e) => setPw({ ...pw, b: e.target.value })} /></label>
+          <label>{tx('باسورد جديد')}<input type="password" autoComplete="new-password" dir="ltr" className={inp} value={pw.a} onChange={(e) => setPw({ ...pw, a: e.target.value })} /></label>
+          <label>{tx('تأكيد الباسورد')}<input type="password" autoComplete="new-password" dir="ltr" className={inp} value={pw.b} onChange={(e) => setPw({ ...pw, b: e.target.value })} /></label>
         </div>
         <div className="flex items-center gap-3 mt-3">
-          <button onClick={changePw} className="px-5 py-2 border border-[#014D6F] text-[#014D6F] rounded-lg text-xs font-bold cursor-pointer">تغيير الباسورد</button>
+          <button onClick={changePw} className="px-5 py-2 border border-[#014D6F] text-[#014D6F] rounded-lg text-xs font-bold cursor-pointer">{tx('تغيير الباسورد')}</button>
           {pwMsg ? <span className="text-xs font-bold text-[#014D6F]">{pwMsg}</span> : null}
         </div>
       </div>
