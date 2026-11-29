@@ -8,8 +8,7 @@ import { LOCKS_KEY, NEVER_LOCK, EMPTY_LOCKS, PLAN_TYPES, parseLocks, cleanLocks,
 
 /* أدمن: قفل وتفعيل شاشات لوحة التاجر لكل التجار أو لتاجر معين (الاستثناء بيغلب الإعداد العام) */
 const GROUPS = MENU.map((m) => {
-  const tx = useT();
-  if (m.id) return { key: m.id, title: tx('عام'), items: [{ id: m.id, t: m.t }] };
+  if (m.id) return { key: m.id, title: 'عام', items: [{ id: m.id, t: m.t }] };
   return { key: m.g || m.h, title: m.t || m.h, items: (m.items || []).map((x) => ({ id: x.id, t: x.t })) };
 });
 const SECTIONS = (() => {
@@ -106,7 +105,7 @@ export default function AdminFeatureLocks({ isDark }) {
         return (
           <div key={g.key} style={card}>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
-              <b>{g.title}</b>
+              <b>{tx(g.title)}</b>
               <span style={{ flex: 1 }} />
               {ids.length > 0 && (isGlobal ? (
                 <>
@@ -130,7 +129,7 @@ export default function AdminFeatureLocks({ isDark }) {
                 const effective = !never && (planKey ? globalLocked : isLocked(locks, it.id, isGlobal ? '__none__' : scope, ((stores.find((x) => String(x.user_id) === scope) || {}).plan_type) || 'starter'));
                 return (
                   <div key={it.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 12, background: effective ? (isDark ? '#3a1f26' : '#FDECEC') : c.soft, border: `1px solid ${c.line}` }}>
-                    <span style={{ flex: 1, fontWeight: 700, fontSize: 13 }}>{effective ? '🔒 ' : ''}{it.t}</span>
+                    <span style={{ flex: 1, fontWeight: 700, fontSize: 13 }}>{effective ? '🔒 ' : ''}{tx(it.t)}</span>
                     {never ? <small style={{ color: c.mut }}>{tx('ثابتة')}</small> : isGlobal ? (
                       <button type="button" onClick={() => setGlobal([it.id], !globalLocked)} aria-pressed={!globalLocked} style={btn(!globalLocked)}>{globalLocked ? tx('مقفولة') : tx('مفتوحة')}</button>
                     ) : (
