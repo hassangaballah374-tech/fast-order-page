@@ -1,4 +1,5 @@
 'use client';
+import { useT } from './I18n';
 import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '../lib/supabase';
@@ -24,6 +25,7 @@ export async function spikeLogout(router) {
 }
 
 export default function SpikeSessionBar() {
+  const tx = useT();
   const router = useRouter();
   const pathname = usePathname() || '/';
   const [email, setEmail] = useState('');
@@ -83,17 +85,17 @@ export default function SpikeSessionBar() {
           </div>
           {admin && (
             <button type="button" onClick={() => router.push(ADMIN_ROUTE)} style={{ ...btn, background: '#014D6F', color: '#fff', marginBottom: 6 }}>
-              🛡️ <span>لوحة الإدارة</span>
+              🛡️ <span>{tx('لوحة الإدارة')}</span>
             </button>
           )}
           <button type="button" onClick={() => spikeLogout(router)} style={{ ...btn, background: 'rgba(201,94,83,.1)', color: '#c95e53' }}>
-            🚪 <span>تسجيل الخروج</span>
+            🚪 <span>{tx('تسجيل الخروج')}</span>
           </button>
         </div>
       )}
       <button
         type="button"
-        aria-label="الحساب"
+        aria-label={tx('الحساب')}
         onClick={() => setOpen((v) => !v)}
         style={{
           width: 46, height: 46, borderRadius: 999, border: '2px solid #fcfbf7', cursor: 'pointer',

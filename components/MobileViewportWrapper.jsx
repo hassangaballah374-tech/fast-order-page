@@ -1,9 +1,11 @@
 'use client';
 
+import { useT } from './I18n';
 import React from 'react';
 import { useApp } from '../context/AppContext';
 
 export default function MobileViewportWrapper({ children }) {
+  const tx = useT();
   const { isMobileView, toggleMobileView, isDark } = useApp();
 
   // إذا كان وضع الموبايل غير مفعل، يتم عرض الصفحة بالكامل دون أي تعديل
@@ -41,7 +43,7 @@ export default function MobileViewportWrapper({ children }) {
               type="button"
               onClick={toggleMobileView}
               className="text-slate-400 hover:text-white hover:bg-slate-800 rounded px-1 transition cursor-pointer"
-              title="العودة لشاشة الكمبيوتر"
+              title={tx('العودة لشاشة الكمبيوتر')}
             >
               ✕
             </button>

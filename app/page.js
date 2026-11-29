@@ -193,16 +193,16 @@ export default function SpikeLandingPage() {
           <div className="hidden md:flex absolute top-16 right-[10%] animate-bounce items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/90 dark:bg-[#0A2A3E]/90 backdrop-blur-md border border-sky-400/40 shadow-xl shadow-sky-500/10" style={{ animationDuration: '4.5s' }}>
             <span className="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping" />
             <div className="text-right">
-              <span className="block text-xs font-black text-sky-600 dark:text-sky-400 font-mono">+99.4% نجاح التسليم</span>
-              <span className="block text-[9px] text-slate-500">أعلى معدل COD مؤكد</span>
+              <span className="block text-xs font-black text-sky-600 dark:text-sky-400 font-mono">{lang === 'ar' ? '+99.4% نجاح التسليم' : '+99.4% delivery success'}</span>
+              <span className="block text-[9px] text-slate-500">{lang === 'ar' ? 'أعلى معدل COD مؤكد' : 'Highest confirmed COD rate'}</span>
             </div>
           </div>
 
           <div className="hidden md:flex absolute bottom-20 left-[10%] animate-bounce items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/90 dark:bg-[#0A2A3E]/90 backdrop-blur-md border border-sky-400/30 shadow-xl shadow-sky-500/10" style={{ animationDuration: '5.5s' }}>
             <span className="text-base">⚡</span>
             <div className="text-right">
-              <span className="block text-xs font-black text-[#0E8FC0]">ربط CAPI فوري</span>
-              <span className="block text-[9px] text-sky-600 dark:text-sky-400 font-bold">بدون فقدان أي داتا</span>
+              <span className="block text-xs font-black text-[#0E8FC0]">{lang === 'ar' ? 'ربط CAPI فوري' : 'Instant CAPI integration'}</span>
+              <span className="block text-[9px] text-sky-600 dark:text-sky-400 font-bold">{lang === 'ar' ? 'بدون فقدان أي داتا' : 'No data loss'}</span>
             </div>
           </div>
         </div>
@@ -283,7 +283,7 @@ export default function SpikeLandingPage() {
                   </div>
                   <div className="absolute right-4 bottom-4 bg-sky-500 text-white px-3 py-1 rounded-lg text-xs font-black shadow-md flex items-center gap-1">
                     <span className="text-[10px]">●</span>
-                    <span>+150% طلبات</span>
+                    <span>{lang === 'ar' ? '+150% طلبات' : '+150% orders'}</span>
                   </div>
                 </div>
               </div>
@@ -301,15 +301,15 @@ export default function SpikeLandingPage() {
               <div className="bg-[#04141F] rounded-2xl h-56 p-4 flex items-center justify-center relative overflow-hidden">
                 <div className="bg-white text-[#0A2A3E] rounded-2xl p-4 w-4/5 shadow-2xl space-y-2 text-xs">
                   <div className="flex items-center justify-between border-b pb-2">
-                    <span className="font-bold">شراء سريع (COD)</span>
-                    <span className="text-sky-500 font-bold bg-sky-50 px-2 py-0.5 rounded-md">✓ مؤكد بنجاح</span>
+                    <span className="font-bold">{lang === 'ar' ? 'شراء سريع (COD)' : 'Quick buy (COD)'}</span>
+                    <span className="text-sky-500 font-bold bg-sky-50 px-2 py-0.5 rounded-md">{lang === 'ar' ? '✓ مؤكد بنجاح' : '✓ Confirmed'}</span>
                   </div>
                   <div className="flex justify-between text-[11px]">
                     <span className="text-slate-500">{t.subtotal}</span>
-                    <span className="font-black font-mono text-[#0E8FC0]">450 ج.م</span>
+                    <span className="font-black font-mono text-[#0E8FC0]">{lang === 'ar' ? '450 ج.م' : 'EGP 450'}</span>
                   </div>
                   <div className="bg-[#0E8FC0] text-white text-center py-2.5 rounded-xl font-black text-xs">
-                    تأكيد الأوردر الآن 🚚
+                    {lang === 'ar' ? 'تأكيد الأوردر الآن' : 'Confirm order now'} 🚚
                   </div>
                 </div>
               </div>
