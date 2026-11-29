@@ -3,11 +3,11 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
-import { useApp } from '../../context/AppContext'; 
+import { useApp } from '../../context/AppContext';
 import { useBrand } from '../../components/BrandContext';
 import { brandDeep } from '../../lib/brand';
 import SpikeLogo from '../../components/SpikeLogo';
- 
+
 const SUPER_ADMIN_EMAIL = 'hassanhosny2007@gmail.com';
 
 const DEFAULT_THEME = {
@@ -469,7 +469,7 @@ export default function SpikeRegisterAndAuthPage() {
           <div className="flex justify-center rg-drop"><SpikeLogo dark={isDark} alt={brand.name_en} className="rg-logo h-40 w-auto object-contain" /></div>
           <div key={`h-${mode}`} className="space-y-2">
             <div className="rg-in flex items-center justify-center gap-1.5 font-black text-xl" style={{ '--i': 0 }}>
-              <span className={isDark ? 'text-white' : 'text-[#0A2A3E]'}>{brand.name}</span>
+              <span className={isDark ? 'text-white' : 'text-[#0A2A3E]'}>{isAr ? brand.name : brand.name_en}</span>
               <span className="text-slate-400 font-light">|</span>
               <span className="text-[var(--ac)] font-mono tracking-wider">{brand.name_en}</span>
             </div>
@@ -640,7 +640,7 @@ export default function SpikeRegisterAndAuthPage() {
             <div className="space-y-2">
               <h4 className="font-black text-xs text-white">{t.academyTitle}</h4>
               <ul className="space-y-1.5 text-slate-400 text-[11px]">
-                <li><span className="hover:text-white transition cursor-pointer">شروحات COD</span></li>
+                <li><span className="hover:text-white transition cursor-pointer">{isAr ? 'شروحات COD' : 'COD guides'}</span></li>
               </ul>
             </div>
 
