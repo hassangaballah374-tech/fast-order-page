@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../../I18n';
 import React, { useState } from 'react';
 import { useDash, PageHead } from '../ui';
 import { downloadCsvFile } from '../shared';
@@ -38,6 +39,7 @@ const save = (name, text, type) => {
 };
 
 export function BackupScreen() {
+  const tx = useT();
   const { uid, cfg, store, say } = useDash();
   const [busy, setBusy] = useState('');
   const [sum, setSum] = useState(null);
@@ -48,44 +50,44 @@ export function BackupScreen() {
     const out = { app: 'spike', exported_at: new Date().toISOString(), store: { store_name: store?.store_name, store_slug: store?.store_slug }, config: cfg, tables: {} };
     const info = [];
     for (const [t, label] of TABLES) {
-      setBusy(`جاري سحب ${label}...`);
+      setBusy(tx('جاري سحب {1}...', [tx(label)]));
       const r = await pull(t, uid);
-      if (r.error) info.push([label, 'غير متاح']); else { out.tables[t] = r.rows; info.push([label, r.rows.length]); }
+      if (r.error) info.push([tx(label), tx('غير متاح')]); else { out.tables[t] = r.rows; info.push([tx(label), r.rows.length]); }
     }
     save(`spike-backup-${day()}.json`, JSON.stringify(out), 'application/json');
-    setSum(info); setBusy(''); say('تم تنزيل النسخة الكاملة ✓');
+    setSum(info); setBusy(''); say(tx('تم تنزيل النسخة الكاملة ✓'));
   };
   const one = async (t, label) => {
-    setBusy(`جاري سحب ${label}...`);
+    setBusy(tx('جاري سحب {1}...', [tx(label)]));
     const r = await pull(t, uid);
     setBusy('');
-    if (r.error) { say(`تعذر سحب ${label}`); return; }
-    if (!r.rows.length) { say(`مفيش بيانات في «${label}»`); return; }
+    if (r.error) { say(tx('تعذر سحب {1}', [label])); return; }
+    if (!r.rows.length) { say(tx('مفيش بيانات في «{1}»', [label])); return; }
     downloadCsvFile(`${t}-${day()}.csv`, csv(r.rows));
   };
 
   return (
     <>
-      <PageHead title="نسخة احتياطية وتصدير" sub="نزّل بيانات متجرك كلها على جهازك. دي ملكك.">
-        <button className="btn p" type="button" disabled={!!busy} onClick={full}>{busy === 'full' ? 'جاري التجهيز...' : 'تنزيل نسخة كاملة (JSON)'}</button>
+      <PageHead title={tx('نسخة احتياطية وتصدير')} sub={tx('نزّل بيانات متجرك كلها على جهازك. دي ملكك.')}>
+        <button className="btn p" type="button" disabled={!!busy} onClick={full}>{busy === 'full' ? tx('جاري التجهيز...') : tx('تنزيل نسخة كاملة (JSON)')}</button>
       </PageHead>
       {busy && busy !== 'full' ? <div className="card" role="status">{busy}</div> : null}
       <div className="card" style={{ marginBottom: 14, lineHeight: 1.9, fontSize: 13 }}>
-        النسخة الكاملة فيها: الطلبات، المنتجات، الأقسام، الكوبونات، التقييمات، المشتركين، الطلبات المفقودة، الصفحات، مناطق الشحن، إعدادات المتجر كلها، وغيرها.
-        <br />مش بتتضمن مفاتيح الربط (واتساب والذكاء الاصطناعي والشحن) ولا كلمات المرور. احتفظ بالملف في مكان آمن، لأنه فيه بيانات عملائك.
+        {tx('النسخة الكاملة فيها: الطلبات، المنتجات، الأقسام، الكوبونات، التقييمات، المشتركين، الطلبات المفقودة، الصفحات، مناطق الشحن، إعدادات المتجر كلها، وغيرها.')}
+        <br />{tx('مش بتتضمن مفاتيح الربط (واتساب والذكاء الاصطناعي والشحن) ولا كلمات المرور. احتفظ بالملف في مكان آمن، لأنه فيه بيانات عملائك.')}
       </div>
       {sum ? (
         <div className="card" style={{ marginBottom: 14 }}>
-          <b>اللي اتصدّر:</b>
+          <b>{tx('اللي اتصدّر:')}</b>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: 6, marginTop: 8, fontSize: 13 }}>
             {sum.map(([l, n]) => <div key={l}>{l}: <b className="num">{n}</b></div>)}
           </div>
         </div>
       ) : null}
       <div className="card">
-        <b>تصدير جدول واحد (CSV يفتح في Excel)</b>
+        <b>{tx('تصدير جدول واحد (CSV يفتح في Excel)')}</b>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-          {TABLES.filter((x) => x[2]).map(([t, l]) => <button key={t} type="button" className="btn" disabled={!!busy} onClick={() => one(t, l)}>{l}</button>)}
+          {TABLES.filter((x) => x[2]).map(([t, l]) => <button key={t} type="button" className="btn" disabled={!!busy} onClick={() => one(t, tx(l))}>{tx(l)}</button>)}
         </div>
       </div>
     </>

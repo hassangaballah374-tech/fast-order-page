@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../../I18n';
 import React, { useMemo, useState } from 'react';
 import { useDash, PageHead, Empty, Spin, Tabs, Field, Tog, Stat, CopyBtn } from '../ui';
 import { useTable, useProducts } from '../hooks';
@@ -12,49 +13,51 @@ const uid6 = () => Math.random().toString(36).slice(2, 6);
 
 /* ---------------- محرر خطوة واحدة ---------------- */
 function StepEditor({ step, onChange, pages, products }) {
+  const tx = useT();
   const set = (k, v) => onChange({ ...step, [k]: v });
   const isPage = step.type === 'landing' || step.type === 'page';
   const isOffer = OFFER_TYPES.includes(step.type);
   const simpleProducts = products.filter((p) => p.status !== 'archived' && !(Array.isArray(p.variants) && p.variants.length));
   return (
     <div className="fgrid" style={{ marginTop: 10 }}>
-      <Field l="اسم الخطوة (للتاجر بس)"><input className="in" value={step.name || ''} onChange={(e) => set('name', e.target.value)} placeholder={STEP_TYPES[step.type].n} /></Field>
+      <Field l={tx('اسم الخطوة (للتاجر بس)')}><input className="in" value={step.name || ''} onChange={(e) => set('name', e.target.value)} placeholder={STEP_TYPES[step.type].n} /></Field>
       {isPage && (
-        <Field l="صفحة الهبوط" hint="أي صفحة هبوط عملتها من «صفحات الهبوط»">
+        <Field l={tx('صفحة الهبوط')} hint={tx('أي صفحة هبوط عملتها من «صفحات الهبوط»')}>
           <select className="in" value={step.page || ''} onChange={(e) => set('page', e.target.value)}>
-            <option value="">— اختر —</option>
-            {pages.map((p) => <option key={p.id} value={p.slug}>{p.name || p.slug}{p.enabled === false ? ' (غير منشورة)' : ''}</option>)}
+            <option value="">{tx('— اختر —')}</option>
+            {pages.map((p) => <option key={p.id} value={p.slug}>{p.name || p.slug}{p.enabled === false ? tx(' (غير منشورة)') : ''}</option>)}
           </select>
         </Field>
       )}
       {isOffer && (
         <>
-          <Field l="المنتج المعروض" hint="منتج بدون مقاسات/ألوان (عشان القبول بضغطة واحدة)">
+          <Field l={tx('المنتج المعروض')} hint={tx('منتج بدون مقاسات/ألوان (عشان القبول بضغطة واحدة)')}>
             <select className="in" value={step.product_id || ''} onChange={(e) => set('product_id', e.target.value)}>
-              <option value="">— اختر —</option>
+              <option value="">{tx('— اختر —')}</option>
               {simpleProducts.map((p) => <option key={p.id} value={String(p.id)}>{p.title}</option>)}
             </select>
           </Field>
-          <Field l="نسبة الخصم %"><input className="in num" type="number" min="0" max="90" value={step.percent ?? 20} onChange={(e) => set('percent', e.target.value)} /></Field>
-          <Field l="الكمية"><input className="in num" type="number" min="1" max="10" value={step.qty ?? 1} onChange={(e) => set('qty', e.target.value)} /></Field>
-          <Field l="مدة العدّاد بالدقائق (0 = بدون عدّاد)"><input className="in num" type="number" min="0" max="120" value={step.minutes ?? 0} onChange={(e) => set('minutes', e.target.value)} /></Field>
-          <Field l="العنوان الرئيسي" full><input className="in" value={step.headline || ''} onChange={(e) => set('headline', e.target.value)} /></Field>
-          <Field l="نص فرعي" full><input className="in" value={step.subheadline || ''} onChange={(e) => set('subheadline', e.target.value)} /></Field>
-          <Field l="نقاط المميزات (سطر لكل نقطة)" full>
+          <Field l={tx('نسبة الخصم %')}><input className="in num" type="number" min="0" max="90" value={step.percent ?? 20} onChange={(e) => set('percent', e.target.value)} /></Field>
+          <Field l={tx('الكمية')}><input className="in num" type="number" min="1" max="10" value={step.qty ?? 1} onChange={(e) => set('qty', e.target.value)} /></Field>
+          <Field l={tx('مدة العدّاد بالدقائق (0 = بدون عدّاد)')}><input className="in num" type="number" min="0" max="120" value={step.minutes ?? 0} onChange={(e) => set('minutes', e.target.value)} /></Field>
+          <Field l={tx('العنوان الرئيسي')} full><input className="in" value={step.headline || ''} onChange={(e) => set('headline', e.target.value)} /></Field>
+          <Field l={tx('نص فرعي')} full><input className="in" value={step.subheadline || ''} onChange={(e) => set('subheadline', e.target.value)} /></Field>
+          <Field l={tx('نقاط المميزات (سطر لكل نقطة)')} full>
             <textarea className="in" rows={3} value={(step.points || []).join('\n')} onChange={(e) => set('points', e.target.value.split('\n'))} />
           </Field>
-          <Field l="نص زر القبول"><input className="in" value={step.accept_text || ''} onChange={(e) => set('accept_text', e.target.value)} /></Field>
-          <Field l="نص زر الرفض"><input className="in" value={step.decline_text || ''} onChange={(e) => set('decline_text', e.target.value)} /></Field>
-          <Field l="صورة العرض (رابط، اختياري)" full><input className="in" dir="ltr" value={step.image || ''} onChange={(e) => set('image', e.target.value)} placeholder="https://..." /></Field>
+          <Field l={tx('نص زر القبول')}><input className="in" value={step.accept_text || ''} onChange={(e) => set('accept_text', e.target.value)} /></Field>
+          <Field l={tx('نص زر الرفض')}><input className="in" value={step.decline_text || ''} onChange={(e) => set('decline_text', e.target.value)} /></Field>
+          <Field l={tx('صورة العرض (رابط، اختياري)')} full><input className="in" dir="ltr" value={step.image || ''} onChange={(e) => set('image', e.target.value)} placeholder="https://..." /></Field>
         </>
       )}
-      {step.type === 'thanks' && <p className="mut" style={{ gridColumn: '1 / -1' }}>صفحة الشكر ثابتة: بتأكد الطلب وبتعرض العروض اللي العميل قبلها.</p>}
+      {step.type === 'thanks' && <p className="mut" style={{ gridColumn: '1 / -1' }}>{tx('صفحة الشكر ثابتة: بتأكد الطلب وبتعرض العروض اللي العميل قبلها.')}</p>}
     </div>
   );
 }
 
 /* ---------------- محرر الفانل ---------------- */
 function FlowEditor({ flow, pages, products, onSave, onBack, storeUrl }) {
+  const tx = useT();
   const [name, setName] = useState(flow.name || '');
   const [slug, setSlug] = useState(flow.slug || '');
   const [enabled, setEnabled] = useState(flow.enabled !== false);
@@ -81,16 +84,16 @@ function FlowEditor({ flow, pages, products, onSave, onBack, storeUrl }) {
 
   return (
     <>
-      <PageHead title={flow.id ? 'تعديل الفانل' : 'فانل جديد'} sub={name || ''}>
-        <button type="button" className="btn" onClick={onBack}>← رجوع</button>
-        <button type="button" className="btn p" disabled={busy || !String(name).trim()} onClick={save}>{busy ? 'جاري الحفظ...' : 'حفظ الفانل'}</button>
+      <PageHead title={flow.id ? tx('تعديل الفانل') : tx('فانل جديد')} sub={name || ''}>
+        <button type="button" className="btn" onClick={onBack}>{tx('← رجوع')}</button>
+        <button type="button" className="btn p" disabled={busy || !String(name).trim()} onClick={save}>{busy ? tx('جاري الحفظ...') : tx('حفظ الفانل')}</button>
       </PageHead>
 
       <div className="card">
         <div className="fgrid">
-          <Field l="اسم الفانل"><input className="in" value={name} onChange={(e) => setName(e.target.value)} placeholder="مثال: فانل التيشرت" /></Field>
-          <Field l="رابط الفانل (إنجليزي)"><input className="in num" dir="ltr" value={slug} onChange={(e) => setSlug(e.target.value)} placeholder={slugify(name) || 'my-flow'} /></Field>
-          <Field l="الفانل شغّال"><div className="tgrow"><Tog on={enabled} set={setEnabled} /></div></Field>
+          <Field l={tx('اسم الفانل')}><input className="in" value={name} onChange={(e) => setName(e.target.value)} placeholder={tx('مثال: فانل التيشرت')} /></Field>
+          <Field l={tx('رابط الفانل (إنجليزي)')}><input className="in num" dir="ltr" value={slug} onChange={(e) => setSlug(e.target.value)} placeholder={slugify(name) || 'my-flow'} /></Field>
+          <Field l={tx('الفانل شغّال')}><div className="tgrow"><Tog on={enabled} set={setEnabled} /></div></Field>
         </div>
         {flow.id && (
           <div className="lnk" style={{ marginTop: 12 }}>
@@ -101,8 +104,8 @@ function FlowEditor({ flow, pages, products, onSave, onBack, storeUrl }) {
       </div>
 
       <div className="card">
-        <h3>خطوات الفانل <small>بالترتيب اللي العميل هيمشي عليه</small></h3>
-        {steps.length === 0 && <Empty icon="🧲" t="لسه مفيش خطوات" d="ابدأ بخطوة «صفحة هبوط + نموذج الطلب»، وبعدها ضيف عروض الـ Upsell." />}
+        <h3>{tx('خطوات الفانل')} <small>{tx('بالترتيب اللي العميل هيمشي عليه')}</small></h3>
+        {steps.length === 0 && <Empty icon="🧲" t={tx('لسه مفيش خطوات')} d={tx('ابدأ بخطوة «صفحة هبوط + نموذج الطلب»، وبعدها ضيف عروض الـ Upsell.')} />}
         <div style={{ display: 'grid', gap: 10 }}>
           {steps.map((s, i) => {
             const T = STEP_TYPES[s.type];
@@ -113,13 +116,13 @@ function FlowEditor({ flow, pages, products, onSave, onBack, storeUrl }) {
                   <b className="num">{i + 1}</b>
                   <span style={{ fontSize: 20 }}>{T.i}</span>
                   <div style={{ flex: 1, minWidth: 140 }}>
-                    <b>{s.name || T.n}</b>
-                    <small className="mut" style={{ display: 'block' }}>{T.n}</small>
+                    <b>{s.name || tx(T.n)}</b>
+                    <small className="mut" style={{ display: 'block' }}>{tx(T.n)}</small>
                   </div>
-                  <button type="button" className="btn sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label="فوق">↑</button>
-                  <button type="button" className="btn sm" disabled={i === steps.length - 1} onClick={() => move(i, 1)} aria-label="تحت">↓</button>
-                  <button type="button" className="btn sm" onClick={() => setOpen(isOpen ? '' : s.id)}>{isOpen ? 'إغلاق' : 'تعديل'}</button>
-                  <button type="button" className="btn sm dng" onClick={() => { if (window.confirm('حذف الخطوة دي؟')) del(i); }}>حذف</button>
+                  <button type="button" className="btn sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label={tx('فوق')}>↑</button>
+                  <button type="button" className="btn sm" disabled={i === steps.length - 1} onClick={() => move(i, 1)} aria-label={tx('تحت')}>↓</button>
+                  <button type="button" className="btn sm" onClick={() => setOpen(isOpen ? '' : s.id)}>{isOpen ? tx('إغلاق') : tx('تعديل')}</button>
+                  <button type="button" className="btn sm dng" onClick={() => { if (window.confirm(tx('حذف الخطوة دي؟'))) del(i); }}>{tx('حذف')}</button>
                 </div>
                 {isOpen && <StepEditor step={s} onChange={(x) => upd(i, x)} pages={pages} products={products} />}
               </div>
@@ -127,10 +130,10 @@ function FlowEditor({ flow, pages, products, onSave, onBack, storeUrl }) {
           })}
         </div>
         <div style={{ marginTop: 14 }}>
-          <small className="mut">إضافة خطوة:</small>
+          <small className="mut">{tx('إضافة خطوة:')}</small>
           <div className="chips" style={{ marginTop: 6 }}>
             {Object.entries(STEP_TYPES).map(([k, t]) => (
-              <button key={k} type="button" className="chip" title={t.d} onClick={() => add(k)}>{t.i} {t.n}</button>
+              <button key={k} type="button" className="chip" title={tx(t.d)} onClick={() => add(k)}>{t.i} {tx(t.n)}</button>
             ))}
           </div>
         </div>
@@ -138,7 +141,7 @@ function FlowEditor({ flow, pages, products, onSave, onBack, storeUrl }) {
 
       {warns.length > 0 && (
         <div className="card errbox">
-          <b>⚠️ لازم تظبط الحاجات دي عشان الفانل يشتغل صح:</b>
+          <b>{tx('⚠️ لازم تظبط الحاجات دي عشان الفانل يشتغل صح:')}</b>
           <ul style={{ margin: '8px 0 0', paddingInlineStart: 20 }}>{warns.map((w, i) => <li key={i}>{w}</li>)}</ul>
         </div>
       )}
@@ -148,6 +151,7 @@ function FlowEditor({ flow, pages, products, onSave, onBack, storeUrl }) {
 
 /* ---------------- إحصائيات الفانل ---------------- */
 function FlowStats({ flow, cur }) {
+  const tx = useT();
   const r = useRange('30');
   const st = useTable('store_flow_stats', { order: 'day', asc: true, limit: 5000, filter: { flow_id: flow.id } });
   const steps = Array.isArray(flow.steps) ? flow.steps : [];
@@ -174,19 +178,19 @@ function FlowStats({ flow, cur }) {
   return (
     <>
       <div style={{ margin: '12px 0' }}><RangeBar r={r} custom /></div>
-      {st.err && <div className="card errbox">⚠️ {st.err}<br /><small>شغّل ملف sql/flow.sql في Supabase ثم أعد تحميل الصفحة.</small></div>}
+      {st.err && <div className="card errbox">⚠️ {st.err}<br /><small>{tx('شغّل ملف sql/flow.sql في Supabase ثم أعد تحميل الصفحة.')}</small></div>}
       <div className="grid3 kpis">
-        <Stat label="زيارات أول خطوة" value={st.loading ? '-' : first} />
-        <Stat label="طلبات الفانل" value={st.loading ? '-' : orders} hint={`تحويل ${pct(orders, first)}%`} color="#2f855a" />
-        <Stat label="عروض اتقبلت" value={st.loading ? '-' : accepts} />
-        <Stat label="إيراد الفانل" value={st.loading ? '-' : money(totalRev, cur)} color="var(--b)" hint="الطلب + العروض المقبولة" />
+        <Stat label={tx('زيارات أول خطوة')} value={st.loading ? '-' : first} />
+        <Stat label={tx('طلبات الفانل')} value={st.loading ? '-' : orders} hint={tx('تحويل {1}%', [pct(orders, first)])} color="#2f855a" />
+        <Stat label={tx('عروض اتقبلت')} value={st.loading ? '-' : accepts} />
+        <Stat label={tx('إيراد الفانل')} value={st.loading ? '-' : money(totalRev, cur)} color="var(--b)" hint={tx('الطلب + العروض المقبولة')} />
       </div>
       <div className="card">
-        <h3>أداء كل خطوة</h3>
-        {st.loading ? <Spin /> : rows.length === 0 ? <Empty icon="📊" t="مفيش خطوات" /> : (
+        <h3>{tx('أداء كل خطوة')}</h3>
+        {st.loading ? <Spin /> : rows.length === 0 ? <Empty icon="📊" t={tx('مفيش خطوات')} /> : (
           <div className="tw">
             <table className="tbl">
-              <thead><tr><th>#</th><th>الخطوة</th><th>زيارات</th><th>عدّوا</th><th>تحويل</th><th>رفضوا</th><th>سابوا الصفحة</th><th>الإيراد</th></tr></thead>
+              <thead><tr><th>#</th><th>{tx('الخطوة')}</th><th>{tx('زيارات')}</th><th>{tx('عدّوا')}</th><th>{tx('تحويل')}</th><th>{tx('رفضوا')}</th><th>{tx('سابوا الصفحة')}</th><th>{tx('الإيراد')}</th></tr></thead>
               <tbody>
                 {rows.map((x) => (
                   <tr key={x.s.id}>
@@ -204,7 +208,7 @@ function FlowStats({ flow, cur }) {
             </table>
           </div>
         )}
-        <small className="mut" style={{ display: 'block', marginTop: 8 }}>«عدّوا» = العميل كمّل للخطوة اللي بعدها (طلب أو قبول عرض). «سابوا الصفحة» = شافوا الخطوة ومكمّلوش ولا رفضوا.</small>
+        <small className="mut" style={{ display: 'block', marginTop: 8 }}>{tx('«عدّوا» = العميل كمّل للخطوة اللي بعدها (طلب أو قبول عرض). «سابوا الصفحة» = شافوا الخطوة ومكمّلوش ولا رفضوا.')}</small>
       </div>
     </>
   );
@@ -212,6 +216,7 @@ function FlowStats({ flow, cur }) {
 
 /* ---------------- الشاشة الرئيسية ---------------- */
 export function FlowsScreen() {
+  const tx = useT();
   const { storeUrl, say, cur } = useDash();
   const t = useTable('store_flows', { order: 'created_at' });
   const pagesT = useTable('store_funnels', { order: 'created_at' });
@@ -223,11 +228,11 @@ export function FlowsScreen() {
 
   const saveFlow = async (id, patch) => {
     const clash = t.rows.find((r) => r.slug === patch.slug && r.id !== id);
-    if (clash) { say('الرابط ده مستخدم في فانل تاني'); return null; }
-    if (patch.slug.length < 2) { say('اكتب رابط إنجليزي للفانل'); return null; }
+    if (clash) { say(tx('الرابط ده مستخدم في فانل تاني')); return null; }
+    if (patch.slug.length < 2) { say(tx('اكتب رابط إنجليزي للفانل')); return null; }
     const body = { ...patch, updated_at: new Date().toISOString() };
     const r = id ? await t.update(id, body) : await t.insert(body);
-    if (r) { say('✅ تم حفظ الفانل'); if (!id) setEdit(r); }
+    if (r) { say(tx('✅ تم حفظ الفانل')); if (!id) setEdit(r); }
     return r;
   };
 
@@ -254,20 +259,20 @@ export function FlowsScreen() {
   const sf = t.rows.find((x) => x.id === statsFor) || t.rows[0];
   return (
     <>
-      <PageHead title="الفانل الكامل" sub="طلب ← Upsell بضغطة واحدة ← Downsell ← شكراً" />
-      {t.err && <div className="card errbox">⚠️ {t.err}<br /><small>شغّل ملف sql/flow.sql في Supabase ثم أعد تحميل الصفحة.</small></div>}
-      <Tabs tabs={[['list', 'الفانلات', t.rows.length], ['stats', 'الإحصائيات']]} value={view} onChange={setView} />
+      <PageHead title={tx('الفانل الكامل')} sub={tx('طلب ← Upsell بضغطة واحدة ← Downsell ← شكراً')} />
+      {t.err && <div className="card errbox">⚠️ {t.err}<br /><small>{tx('شغّل ملف sql/flow.sql في Supabase ثم أعد تحميل الصفحة.')}</small></div>}
+      <Tabs tabs={[['list', tx('الفانلات'), t.rows.length], ['stats', tx('الإحصائيات')]]} value={view} onChange={setView} />
 
       {view === 'list' ? (
         <>
           <div className="card">
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <input className="in" style={{ flex: 1, minWidth: 200 }} value={nm} onChange={(e) => setNm(e.target.value)} placeholder="اسم الفانل الجديد" onKeyDown={(e) => { if (e.key === 'Enter') create(); }} />
-              <button type="button" className="btn p" onClick={create} disabled={!nm.trim()}>+ فانل جديد</button>
+              <input className="in" style={{ flex: 1, minWidth: 200 }} value={nm} onChange={(e) => setNm(e.target.value)} placeholder={tx('اسم الفانل الجديد')} onKeyDown={(e) => { if (e.key === 'Enter') create(); }} />
+              <button type="button" className="btn p" onClick={create} disabled={!nm.trim()}>{tx('+ فانل جديد')}</button>
             </div>
-            <small className="mut" style={{ display: 'block', marginTop: 6 }}>بيتعمل بخطوات جاهزة (طلب، Upsell، Downsell، شكراً) وتعدّلها براحتك.</small>
+            <small className="mut" style={{ display: 'block', marginTop: 6 }}>{tx('بيتعمل بخطوات جاهزة (طلب، Upsell، Downsell، شكراً) وتعدّلها براحتك.')}</small>
           </div>
-          {t.rows.length === 0 ? <Empty icon="🧲" t="لسه معندكش فانلات" d="اعمل أول فانل من فوق." /> : (
+          {t.rows.length === 0 ? <Empty icon="🧲" t={tx('لسه معندكش فانلات')} d={tx('اعمل أول فانل من فوق.')} /> : (
             <div style={{ display: 'grid', gap: 10 }}>
               {t.rows.map((f) => {
                 const link = `${storeUrl}/flow/${f.slug}`;
@@ -277,13 +282,13 @@ export function FlowsScreen() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                       <div style={{ flex: 1, minWidth: 160 }}>
                         <b>{f.name}</b>
-                        <small className="mut" style={{ display: 'block' }}>{n} خطوات · {f.enabled ? 'شغّال' : 'متوقف'}</small>
+                        <small className="mut" style={{ display: 'block' }}>{tx('{1} خطوات ·', [n])} {f.enabled ? tx('شغّال') : tx('متوقف')}</small>
                       </div>
                       <Tog on={f.enabled !== false} set={(v) => t.update(f.id, { enabled: v })} />
-                      <CopyBtn text={link} label="نسخ الرابط" />
-                      <button type="button" className="btn sm" onClick={() => { setStatsFor(f.id); setView('stats'); }}>📊 إحصائيات</button>
-                      <button type="button" className="btn sm p" onClick={() => setEdit(f)}>تعديل</button>
-                      <button type="button" className="btn sm dng" onClick={async () => { if (window.confirm(`حذف فانل «${f.name}»؟`)) { await t.remove(f.id); } }}>حذف</button>
+                      <CopyBtn text={link} label={tx('نسخ الرابط')} />
+                      <button type="button" className="btn sm" onClick={() => { setStatsFor(f.id); setView('stats'); }}>{tx('📊 إحصائيات')}</button>
+                      <button type="button" className="btn sm p" onClick={() => setEdit(f)}>{tx('تعديل')}</button>
+                      <button type="button" className="btn sm dng" onClick={async () => { if (window.confirm(tx('حذف فانل «{1}»؟', [f.name]))) { await t.remove(f.id); } }}>{tx('حذف')}</button>
                     </div>
                   </div>
                 );
@@ -293,7 +298,7 @@ export function FlowsScreen() {
         </>
       ) : (
         <>
-          {t.rows.length === 0 ? <Empty icon="📊" t="مفيش فانلات لعرض إحصائياتها" /> : (
+          {t.rows.length === 0 ? <Empty icon="📊" t={tx('مفيش فانلات لعرض إحصائياتها')} /> : (
             <>
               <div className="card" style={{ marginTop: 12 }}>
                 <select className="in" value={sf?.id || ''} onChange={(e) => setStatsFor(e.target.value)}>

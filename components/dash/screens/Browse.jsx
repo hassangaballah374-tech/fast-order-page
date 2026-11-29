@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../../I18n';
 import React, { useEffect, useState } from 'react';
 import { useDash, PageHead } from '../ui';
 import { useTable } from '../hooks';
@@ -15,20 +16,21 @@ const STYLES = [
 ];
 
 function Pick({ value, onChange, allowInherit, name }) {
+  const tx = useT();
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(190px,1fr))', gap: 10 }}>
       {allowInherit && (
         <button type="button" className="card" onClick={() => onChange('')} aria-pressed={!value}
           style={{ textAlign: 'start', cursor: 'pointer', outline: !value ? '2px solid var(--b)' : 'none' }}>
-          <b>↩ زي الافتراضي</b><div className="mut" style={{ fontSize: 12, marginTop: 4 }}>بدون تخصيص</div>
+          <b>{tx('↩ زي الافتراضي')}</b><div className="mut" style={{ fontSize: 12, marginTop: 4 }}>{tx('بدون تخصيص')}</div>
         </button>
       )}
       {STYLES.map((s) => (
-        <button key={s.k} type="button" className="card" onClick={() => onChange(s.k)} aria-pressed={value === s.k} aria-label={`${name || ''} ${s.t}`}
+        <button key={s.k} type="button" className="card" onClick={() => onChange(s.k)} aria-pressed={value === s.k} aria-label={`${name || ''} ${tx(s.t)}`}
           style={{ textAlign: 'start', cursor: 'pointer', outline: value === s.k ? '2px solid var(--b)' : 'none' }}>
           <div style={{ fontSize: 26 }}>{s.i}</div>
-          <b>{s.t}</b>
-          <div className="mut" style={{ fontSize: 12, marginTop: 4, lineHeight: 1.5 }}>{s.d}</div>
+          <b>{tx(s.t)}</b>
+          <div className="mut" style={{ fontSize: 12, marginTop: 4, lineHeight: 1.5 }}>{tx(s.d)}</div>
         </button>
       ))}
     </div>
@@ -36,6 +38,7 @@ function Pick({ value, onChange, allowInherit, name }) {
 }
 
 export function BrowseScreen() {
+  const tx = useT();
   const { cfg, saveCfg, say } = useDash();
   const cats = useTable('store_categories', { order: 'sort_order', asc: true });
   const [d, setD] = useState(() => ({ style: 'orbit', by_cat: {}, flip: true, ...(cfg.browse || {}) }));
@@ -52,29 +55,29 @@ export function BrowseScreen() {
     setBusy(true);
     const ok = await saveCfg('browse', { style: d.style || 'orbit', by_cat: d.by_cat || {}, flip: d.flip !== false });
     setBusy(false);
-    if (ok !== false) { setDirty(false); say('تم حفظ شكل عرض المنتجات ✓'); }
+    if (ok !== false) { setDirty(false); say(tx('تم حفظ شكل عرض المنتجات ✓')); }
   };
 
   return (
     <>
-      <PageHead title="شكل عرض المنتجات" sub="اختر الطريقة اللي العميل بيتصفح بيها منتجاتك: الصفحة الرئيسية وصفحة كل المنتجات والأقسام.">
-        <button className="b p" type="button" disabled={!dirty || busy} onClick={save}>{busy ? 'جاري الحفظ...' : 'حفظ'}</button>
+      <PageHead title={tx('شكل عرض المنتجات')} sub={tx('اختر الطريقة اللي العميل بيتصفح بيها منتجاتك: الصفحة الرئيسية وصفحة كل المنتجات والأقسام.')}>
+        <button className="b p" type="button" disabled={!dirty || busy} onClick={save}>{busy ? tx('جاري الحفظ...') : tx('حفظ')}</button>
       </PageHead>
       <div className="card" style={{ marginBottom: 14 }}>
         <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer' }}>
           <input type="checkbox" checked={d.flip !== false} onChange={(e) => { setD({ ...d, flip: e.target.checked }); setDirty(true); }} style={{ marginTop: 4 }} />
-          <span><b>🔄 قلب الكارت (وجه وظهر)</b><span className="mut" style={{ display: 'block', fontSize: 12.5, marginTop: 4, lineHeight: 1.6 }}>لما العميل يضغط على صورة المنتج في الشبكة بيلف ويظهر الظهر، وضغطة تانية ترجعه للوجه. بيشتغل على المنتجات اللي ليها صورتين أو أكتر (الثانية = الظهر). الاسم وزر «عرض التفاصيل» تحت الصورة بيفتحوا صفحة المنتج.</span></span>
+          <span><b>{tx('🔄 قلب الكارت (وجه وظهر)')}</b><span className="mut" style={{ display: 'block', fontSize: 12.5, marginTop: 4, lineHeight: 1.6 }}>{tx('لما العميل يضغط على صورة المنتج في الشبكة بيلف ويظهر الظهر، وضغطة تانية ترجعه للوجه. بيشتغل على المنتجات اللي ليها صورتين أو أكتر (الثانية = الظهر). الاسم وزر «عرض التفاصيل» تحت الصورة بيفتحوا صفحة المنتج.')}</span></span>
         </label>
       </div>
       <div className="card" style={{ marginBottom: 14 }}>
-        <div><b>الشكل الافتراضي للمتجر</b><p className="mut" style={{ fontSize: 12.5, margin: '4px 0 12px' }}>بيتطبق على كل المنتجات ما عدا الأقسام اللي تخصصها تحت. العميل يقدر يبدّل بين الأشكال من صفحة المنتجات.</p>
-          <Pick value={d.style} onChange={(v) => { setD({ ...d, style: v }); setDirty(true); }} name="الافتراضي" />
+        <div><b>{tx('الشكل الافتراضي للمتجر')}</b><p className="mut" style={{ fontSize: 12.5, margin: '4px 0 12px' }}>{tx('بيتطبق على كل المنتجات ما عدا الأقسام اللي تخصصها تحت. العميل يقدر يبدّل بين الأشكال من صفحة المنتجات.')}</p>
+          <Pick value={d.style} onChange={(v) => { setD({ ...d, style: v }); setDirty(true); }} name={tx('الافتراضي')} />
         </div>
       </div>
       <div className="card">
-        <b>تخصيص حسب القسم</b>
-        <p className="mut" style={{ fontSize: 12.5, margin: '4px 0 12px' }}>مثلاً: الملابس على «رف الشماعات» والأحذية على «شبكة الخلط».</p>
-        {!cats.rows.length ? <div className="mut">مفيش أقسام لسه. ضيف أقسام من صفحة المنتجات.</div> : cats.rows.map((c) => (
+        <b>{tx('تخصيص حسب القسم')}</b>
+        <p className="mut" style={{ fontSize: 12.5, margin: '4px 0 12px' }}>{tx('مثلاً: الملابس على «رف الشماعات» والأحذية على «شبكة الخلط».')}</p>
+        {!cats.rows.length ? <div className="mut">{tx('مفيش أقسام لسه. ضيف أقسام من صفحة المنتجات.')}</div> : cats.rows.map((c) => (
           <div key={c.id} style={{ marginBottom: 16 }}>
             <div style={{ fontWeight: 800, marginBottom: 8 }}>{c.name}</div>
             <Pick value={(d.by_cat || {})[c.id] || ''} onChange={(v) => setCat(c.id, v)} allowInherit name={c.name} />
