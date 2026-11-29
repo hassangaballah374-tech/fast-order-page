@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../../I18n';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDash, PageHead, Empty, Spin, Field, Tog } from '../ui';
 import { useTable, useProducts } from '../hooks';
@@ -8,6 +9,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 
 /* ---------------- محرر جدول واحد ---------------- */
 function ChartEditor({ chart, onChange, onRemove }) {
+  const tx = useT();
   const shoes = chart.kind === 'shoes';
   const setRow = (i, patch) => onChange({ ...chart, rows: chart.rows.map((r, k) => (k === i ? { ...r, ...patch } : r)) });
   const setRange = (i, key, pos, val) => {
@@ -26,11 +28,11 @@ function ChartEditor({ chart, onChange, onRemove }) {
   return (
     <div className="card" style={{ marginBottom: 14 }}>
       <div className="fgrid">
-        <Field l="اسم الجدول"><input className="in" value={chart.name} onChange={(e) => onChange({ ...chart, name: e.target.value })} placeholder="مثلاً: تيشيرتات رجالي" /></Field>
-        <Field l="النوع" hint="تغيير النوع بيستبدل الصفوف بقالب جديد">
+        <Field l={tx('اسم الجدول')}><input className="in" value={chart.name} onChange={(e) => onChange({ ...chart, name: e.target.value })} placeholder={tx('مثلاً: تيشيرتات رجالي')} /></Field>
+        <Field l={tx('النوع')} hint={tx('تغيير النوع بيستبدل الصفوف بقالب جديد')}>
           <select className="in" value={chart.kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="clothes">ملابس (طول ووزن)</option>
-            <option value="shoes">أحذية (طول القدم)</option>
+            <option value="clothes">{tx('ملابس (طول ووزن)')}</option>
+            <option value="shoes">{tx('أحذية (طول القدم)')}</option>
           </select>
         </Field>
       </div>
@@ -38,8 +40,8 @@ function ChartEditor({ chart, onChange, onRemove }) {
         <table className="tbl" style={{ minWidth: 520 }}>
           <thead>
             <tr>
-              <th>المقاس</th>
-              {shoes ? <th>طول القدم من - إلى (سم)</th> : (<><th>الطول من - إلى (سم)</th><th>الوزن من - إلى (كجم)</th></>)}
+              <th>{tx('المقاس')}</th>
+              {shoes ? <th>{tx('طول القدم من - إلى (سم)')}</th> : (<><th>{tx('الطول من - إلى (سم)')}</th><th>{tx('الوزن من - إلى (كجم)')}</th></>)}
               <th />
             </tr>
           </thead>
@@ -64,15 +66,15 @@ function ChartEditor({ chart, onChange, onRemove }) {
                     </div></td>
                   </>
                 )}
-                <td><button type="button" className="btn sm" onClick={() => delRow(i)} aria-label="حذف الصف">✕</button></td>
+                <td><button type="button" className="btn sm" onClick={() => delRow(i)} aria-label={tx('حذف الصف')}>✕</button></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-        <button type="button" className="btn sm" onClick={addRow}>+ إضافة مقاس</button>
-        <button type="button" className="btn sm" onClick={onRemove} style={{ marginInlineStart: 'auto', color: 'var(--bad)' }}>حذف الجدول</button>
+        <button type="button" className="btn sm" onClick={addRow}>{tx('+ إضافة مقاس')}</button>
+        <button type="button" className="btn sm" onClick={onRemove} style={{ marginInlineStart: 'auto', color: 'var(--bad)' }}>{tx('حذف الجدول')}</button>
       </div>
       <Tester chart={chart} />
     </div>
@@ -81,23 +83,24 @@ function ChartEditor({ chart, onChange, onRemove }) {
 
 /* اختبار سريع: دخّل قياسات وشوف المقاس اللي هيطلع للعميل */
 function Tester({ chart }) {
+  const tx = useT();
   const shoes = chart.kind === 'shoes';
   const [v, setV] = useState({ h: 172, w: 72, foot: 26 });
   const clean = useMemo(() => cleanChart(chart), [chart]);
   const r = clean.rows.length ? recommend(clean, shoes ? { foot: Number(v.foot), width: 0, fit: 0 } : { h: Number(v.h), w: Number(v.w), chest: 0, stomach: 0, hips: 0, fit: 0 }) : null;
   return (
     <div style={{ marginTop: 14, padding: 12, borderRadius: 12, background: 'var(--s2)' }}>
-      <b style={{ fontSize: 13 }}>🧪 اختبر الجدول</b>
+      <b style={{ fontSize: 13 }}>{tx('🧪 اختبر الجدول')}</b>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 }}>
         {shoes ? (
-          <label className="mut" style={{ fontSize: 12.5 }}>طول القدم (سم) <input className="in num" style={{ width: 90 }} inputMode="decimal" value={v.foot} onChange={(e) => setV({ ...v, foot: e.target.value })} /></label>
+          <label className="mut" style={{ fontSize: 12.5 }}>{tx('طول القدم (سم)')} <input className="in num" style={{ width: 90 }} inputMode="decimal" value={v.foot} onChange={(e) => setV({ ...v, foot: e.target.value })} /></label>
         ) : (
           <>
-            <label className="mut" style={{ fontSize: 12.5 }}>الطول (سم) <input className="in num" style={{ width: 90 }} inputMode="numeric" value={v.h} onChange={(e) => setV({ ...v, h: e.target.value })} /></label>
-            <label className="mut" style={{ fontSize: 12.5 }}>الوزن (كجم) <input className="in num" style={{ width: 90 }} inputMode="numeric" value={v.w} onChange={(e) => setV({ ...v, w: e.target.value })} /></label>
+            <label className="mut" style={{ fontSize: 12.5 }}>{tx('الطول (سم)')} <input className="in num" style={{ width: 90 }} inputMode="numeric" value={v.h} onChange={(e) => setV({ ...v, h: e.target.value })} /></label>
+            <label className="mut" style={{ fontSize: 12.5 }}>{tx('الوزن (كجم)')} <input className="in num" style={{ width: 90 }} inputMode="numeric" value={v.w} onChange={(e) => setV({ ...v, w: e.target.value })} /></label>
           </>
         )}
-        <div style={{ fontWeight: 800 }}>{r ? <>المقاس: <span style={{ fontSize: 20 }}>{r.size}</span> <small className="mut">({r.confidence}% — {r.fitText}{r.alt ? ` — أو ${r.alt}` : ''})</small></> : <span className="mut">أكمل بيانات الجدول</span>}</div>
+        <div style={{ fontWeight: 800 }}>{r ? <>{tx('المقاس:')} <span style={{ fontSize: 20 }}>{r.size}</span> <small className="mut">({r.confidence}% — {r.fitText}{r.alt ? tx(' — أو {1}', [r.alt]) : ''})</small></> : <span className="mut">{tx('أكمل بيانات الجدول')}</span>}</div>
       </div>
     </div>
   );
@@ -105,6 +108,7 @@ function Tester({ chart }) {
 
 /* ---------------- الشاشة ---------------- */
 export function SizingScreen() {
+  const tx = useT();
   const { cfg, saveCfg, say } = useDash();
   const prods = useProducts();
   const cats = useTable('store_categories', { order: 'sort_order', asc: true });
@@ -130,7 +134,7 @@ export function SizingScreen() {
   const save = async () => {
     const cleaned = charts.map(cleanChart);
     for (const c of cleaned) {
-      if (c.rows.length < 2) { say(`الجدول «${c.name}» لازم فيه مقاسين على الأقل بقياسات صحيحة (من ≤ إلى)`); return; }
+      if (c.rows.length < 2) { say(tx('الجدول «{1}» لازم فيه مقاسين على الأقل بقياسات صحيحة (من ≤ إلى)', [c.name])); return; }
     }
     const ids = new Set(cleaned.map((c) => c.id));
     const a = Object.fromEntries(Object.entries(assign).filter(([, v]) => v === 'none' || ids.has(v)));
@@ -138,7 +142,7 @@ export function SizingScreen() {
     setBusy(true);
     const ok = await saveCfg('sizing', value);
     setBusy(false);
-    if (ok) { setDirty(false); say('✅ تم الحفظ — باحث المقاس ظاهر في المتجر'); }
+    if (ok) { setDirty(false); say(tx('✅ تم الحفظ — باحث المقاس ظاهر في المتجر')); }
   };
 
   const plist = (prods.rows || []).filter((p) => (p.status || 'active') !== 'archived')
@@ -147,58 +151,58 @@ export function SizingScreen() {
 
   if (prods.loading || cats.loading) return <div className="card"><Spin /></div>;
 
-  const chartOptions = charts.map((c) => <option key={c.id} value={c.id}>{c.name || 'جدول'}</option>);
+  const chartOptions = charts.map((c) => <option key={c.id} value={c.id}>{c.name || tx('جدول')}</option>);
 
   return (
     <>
-      <PageHead title="باحث المقاس" sub="العميل يدخل طوله ووزنه (أو طول قدمه) ويطلعله المقاس الأنسب ويتحدد تلقائياً">
-        <button type="button" className="btn p" disabled={!dirty || busy} onClick={save}>{busy ? 'جاري الحفظ...' : dirty ? 'حفظ التغييرات' : 'محفوظ ✓'}</button>
+      <PageHead title={tx('باحث المقاس')} sub={tx('العميل يدخل طوله ووزنه (أو طول قدمه) ويطلعله المقاس الأنسب ويتحدد تلقائياً')}>
+        <button type="button" className="btn p" disabled={!dirty || busy} onClick={save}>{busy ? tx('جاري الحفظ...') : dirty ? tx('حفظ التغييرات') : tx('محفوظ ✓')}</button>
       </PageHead>
 
       <div className="card" style={{ marginBottom: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <Tog on={!!draft.enabled} set={(v) => upd({ enabled: v })} />
           <div>
-            <b>تفعيل باحث المقاس في المتجر</b>
-            <p className="mut" style={{ margin: '2px 0 0', fontSize: 12.5 }}>بيظهر زر «مش عارف مقاسك؟» تحت خيار المقاس في المنتجات المربوطة بجدول. بيشتغل في صفحة المنتج وعرض المدار.</p>
+            <b>{tx('تفعيل باحث المقاس في المتجر')}</b>
+            <p className="mut" style={{ margin: '2px 0 0', fontSize: 12.5 }}>{tx('بيظهر زر «مش عارف مقاسك؟» تحت خيار المقاس في المنتجات المربوطة بجدول. بيشتغل في صفحة المنتج وعرض المدار.')}</p>
           </div>
         </div>
-        <p className="mut" style={{ marginTop: 10, fontSize: 12.5 }}>ملاحظة: الجداول الجاهزة قيم تقريبية شائعة. عدّلها حسب مقاسات براندك الفعلية، وجرّبها بصندوق الاختبار تحت كل جدول. لازم اسم خيار المنتج يحتوي كلمة «مقاس» (أو Size) والقيم زي ما في الجدول (S, M, 40, 41...).</p>
+        <p className="mut" style={{ marginTop: 10, fontSize: 12.5 }}>{tx('ملاحظة: الجداول الجاهزة قيم تقريبية شائعة. عدّلها حسب مقاسات براندك الفعلية، وجرّبها بصندوق الاختبار تحت كل جدول. لازم اسم خيار المنتج يحتوي كلمة «مقاس» (أو Size) والقيم زي ما في الجدول (S, M, 40, 41...).')}</p>
       </div>
 
-      <h3 style={{ margin: '18px 0 10px' }}>جداول المقاسات</h3>
-      {charts.length === 0 && <div className="card" style={{ marginBottom: 14 }}><Empty icon="📏" t="لسه مفيش جداول" d="ابدأ من قالب جاهز واعدّل عليه" /></div>}
+      <h3 style={{ margin: '18px 0 10px' }}>{tx('جداول المقاسات')}</h3>
+      {charts.length === 0 && <div className="card" style={{ marginBottom: 14 }}><Empty icon="📏" t={tx('لسه مفيش جداول')} d={tx('ابدأ من قالب جاهز واعدّل عليه')} /></div>}
       {charts.map((c, i) => <ChartEditor key={c.id} chart={c} onChange={(x) => setChart(i, x)} onRemove={() => removeChart(i)} />)}
       <div className="card" style={{ marginBottom: 14 }}>
-        <Field l="إضافة جدول من قالب">
+        <Field l={tx('إضافة جدول من قالب')}>
           <select className="in" value="" onChange={(e) => { addFromTemplate(e.target.value); e.target.value = ''; }}>
-            <option value="">— اختر قالب —</option>
-            {SIZE_TEMPLATES.map((t) => <option key={t.key} value={t.key}>{t.name}</option>)}
+            <option value="">{tx('— اختر قالب —')}</option>
+            {SIZE_TEMPLATES.map((t) => <option key={t.key} value={t.key}>{tx(t.name)}</option>)}
           </select>
         </Field>
       </div>
 
       {charts.length > 0 && (
         <>
-          <h3 style={{ margin: '18px 0 10px' }}>ربط الجداول بالمنتجات</h3>
+          <h3 style={{ margin: '18px 0 10px' }}>{tx('ربط الجداول بالمنتجات')}</h3>
           <div className="card" style={{ marginBottom: 14 }}>
             <div className="fgrid">
-              <Field l="الجدول الافتراضي لكل المنتجات" hint="بيتطبق على أي منتج ليه خيار مقاس ومالوش ربط خاص">
+              <Field l={tx('الجدول الافتراضي لكل المنتجات')} hint={tx('بيتطبق على أي منتج ليه خيار مقاس ومالوش ربط خاص')}>
                 <select className="in" value={draft.default_chart || ''} onChange={(e) => upd({ default_chart: e.target.value })}>
-                  <option value="">— بدون —</option>
+                  <option value="">{tx('— بدون —')}</option>
                   {chartOptions}
                 </select>
               </Field>
             </div>
             {(cats.rows || []).length > 0 && (
               <>
-                <b style={{ display: 'block', margin: '14px 0 8px', fontSize: 13 }}>حسب القسم</b>
+                <b style={{ display: 'block', margin: '14px 0 8px', fontSize: 13 }}>{tx('حسب القسم')}</b>
                 <div className="fgrid">
                   {cats.rows.map((c) => (
                     <Field key={c.id} l={c.name}>
                       <select className="in" value={assign['cat:' + c.id] || ''} onChange={(e) => setAssign('cat:' + c.id, e.target.value)}>
-                        <option value="">افتراضي</option>
-                        <option value="none">بدون باحث مقاس</option>
+                        <option value="">{tx('افتراضي')}</option>
+                        <option value="none">{tx('بدون باحث مقاس')}</option>
                         {chartOptions}
                       </select>
                     </Field>
@@ -210,18 +214,18 @@ export function SizingScreen() {
 
           <div className="card">
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
-              <b>حسب المنتج</b>
-              <input className="in" style={{ maxWidth: 240 }} placeholder="بحث باسم المنتج" value={q} onChange={(e) => setQ(e.target.value)} />
-              <label className="mut" style={{ fontSize: 12.5, display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={onlySize} onChange={(e) => setOnlySize(e.target.checked)} /> المنتجات اللي ليها خيار مقاس بس</label>
+              <b>{tx('حسب المنتج')}</b>
+              <input className="in" style={{ maxWidth: 240 }} placeholder={tx('بحث باسم المنتج')} value={q} onChange={(e) => setQ(e.target.value)} />
+              <label className="mut" style={{ fontSize: 12.5, display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={onlySize} onChange={(e) => setOnlySize(e.target.checked)} /> {tx('المنتجات اللي ليها خيار مقاس بس')}</label>
             </div>
-            {plist.length === 0 ? <Empty icon="🛍️" t="مفيش منتجات مطابقة" d="أضف خيار «المقاس» للمنتجات من تبويب الخيارات" /> : (
+            {plist.length === 0 ? <Empty icon="🛍️" t={tx('مفيش منتجات مطابقة')} d={tx('أضف خيار «المقاس» للمنتجات من تبويب الخيارات')} /> : (
               <div style={{ display: 'grid', gap: 8 }}>
                 {plist.slice(0, 200).map((p) => (
                   <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                     <span style={{ flex: '1 1 220px', fontWeight: 700, fontSize: 13.5 }}>{p.title}</span>
                     <select className="in" style={{ maxWidth: 260 }} value={assign[String(p.id)] || ''} onChange={(e) => setAssign(String(p.id), e.target.value)}>
-                      <option value="">حسب القسم / الافتراضي</option>
-                      <option value="none">بدون باحث مقاس</option>
+                      <option value="">{tx('حسب القسم / الافتراضي')}</option>
+                      <option value="none">{tx('بدون باحث مقاس')}</option>
                       {chartOptions}
                     </select>
                   </div>

@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../../I18n';
 import React, { useMemo, useState } from 'react';
 import { useDash, PageHead, Empty, Spin, Field, Tog, Stat, CopyBtn } from '../ui';
 import { useTable } from '../hooks';
@@ -13,6 +14,7 @@ const uid6 = () => Math.random().toString(36).slice(2, 6);
 const L = (i) => VARIANT_IDS[i].toUpperCase();
 
 function Results({ test, pages, cur }) {
+  const tx = useT();
   const { uid, say } = useDash();
   const r = useRange('30');
   const st = useTable('store_ab_stats', { order: 'day', asc: true, limit: 5000, filter: { test_id: test.id } });
@@ -33,10 +35,10 @@ function Results({ test, pages, cur }) {
   const pageName = (slug) => pages.find((p) => p.slug === slug)?.name || slug;
 
   const reset = async () => {
-    if (!window.confirm('مسح كل إحصائيات الاختبار ده والبدء من جديد؟')) return;
+    if (!window.confirm(tx('مسح كل إحصائيات الاختبار ده والبدء من جديد؟'))) return;
     const { error } = await supabase.from('store_ab_stats').delete().eq('store_id', uid).eq('test_id', test.id);
     if (error) { say(error.message); return; }
-    say('تم مسح الإحصائيات'); st.reload();
+    say(tx('تم مسح الإحصائيات')); st.reload();
   };
 
   if (st.loading) return <Spin />;
@@ -44,13 +46,13 @@ function Results({ test, pages, cur }) {
     <div className="card">
       <RangeBar r={r} custom />
       <div className="grid3 kpis" style={{ marginTop: 10 }}>
-        <Stat label="إجمالي الزيارات" value={sum(rows.map((x) => x.views))} />
-        <Stat label="إجمالي الطلبات" value={sum(rows.map((x) => x.orders))} />
-        <Stat label="إجمالي الإيراد" value={money(sum(rows.map((x) => x.revenue)), cur)} />
+        <Stat label={tx('إجمالي الزيارات')} value={sum(rows.map((x) => x.views))} />
+        <Stat label={tx('إجمالي الطلبات')} value={sum(rows.map((x) => x.orders))} />
+        <Stat label={tx('إجمالي الإيراد')} value={money(sum(rows.map((x) => x.revenue)), cur)} />
       </div>
       <div className="tw" style={{ marginTop: 10 }}>
         <table className="tbl">
-          <thead><tr><th>النسخة</th><th>الصفحة</th><th>زيارات</th><th>طلبات</th><th>التحويل</th><th>الإيراد</th><th>إيراد/زيارة</th></tr></thead>
+          <thead><tr><th>{tx('النسخة')}</th><th>{tx('الصفحة')}</th><th>{tx('زيارات')}</th><th>{tx('طلبات')}</th><th>{tx('التحويل')}</th><th>{tx('الإيراد')}</th><th>{tx('إيراد/زيارة')}</th></tr></thead>
           <tbody>
             {rows.map((x) => (
               <tr key={x.v.id}>
@@ -67,15 +69,16 @@ function Results({ test, pages, cur }) {
         </table>
       </div>
       <div className="pv" style={{ marginTop: 10 }}>
-        <b>{vd.sure ? `🏆 الفائز: النسخة ${vd.leader.toUpperCase()}` : vd.leader ? `⬆️ الأعلى حالياً: النسخة ${vd.leader.toUpperCase()}` : 'لسه بدري'}</b>
-        <span>{vd.note}. التحويل = الطلبات ÷ الزيارات، والزيارة بتتحسب مع كل فتح للرابط (مش زائر فريد).</span>
+        <b>{vd.sure ? tx('🏆 الفائز: النسخة {1}', [vd.leader.toUpperCase()]) : vd.leader ? tx('⬆️ الأعلى حالياً: النسخة {1}', [vd.leader.toUpperCase()]) : tx('لسه بدري')}</b>
+        <span>{tx('{1}. التحويل = الطلبات ÷ الزيارات، والزيارة بتتحسب مع كل فتح للرابط (مش زائر فريد).', [vd.note])}</span>
       </div>
-      <div className="row" style={{ marginTop: 10 }}><button type="button" className="btn sm dng" onClick={reset}>مسح الإحصائيات</button></div>
+      <div className="row" style={{ marginTop: 10 }}><button type="button" className="btn sm dng" onClick={reset}>{tx('مسح الإحصائيات')}</button></div>
     </div>
   );
 }
 
 function Editor({ test, pages, onSave, onBack }) {
+  const tx = useT();
   const [name, setName] = useState(test.name || '');
   const [slug, setSlug] = useState(test.slug || '');
   const [enabled, setEnabled] = useState(test.enabled !== false);
@@ -88,10 +91,10 @@ function Editor({ test, pages, onSave, onBack }) {
 
   const save = async () => {
     const clean = cleanVariants(vs);
-    if (!name.trim()) { say('اكتب اسم الاختبار'); return; }
-    if (clean.length < 2 || clean.some((v) => !v.page)) { say('اختار صفحة هبوط لكل نسخة (نسختين على الأقل)'); return; }
-    if (new Set(clean.map((v) => v.page)).size !== clean.length) { say('كل نسخة لازم تكون صفحة مختلفة'); return; }
-    if (slug.length < 2) { say('اكتب رابط إنجليزي للاختبار'); return; }
+    if (!name.trim()) { say(tx('اكتب اسم الاختبار')); return; }
+    if (clean.length < 2 || clean.some((v) => !v.page)) { say(tx('اختار صفحة هبوط لكل نسخة (نسختين على الأقل)')); return; }
+    if (new Set(clean.map((v) => v.page)).size !== clean.length) { say(tx('كل نسخة لازم تكون صفحة مختلفة')); return; }
+    if (slug.length < 2) { say(tx('اكتب رابط إنجليزي للاختبار')); return; }
     setBusy(true);
     await onSave({ name: name.trim(), slug, enabled, variants: clean });
     setBusy(false);
@@ -99,41 +102,42 @@ function Editor({ test, pages, onSave, onBack }) {
 
   return (
     <>
-      <PageHead title={test.id ? `تعديل: ${test.name}` : 'اختبار جديد'} sub="وزّع الزوار على صفحات هبوط مختلفة وشوف أيهم بيبيع أكتر">
-        <button type="button" className="btn" onClick={onBack}>← رجوع</button>
-        <button type="button" className="btn p" disabled={busy} onClick={save}>{busy ? '...' : 'حفظ الاختبار'}</button>
+      <PageHead title={test.id ? tx('تعديل: {1}', [test.name]) : tx('اختبار جديد')} sub={tx('وزّع الزوار على صفحات هبوط مختلفة وشوف أيهم بيبيع أكتر')}>
+        <button type="button" className="btn" onClick={onBack}>{tx('← رجوع')}</button>
+        <button type="button" className="btn p" disabled={busy} onClick={save}>{busy ? '...' : tx('حفظ الاختبار')}</button>
       </PageHead>
       <div className="card">
         <div className="fgrid">
-          <Field l="اسم الاختبار"><input className="in" value={name} onChange={(e) => setName(e.target.value)} placeholder="مثال: عنوان الخصم vs عنوان الجودة" /></Field>
-          <Field l="رابط الاختبار (إنجليزي)"><input className="in num" dir="ltr" value={slug} onChange={(e) => setSlug(slugify(e.target.value))} /></Field>
-          <Field l="التفعيل" full><div className="tgrow"><Tog on={enabled} set={setEnabled} /><span>الاختبار شغّال</span></div></Field>
+          <Field l={tx('اسم الاختبار')}><input className="in" value={name} onChange={(e) => setName(e.target.value)} placeholder={tx('مثال: عنوان الخصم vs عنوان الجودة')} /></Field>
+          <Field l={tx('رابط الاختبار (إنجليزي)')}><input className="in num" dir="ltr" value={slug} onChange={(e) => setSlug(slugify(e.target.value))} /></Field>
+          <Field l={tx('التفعيل')} full><div className="tgrow"><Tog on={enabled} set={setEnabled} /><span>{tx('الاختبار شغّال')}</span></div></Field>
         </div>
-        <div className="row" style={{ gap: 8 }}><input className="in num" dir="ltr" readOnly value={link} onFocus={(e) => e.target.select()} /><CopyBtn text={link} label="نسخ الرابط" /></div>
-        <small className="hint">ده الرابط اللي تحطه في إعلانك. لو غيّرت الصفحات بعد ما الاختبار بدأ، امسح الإحصائيات عشان النتايج متتلخبطش.</small>
+        <div className="row" style={{ gap: 8 }}><input className="in num" dir="ltr" readOnly value={link} onFocus={(e) => e.target.select()} /><CopyBtn text={link} label={tx('نسخ الرابط')} /></div>
+        <small className="hint">{tx('ده الرابط اللي تحطه في إعلانك. لو غيّرت الصفحات بعد ما الاختبار بدأ، امسح الإحصائيات عشان النتايج متتلخبطش.')}</small>
       </div>
       <div className="card">
-        <h3>النسخ</h3>
+        <h3>{tx('النسخ')}</h3>
         {vs.map((v, i) => (
           <div className="pls" key={i} style={{ gap: 8, flexWrap: 'wrap' }}>
             <b style={{ minWidth: 22 }}>{L(i)}</b>
             <select className="in" style={{ flex: 1, minWidth: 180 }} value={v.page} onChange={(e) => set(i, 'page', e.target.value)}>
-              <option value="">— اختار صفحة هبوط —</option>
-              {pages.map((p) => <option key={p.id} value={p.slug}>{p.name || p.slug}{p.enabled === false ? ' (متوقفة)' : ''}</option>)}
+              <option value="">{tx('— اختار صفحة هبوط —')}</option>
+              {pages.map((p) => <option key={p.id} value={p.slug}>{p.name || p.slug}{p.enabled === false ? tx(' (متوقفة)') : ''}</option>)}
             </select>
-            <label className="mut" style={{ whiteSpace: 'nowrap' }}>النسبة <input className="in num" type="number" min="1" max="100" style={{ width: 70 }} value={v.weight} onChange={(e) => set(i, 'weight', e.target.value)} /></label>
+            <label className="mut" style={{ whiteSpace: 'nowrap' }}>{tx('النسبة')} <input className="in num" type="number" min="1" max="100" style={{ width: 70 }} value={v.weight} onChange={(e) => set(i, 'weight', e.target.value)} /></label>
             <span className="mut num">{total ? Math.round(((Number(v.weight) || 0) / total) * 100) : 0}%</span>
-            {vs.length > 2 && <button type="button" className="btn sm dng" onClick={() => setVs(vs.filter((_, j) => j !== i))}>حذف</button>}
+            {vs.length > 2 && <button type="button" className="btn sm dng" onClick={() => setVs(vs.filter((_, j) => j !== i))}>{tx('حذف')}</button>}
           </div>
         ))}
-        {vs.length < 4 && <button type="button" className="btn sm" onClick={() => setVs([...vs, { page: '', weight: 50 }])}>+ نسخة جديدة</button>}
-        {pages.length < 2 && <div className="errbox" style={{ marginTop: 10 }}>محتاج صفحتين هبوط على الأقل. اعملهم من «صفحات الهبوط».</div>}
+        {vs.length < 4 && <button type="button" className="btn sm" onClick={() => setVs([...vs, { page: '', weight: 50 }])}>{tx('+ نسخة جديدة')}</button>}
+        {pages.length < 2 && <div className="errbox" style={{ marginTop: 10 }}>{tx('محتاج صفحتين هبوط على الأقل. اعملهم من «صفحات الهبوط».')}</div>}
       </div>
     </>
   );
 }
 
 export function AbScreen() {
+  const tx = useT();
   const { storeUrl, say, cur } = useDash();
   const t = useTable('store_ab_tests', { order: 'created_at' });
   const pagesT = useTable('store_funnels', { order: 'created_at' });
@@ -141,9 +145,9 @@ export function AbScreen() {
   const [open, setOpen] = useState('');
 
   const save = async (id, patch) => {
-    if (t.rows.some((r) => r.slug === patch.slug && r.id !== id)) { say('الرابط ده مستخدم في اختبار تاني'); return; }
+    if (t.rows.some((r) => r.slug === patch.slug && r.id !== id)) { say(tx('الرابط ده مستخدم في اختبار تاني')); return; }
     const r = id ? await t.update(id, patch) : await t.insert(patch);
-    if (r) { say('✅ تم حفظ الاختبار'); setEdit(null); }
+    if (r) { say(tx('✅ تم حفظ الاختبار')); setEdit(null); }
   };
 
   if (t.loading || pagesT.loading) return <Spin />;
@@ -153,11 +157,11 @@ export function AbScreen() {
   }
   return (
     <>
-      <PageHead title="اختبارات A/B" sub="جرّب أكتر من صفحة هبوط على نفس الإعلان وخلّي الأرقام تقرر">
-        <button type="button" className="btn p" onClick={() => setEdit({ slug: `test-${uid6()}`, enabled: true })}>+ اختبار جديد</button>
+      <PageHead title={tx('اختبارات A/B')} sub={tx('جرّب أكتر من صفحة هبوط على نفس الإعلان وخلّي الأرقام تقرر')}>
+        <button type="button" className="btn p" onClick={() => setEdit({ slug: `test-${uid6()}`, enabled: true })}>{tx('+ اختبار جديد')}</button>
       </PageHead>
-      {t.err && <div className="card errbox">⚠️ {t.err}<br /><small>شغّل ملف sql/ab.sql في Supabase ثم أعد تحميل الصفحة.</small></div>}
-      {t.rows.length === 0 ? <Empty icon="🧪" t="لسه معندكش اختبارات" d="اعمل أول اختبار بين صفحتين هبوط." /> : (
+      {t.err && <div className="card errbox">⚠️ {t.err}<br /><small>{tx('شغّل ملف sql/ab.sql في Supabase ثم أعد تحميل الصفحة.')}</small></div>}
+      {t.rows.length === 0 ? <Empty icon="🧪" t={tx('لسه معندكش اختبارات')} d={tx('اعمل أول اختبار بين صفحتين هبوط.')} /> : (
         <div style={{ display: 'grid', gap: 10 }}>
           {t.rows.map((x) => {
             const link = `${storeUrl}/ab/${x.slug}`;
@@ -166,12 +170,12 @@ export function AbScreen() {
               <div key={x.id} style={{ display: 'grid', gap: 8 }}>
                 <div className="card" style={{ margin: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                    <div style={{ flex: 1, minWidth: 160 }}><b>{x.name}</b><small className="mut" style={{ display: 'block' }}>{n} نسخ · {x.enabled ? 'شغّال' : 'متوقف'}</small></div>
+                    <div style={{ flex: 1, minWidth: 160 }}><b>{x.name}</b><small className="mut" style={{ display: 'block' }}>{tx('{1} نسخ ·', [n])} {x.enabled ? tx('شغّال') : tx('متوقف')}</small></div>
                     <Tog on={x.enabled !== false} set={(v) => t.update(x.id, { enabled: v })} />
-                    <CopyBtn text={link} label="نسخ الرابط" />
-                    <button type="button" className="btn sm" onClick={() => setOpen(open === x.id ? '' : x.id)}>📊 النتائج</button>
-                    <button type="button" className="btn sm p" onClick={() => setEdit(x)}>تعديل</button>
-                    <button type="button" className="btn sm dng" onClick={async () => { if (window.confirm(`حذف اختبار «${x.name}»؟`)) await t.remove(x.id); }}>حذف</button>
+                    <CopyBtn text={link} label={tx('نسخ الرابط')} />
+                    <button type="button" className="btn sm" onClick={() => setOpen(open === x.id ? '' : x.id)}>{tx('📊 النتائج')}</button>
+                    <button type="button" className="btn sm p" onClick={() => setEdit(x)}>{tx('تعديل')}</button>
+                    <button type="button" className="btn sm dng" onClick={async () => { if (window.confirm(tx('حذف اختبار «{1}»؟', [x.name]))) await t.remove(x.id); }}>{tx('حذف')}</button>
                   </div>
                 </div>
                 {open === x.id && <Results test={x} pages={pagesT.rows} cur={cur} />}

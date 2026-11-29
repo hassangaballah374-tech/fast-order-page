@@ -451,7 +451,7 @@ function ManualOrder({ onClose, onDone }) {
         <Field l={tx('رقم الموبايل')}><input className="in num" dir="ltr" value={c.phone} onChange={(e) => setC({ ...c, phone: e.target.value })} /></Field>
         <Field l={tx('المحافظة')}>
           <select className="in" value={c.governorate} onChange={(e) => setC({ ...c, governorate: e.target.value })}>
-            <option value="">{tx('اختر')}</option>{GOVERNORATES.map(([g]) => <option key={g}>{g}</option>)}
+            <option value="">{tx('اختر')}</option>{GOVERNORATES.map(([g]) => <option key={g} value={g}>{tx(g)}</option>)}
           </select>
         </Field>
         <Field l={tx('كود خصم (اختياري)')}><input className="in num" dir="ltr" value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} /></Field>

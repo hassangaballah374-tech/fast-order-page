@@ -63,7 +63,7 @@ export function FieldInput({ f, value, onChange, draft }) {
   const v = value === undefined || value === null ? '' : value;
   switch (f.type) {
     case 'toggle':
-      return <div className="tgrow"><Tog on={!!value} set={onChange} /><span>{f.text || ''}</span></div>;
+      return <div className="tgrow"><Tog on={!!value} set={onChange} /><span>{f.text ? tx(f.text) : ''}</span></div>;
     case 'textarea':
       return <textarea className="in ta" rows={f.rows || 4} placeholder={f.ph ? tx(f.ph) : undefined} value={v} onChange={(e) => onChange(e.target.value)} />;
     case 'lines':
@@ -80,7 +80,7 @@ export function FieldInput({ f, value, onChange, draft }) {
     case 'select':
       return (
         <select className="in" value={v} onChange={(e) => onChange(e.target.value)}>
-          {(f.options || []).map((o) => (Array.isArray(o) ? <option key={o[0]} value={o[0]}>{o[1]}</option> : <option key={o} value={o}>{o}</option>))}
+          {(f.options || []).map((o) => (Array.isArray(o) ? <option key={o[0]} value={o[0]}>{tx(o[1])}</option> : <option key={o} value={o}>{tx(o)}</option>))}
         </select>
       );
     case 'color':
@@ -147,7 +147,7 @@ export function ConfigForm({ section, title, sub, desc, fields, preview, childre
       <PageHead title={title} sub={sub}>
         <button type="button" className="btn p" disabled={!dirty || busy} onClick={save}>{busy ? tx('جاري الحفظ...') : dirty ? tx('حفظ التغييرات') : tx('محفوظ ✓')}</button>
       </PageHead>
-      {desc && <p className="mut dsc">{desc}</p>}
+      {desc && <p className="mut dsc">{typeof desc === 'string' ? tx(desc) : desc}</p>}
       <div className={preview ? 'two' : ''}>
         <div className="card">
           <FieldsGrid fields={fields} draft={draft} set={set} />
@@ -202,18 +202,18 @@ export function Crud({
         {search && <input className="in" style={{ maxWidth: 200 }} placeholder={tx('بحث...')} value={q} onChange={(e) => setQ(e.target.value)} />}
         {canAdd && <button type="button" className="btn p" onClick={() => setEdit({ _new: true, ...defaults })}>{tx('+ إضافة')}</button>}
       </PageHead>
-      {desc && <p className="mut dsc">{desc}</p>}
+      {desc && <p className="mut dsc">{typeof desc === 'string' ? tx(desc) : desc}</p>}
       {t.err && <div className="card errbox">⚠️ {t.err}<br /><small>{tx('تأكد من تشغيل ملف spike_store_all.sql في Supabase.')}</small></div>}
       <div className="card tw">
         {t.loading ? <div className="c"><Spin /></div> : shown.length === 0 ? (
           <Empty t={emptyText || tx('لا يوجد {1} بعد', [noun])} d={tx('اضغط «إضافة» للبدء')} />
         ) : (
           <table className="tbl">
-            <thead><tr>{columns.map((c) => <th key={c.l}>{c.l}</th>)}{toggleKey && <th>{tx('مفعّل')}</th>}<th /></tr></thead>
+            <thead><tr>{columns.map((c) => <th key={c.l}>{tx(c.l)}</th>)}{toggleKey && <th>{tx('مفعّل')}</th>}<th /></tr></thead>
             <tbody>
               {shown.map((r) => (
                 <tr key={r[rowKey]}>
-                  {columns.map((c) => <td key={c.l} className={c.cls}>{c.render ? c.render(r, t) : String(r[c.k] ?? '')}</td>)}
+                  {columns.map((c) => <td key={c.l} className={c.cls}>{c.render ? c.render(r, t) : tx(String(r[c.k] ?? ''))}</td>)}
                   {toggleKey && <td><Tog on={r[toggleKey] !== false} set={(v) => t.update(r.id, { [toggleKey]: v })} /></td>}
                   <td className="acts">
                     {extraActions && extraActions(r, t)}

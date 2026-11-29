@@ -138,7 +138,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
       <div className="fld"><label>{tx('المحافظة')}</label>
         <select className="in" value={f.governorate} onChange={setGov}>
           <option value="">{tx('اختر المحافظة')}</option>
-        {govs.map((g) => <option key={g} value={g}>{g}</option>)}
+        {govs.map((g) => <option key={g} value={g}>{tx(g)}</option>)}
         </select>
         {(() => {
           const z = (zones || []).find((x) => x.governorate === f.governorate);

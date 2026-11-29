@@ -605,7 +605,7 @@ export function ProductsScreen() {
 /* ====================== المخزون ====================== */
 export function InventoryScreen() {
   const tx = useT();
-  const { say } = useDash();
+  const { say, cur } = useDash();
   const t = useProducts();
   const [f, setF] = useState('all');
   const [q, setQ] = useState('');
@@ -636,7 +636,7 @@ export function InventoryScreen() {
       <PageHead title={tx('المخزون')} sub={tx('تعديل سريع للكميات')} />
       <div className="grid4">
         <Stat label={tx('إجمالي القطع')} value={units.toLocaleString('en-US')} />
-        <Stat label={tx('قيمة المخزون (بالتكلفة)')} value={money(value)} color="var(--b)" />
+        <Stat label={tx('قيمة المخزون (بالتكلفة)')} value={money(value, cur)} color="var(--b)" />
         <Stat label={tx('مخزون منخفض (≤5)')} value={low.length} color="#b7791f" />
         <Stat label={tx('نفد')} value={out.length} color="#c53030" />
       </div>

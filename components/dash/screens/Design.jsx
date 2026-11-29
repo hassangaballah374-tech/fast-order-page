@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../../I18n';
 import React, { useRef, useState } from 'react';
 import { useDash, PageHead, Modal, Field, Empty, Spin, Badge, Tog, CopyBtn } from '../ui';
 import { useTable, uploadAsset, removeAsset } from '../hooks';
@@ -13,6 +14,7 @@ const sizeText = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Mat
 
 /* ====================== الثيمات والهوية ====================== */
 function ThemePreview({ d }) {
+  const tx = useT();
   const { store, cfg } = useDash();
   const th = themeById(d.theme);
   const color = d.color || th.color;
@@ -22,16 +24,16 @@ function ThemePreview({ d }) {
       {d.announcement && <div style={{ background: color, color: '#fff', textAlign: 'center', fontSize: 12, padding: '6px 8px', borderRadius: 8, marginBottom: 8 }}>{d.announcement}</div>}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
         {d.logo ? <img src={d.logo} alt="" style={{ width: 30, height: 30, borderRadius: 8, objectFit: 'cover' }} /> : <span style={{ width: 30, height: 30, borderRadius: 8, background: color, display: 'inline-block' }} />}
-        <b>{store?.store_name || 'متجري'}</b>
+        <b>{store?.store_name || tx('متجري')}</b>
       </div>
       {d.tagline && <p style={{ margin: '0 0 10px', fontSize: 12, color: th.mut }}>{d.tagline}</p>}
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(3, Number(d.columns) || 2)}, 1fr)`, gap: 8 }}>
         {[1, 2, 3].slice(0, Math.min(3, Number(d.columns) || 2)).map((i) => (
           <div key={i} style={{ background: th.card, border: d.card_style === 'outline' ? `2px solid ${th.ln}` : `1px solid ${th.ln}`, borderRadius: r, padding: 8, boxShadow: d.card_style === 'soft' ? '0 6px 16px -10px rgba(0,0,0,.3)' : 'none' }}>
             <div style={{ height: 54, borderRadius: Math.max(4, r - 6), background: th.ln, marginBottom: 6 }} />
-            <div style={{ fontSize: 11, fontWeight: 700 }}>منتج {i}</div>
+            <div style={{ fontSize: 11, fontWeight: 700 }}>{tx('منتج {1}', [i])}</div>
             <div style={{ fontSize: 11, color: th.mut }}>199 {cfg.currency}</div>
-            <div style={{ marginTop: 6, background: color, color: '#fff', borderRadius: Math.max(4, r - 6), textAlign: 'center', fontSize: 11, padding: '4px 0' }}>اطلب الآن</div>
+            <div style={{ marginTop: 6, background: color, color: '#fff', borderRadius: Math.max(4, r - 6), textAlign: 'center', fontSize: 11, padding: '4px 0' }}>{tx('اطلب الآن')}</div>
           </div>
         ))}
       </div>
@@ -41,6 +43,7 @@ function ThemePreview({ d }) {
 
 /* شبكة الثيمات: بتعرض أول 12 بس والباقي بزرار، عشان الصفحة ماتبقاش بطول آلاف البكسلات */
 function ThemeGrid({ draft, set }) {
+  const tx = useT();
   const [all, setAll] = useState(false);
   const ind = THEMES.filter((t) => t.industry);
   const rest = THEMES.filter((t) => !t.industry);
@@ -48,11 +51,11 @@ function ThemeGrid({ draft, set }) {
   const pickTheme = (t) => { set('theme', t.id); set('color', t.color); set('radius', t.radius); };
   return (
     <div style={{ marginTop: 16 }}>
-      <h3>🏷️ ثيمات مقترحة حسب المجال <small>({ind.length})</small></h3>
-      <p className="mut" style={{ fontSize: 12.5, margin: '0 0 10px' }}>كل ثيم مبني على ألوان وهوية مجاله، وله نسخة ليلية يبدّل لها العميل بزر 🌙 في المتجر.</p>
+      <h3>{tx('🏷️ ثيمات مقترحة حسب المجال')} <small>({ind.length})</small></h3>
+      <p className="mut" style={{ fontSize: 12.5, margin: '0 0 10px' }}>{tx('كل ثيم مبني على ألوان وهوية مجاله، وله نسخة ليلية يبدّل لها العميل بزر 🌙 في المتجر.')}</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 12, marginBottom: 22 }}>
         {ind.map((t) => (
-          <button key={t.id} type="button" className={'thm' + (draft.theme === t.id ? ' act' : '')} onClick={() => pickTheme(t)} aria-label={t.name}>
+          <button key={t.id} type="button" className={'thm' + (draft.theme === t.id ? ' act' : '')} onClick={() => pickTheme(t)} aria-label={tx(t.name)}>
             <div style={{ background: t.bg, border: `1px solid ${t.ln}`, borderRadius: 10, padding: 8, display: 'grid', gap: 6 }}>
               <div style={{ background: t.tint, borderRadius: 8, padding: '10px 8px', display: 'grid', gap: 5 }}>
                 <i style={{ display: 'block', height: 7, width: '62%', borderRadius: 4, background: t.ink }} />
@@ -64,15 +67,15 @@ function ThemeGrid({ draft, set }) {
               </div>
               <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
                 <i style={{ flex: 1, height: 12, borderRadius: 4, background: t.deep }} />
-                <i title="النسخة الليلية" style={{ width: 34, height: 12, borderRadius: 4, background: t.n.bg, border: `1px solid ${t.n.ln}`, boxShadow: `inset -14px 0 0 ${t.n.c}` }} />
+                <i title={tx('النسخة الليلية')} style={{ width: 34, height: 12, borderRadius: 4, background: t.n.bg, border: `1px solid ${t.n.ln}`, boxShadow: `inset -14px 0 0 ${t.n.c}` }} />
               </div>
             </div>
-            <b style={{ display: 'block', marginTop: 8 }}>{t.icon} {t.name}</b>
-            <small className="mut" style={{ display: 'block' }}>{t.desc}</small>
+            <b style={{ display: 'block', marginTop: 8 }}>{t.icon} {tx(t.name)}</b>
+            <small className="mut" style={{ display: 'block' }}>{tx(t.desc)}</small>
           </button>
         ))}
       </div>
-      <h3>🎨 كل الثيمات <small>({shown.length} من {rest.length})</small></h3>
+      <h3>{tx('🎨 كل الثيمات')} <small>{tx('({1} من {2})', [shown.length, rest.length])}</small></h3>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12 }}>
         {shown.map((t) => (
           <button
@@ -84,37 +87,38 @@ function ThemeGrid({ draft, set }) {
               <i style={{ background: t.card, width: '80%', border: `1px solid ${t.ln}` }} />
               <i style={{ background: t.ln, width: '60%' }} />
             </div>
-            <b>{t.name}</b>
-            <small className="mut" style={{ display: 'block' }}>{t.desc}</small>
+            <b>{tx(t.name)}</b>
+            <small className="mut" style={{ display: 'block' }}>{tx(t.desc)}</small>
           </button>
         ))}
       </div>
       {rest.length > 12 && (
-        <button type="button" className="btn" style={{ marginTop: 12 }} onClick={() => setAll(!all)}>{all ? 'عرض أقل' : `عرض كل الثيمات (${rest.length})`}</button>
+        <button type="button" className="btn" style={{ marginTop: 12 }} onClick={() => setAll(!all)}>{all ? tx('عرض أقل') : tx('عرض كل الثيمات ({1})', [rest.length])}</button>
       )}
     </div>
   );
 }
 
 export function ThemesScreen() {
+  const tx = useT();
   return (
     <ConfigForm
-      section="brand" title="الثيمات والهوية" desc="اختر شكل متجرك. التغيير يظهر للعملاء فور الحفظ."
+      section="brand" title={tx('الثيمات والهوية')} desc={tx('اختر شكل متجرك. التغيير يظهر للعملاء فور الحفظ.')}
       preview={(d) => <ThemePreview d={d} />}
       fields={[
-        { k: 'color', l: 'اللون الأساسي', type: 'color' },
-        { k: 'font', l: 'الخط', type: 'select', options: FONTS },
-        { k: 'radius', l: 'استدارة الزوايا (px)', type: 'number', min: 0, max: 30 },
-        { k: 'columns', l: 'عدد أعمدة المنتجات (موبايل: عمودان دائماً)', type: 'select', options: [['2', '2'], ['3', '3'], ['4', '4']] },
-        { k: 'card_style', l: 'شكل كارت المنتج', type: 'select', options: [['soft', 'ظل ناعم'], ['flat', 'مسطح'], ['outline', 'إطار']] },
-        { k: 'tagline', l: 'شعار نصي قصير', ph: 'أفضل المنتجات بأفضل سعر' },
-        { k: 'logo', l: 'الشعار (Logo)', type: 'image', folder: 'brand' },
-        { k: 'favicon', l: 'أيقونة المتصفح (Favicon)', type: 'image', folder: 'brand' },
-        { k: 'banner', l: 'صورة غلاف افتراضية', type: 'image', folder: 'brand' },
-        { k: 'announcement', l: 'شريط إعلان أعلى المتجر', ph: 'شحن مجاني فوق 500 جنيه 🚚', full: true },
-        { k: 'announcement_link', l: 'رابط الإعلان (اختياري)', type: 'ltr' },
+        { k: 'color', l: tx('اللون الأساسي'), type: 'color' },
+        { k: 'font', l: tx('الخط'), type: 'select', options: FONTS },
+        { k: 'radius', l: tx('استدارة الزوايا (px)'), type: 'number', min: 0, max: 30 },
+        { k: 'columns', l: tx('عدد أعمدة المنتجات (موبايل: عمودان دائماً)'), type: 'select', options: [['2', '2'], ['3', '3'], ['4', '4']] },
+        { k: 'card_style', l: tx('شكل كارت المنتج'), type: 'select', options: [['soft', tx('ظل ناعم')], ['flat', tx('مسطح')], ['outline', tx('إطار')]] },
+        { k: 'tagline', l: tx('شعار نصي قصير'), ph: tx('أفضل المنتجات بأفضل سعر') },
+        { k: 'logo', l: tx('الشعار (Logo)'), type: 'image', folder: 'brand' },
+        { k: 'favicon', l: tx('أيقونة المتصفح (Favicon)'), type: 'image', folder: 'brand' },
+        { k: 'banner', l: tx('صورة غلاف افتراضية'), type: 'image', folder: 'brand' },
+        { k: 'announcement', l: tx('شريط إعلان أعلى المتجر'), ph: tx('شحن مجاني فوق 500 جنيه 🚚'), full: true },
+        { k: 'announcement_link', l: tx('رابط الإعلان (اختياري)'), type: 'ltr' },
       ]}
-      validate={(d) => (d.announcement_link && !safeUrl(d.announcement_link) ? 'رابط الإعلان لازم يبدأ بـ https:// أو /' : '')}
+      validate={(d) => (d.announcement_link && !safeUrl(d.announcement_link) ? tx('رابط الإعلان لازم يبدأ بـ https:// أو /') : '')}
     >
       {({ draft, set }) => <ThemeGrid draft={draft} set={set} />}
     </ConfigForm>
@@ -137,6 +141,7 @@ const SECTION_FIELDS = {
 };
 
 export function HomeScreen() {
+  const tx = useT();
   const { say } = useDash();
   const s = useSection('home');
   const sections = Array.isArray(s.draft.sections) ? s.draft.sections : [];
@@ -152,10 +157,10 @@ export function HomeScreen() {
     setSections(a);
   };
   const toggle = (i, v) => setSections(sections.map((x, k) => (k === i ? { ...x, enabled: v } : x)));
-  const remove = (i) => { if (window.confirm('حذف هذا القسم من الصفحة الرئيسية؟')) setSections(sections.filter((_, k) => k !== i)); };
+  const remove = (i) => { if (window.confirm(tx('حذف هذا القسم من الصفحة الرئيسية؟'))) setSections(sections.filter((_, k) => k !== i)); };
   const add = (type) => {
     const id = UNIQUE_TYPES.includes(type) ? type : `${type}-${Date.now().toString(36)}`;
-    if (UNIQUE_TYPES.includes(type) && sections.some((x) => x.type === type)) { say('هذا القسم موجود بالفعل'); return; }
+    if (UNIQUE_TYPES.includes(type) && sections.some((x) => x.type === type)) { say(tx('هذا القسم موجود بالفعل')); return; }
     const base = DEFAULT_HOME_SECTIONS.find((x) => x.type === type) || { title: HOME_SECTION_TYPES[type].ar, subtitle: '', limit: 8 };
     setSections([...sections, { ...base, id, type, enabled: true }]);
     setAdding(false);
@@ -164,28 +169,28 @@ export function HomeScreen() {
     setSections(sections.map((x, k) => (k === edit.i ? { ...edit.v } : x)));
     setEdit(null);
   };
-  const reset = () => { if (window.confirm('إرجاع الصفحة الرئيسية للترتيب الافتراضي؟')) setSections(DEFAULT_HOME_SECTIONS); };
+  const reset = () => { if (window.confirm(tx('إرجاع الصفحة الرئيسية للترتيب الافتراضي؟'))) setSections(DEFAULT_HOME_SECTIONS); };
 
   return (
     <>
-      <PageHead title="تعديل الصفحة الرئيسية" sub={`${sections.filter((x) => x.enabled).length} قسم ظاهر`}>
-        <button type="button" className="btn" onClick={reset}>إعادة الافتراضي</button>
-        <button type="button" className="btn" onClick={() => setAdding(true)}>+ إضافة قسم</button>
+      <PageHead title={tx('تعديل الصفحة الرئيسية')} sub={tx('{1} قسم ظاهر', [sections.filter((x) => x.enabled).length])}>
+        <button type="button" className="btn" onClick={reset}>{tx('إعادة الافتراضي')}</button>
+        <button type="button" className="btn" onClick={() => setAdding(true)}>{tx('+ إضافة قسم')}</button>
         <SaveBtn s={s} />
       </PageHead>
-      <p className="mut dsc">رتّب أقسام صفحتك الرئيسية، أخفِ أو أظهر أي قسم، وعدّل نصوصه وصوره.</p>
+      <p className="mut dsc">{tx('رتّب أقسام صفحتك الرئيسية، أخفِ أو أظهر أي قسم، وعدّل نصوصه وصوره.')}</p>
       <div className="card">
-        {sections.length === 0 && <Empty icon="🧱" t="لا توجد أقسام" d="اضغط «إضافة قسم»" />}
+        {sections.length === 0 && <Empty icon="🧱" t={tx('لا توجد أقسام')} d={tx('اضغط «إضافة قسم»')} />}
         {sections.map((x, i) => {
           const meta = HOME_SECTION_TYPES[x.type] || { ar: x.type, icon: '🧩' };
           return (
             <div key={x.id || i} className={'sec' + (x.enabled ? ' act' : '')}>
               <span style={{ fontSize: 20 }}>{meta.icon}</span>
               <b>{meta.ar}<small className="mut" style={{ display: 'block', fontWeight: 600 }}>{x.title || '—'}</small></b>
-              <button type="button" className="btn sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label="أعلى">↑</button>
-              <button type="button" className="btn sm" disabled={i === sections.length - 1} onClick={() => move(i, 1)} aria-label="أسفل">↓</button>
+              <button type="button" className="btn sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label={tx('أعلى')}>↑</button>
+              <button type="button" className="btn sm" disabled={i === sections.length - 1} onClick={() => move(i, 1)} aria-label={tx('أسفل')}>↓</button>
               <Tog on={!!x.enabled} set={(v) => toggle(i, v)} />
-              <button type="button" className="btn sm" onClick={() => setEdit({ i, v: { ...x } })}>تعديل</button>
+              <button type="button" className="btn sm" onClick={() => setEdit({ i, v: { ...x } })}>{tx('تعديل')}</button>
               <button type="button" className="btn sm dng" onClick={() => remove(i)}>✕</button>
             </div>
           );
@@ -193,22 +198,22 @@ export function HomeScreen() {
       </div>
 
       {adding && (
-        <Modal t="إضافة قسم" x={() => setAdding(false)}>
+        <Modal t={tx('إضافة قسم')} x={() => setAdding(false)}>
           <div style={{ display: 'grid', gap: 8 }}>
             {Object.entries(HOME_SECTION_TYPES).map(([k, v]) => {
               const used = UNIQUE_TYPES.includes(k) && sections.some((x) => x.type === k);
-              return <button key={k} type="button" className="btn" disabled={used} style={{ justifyContent: 'flex-start' }} onClick={() => add(k)}>{v.icon} {v.ar}{used ? ' (موجود)' : ''}</button>;
+              return <button key={k} type="button" className="btn" disabled={used} style={{ justifyContent: 'flex-start' }} onClick={() => add(k)}>{v.icon} {v.ar}{used ? tx(' (موجود)') : ''}</button>;
             })}
           </div>
         </Modal>
       )}
       {edit && (
         <Modal
-          t={`تعديل: ${(HOME_SECTION_TYPES[edit.v.type] || {}).ar || ''}`} x={() => setEdit(null)}
-          foot={<><button type="button" className="btn" onClick={() => setEdit(null)}>إلغاء</button><button type="button" className="btn p" onClick={saveEdit}>تم</button></>}
+          t={tx('تعديل: {1}', [(HOME_SECTION_TYPES[edit.v.type] || {}).ar || ''])} x={() => setEdit(null)}
+          foot={<><button type="button" className="btn" onClick={() => setEdit(null)}>{tx('إلغاء')}</button><button type="button" className="btn p" onClick={saveEdit}>{tx('تم')}</button></>}
         >
           <FieldsGrid fields={SECTION_FIELDS[edit.v.type] || []} draft={edit.v} set={(k, v) => setEdit((e) => ({ ...e, v: { ...e.v, [k]: v } }))} />
-          <small className="hint">اضغط «حفظ التغييرات» أعلى الصفحة بعد الانتهاء.</small>
+          <small className="hint">{tx('اضغط «حفظ التغييرات» أعلى الصفحة بعد الانتهاء.')}</small>
         </Modal>
       )}
     </>
@@ -225,12 +230,13 @@ const PAGE_TEMPLATES = [
 ];
 
 export function PagesScreen() {
+  const tx = useT();
   const { storeUrl, say } = useDash();
   const base = storeUrl ? `${storeUrl}/page/` : '';
   return (
     <Crud
-      table="store_pages" noun="صفحة" title="الصفحات" order="sort_order" asc
-      desc="صفحات ثابتة مثل سياسة الاسترجاع و«من نحن». تظهر روابطها في أسفل المتجر."
+      table="store_pages" noun={tx('صفحة')} title={tx('الصفحات')} order="sort_order" asc
+      desc={tx('صفحات ثابتة مثل سياسة الاسترجاع و«من نحن». تظهر روابطها في أسفل المتجر.')}
       search={(r) => `${r.title} ${r.slug}`}
       defaults={{ enabled: true, in_footer: true, sort_order: 0 }}
       toggleKey="enabled"
@@ -241,23 +247,23 @@ export function PagesScreen() {
             if (t.rows.some((r) => r.slug === p.slug)) continue;
             if (await t.insert({ ...p, enabled: true, in_footer: true, sort_order: n })) n += 1;
           }
-          say(n ? `✅ تمت إضافة ${n} صفحة جاهزة` : 'الصفحات الجاهزة موجودة بالفعل');
+          say(n ? tx('✅ تمت إضافة {1} صفحة جاهزة', [n]) : tx('الصفحات الجاهزة موجودة بالفعل'));
         }}
-        >📄 إضافة صفحات جاهزة</button>
+        >{tx('📄 إضافة صفحات جاهزة')}</button>
       )}
       columns={[
-        { l: 'الصفحة', render: (r) => <b>{r.title}</b> },
-        { l: 'الرابط', render: (r) => <a className="num" dir="ltr" href={`${base}${r.slug}`} target="_blank" rel="noreferrer">/page/{r.slug}</a> },
-        { l: 'في الفوتر', render: (r) => (r.in_footer ? '✓' : '—') },
+        { l: tx('الصفحة'), render: (r) => <b>{r.title}</b> },
+        { l: tx('الرابط'), render: (r) => <a className="num" dir="ltr" href={`${base}${r.slug}`} target="_blank" rel="noreferrer">/page/{r.slug}</a> },
+        { l: tx('في الفوتر'), render: (r) => (r.in_footer ? '✓' : '—') },
       ]}
       fields={[
-        { k: 'title', l: 'عنوان الصفحة', full: true },
-        { k: 'slug', l: 'الرابط المختصر', type: 'ltr', ph: 'returns', hint: 'حروف إنجليزية أو عربية وشرطة. اتركه فارغاً ليُنشأ من العنوان' },
-        { k: 'sort_order', l: 'الترتيب', type: 'number' },
-        { k: 'content', l: 'المحتوى', type: 'textarea', rows: 10, hint: 'كل سطر فارغ يبدأ فقرة جديدة' },
-        { k: 'in_footer', l: 'الفوتر', type: 'toggle', text: 'إظهار رابط الصفحة في أسفل المتجر' },
+        { k: 'title', l: tx('عنوان الصفحة'), full: true },
+        { k: 'slug', l: tx('الرابط المختصر'), type: 'ltr', ph: 'returns', hint: tx('حروف إنجليزية أو عربية وشرطة. اتركه فارغاً ليُنشأ من العنوان') },
+        { k: 'sort_order', l: tx('الترتيب'), type: 'number' },
+        { k: 'content', l: tx('المحتوى'), type: 'textarea', rows: 10, hint: tx('كل سطر فارغ يبدأ فقرة جديدة') },
+        { k: 'in_footer', l: tx('الفوتر'), type: 'toggle', text: tx('إظهار رابط الصفحة في أسفل المتجر') },
       ]}
-      validate={(e) => (String(e.title || '').trim().length < 2 ? 'اكتب عنوان الصفحة' : !slugify(e.slug || e.title) ? 'اكتب رابطاً صالحاً' : '')}
+      validate={(e) => (String(e.title || '').trim().length < 2 ? tx('اكتب عنوان الصفحة') : !slugify(e.slug || e.title) ? tx('اكتب رابطاً صالحاً') : '')}
       transform={(e) => ({ ...e, title: String(e.title).trim(), slug: slugify(e.slug || e.title), sort_order: Number(e.sort_order) || 0 })}
     />
   );
@@ -265,38 +271,39 @@ export function PagesScreen() {
 
 /* ====================== نموذج الشراء ====================== */
 export function CheckoutScreen() {
+  const tx = useT();
   const { cfg } = useDash();
   return (
     <ConfigForm
-      section="checkout" title="نموذج الشراء" desc="اختر الحقول التي تظهر للعميل في صفحة الطلب. كلما قلّت الحقول زادت نسبة التحويل."
+      section="checkout" title={tx('نموذج الشراء')} desc={tx('اختر الحقول التي تظهر للعميل في صفحة الطلب. كلما قلّت الحقول زادت نسبة التحويل.')}
       fields={[
-        { k: 'areas', l: 'المركز والقرية', type: 'toggle', text: 'بعد المحافظة: اختيار المركز ثم القرية/العزبة (مع خيار «أخرى»)' },
-        { k: 'phone2', l: 'رقم هاتف إضافي', type: 'toggle', text: 'إظهار حقل رقم بديل' },
-        { k: 'email', l: 'البريد الإلكتروني', type: 'toggle', text: 'إظهار حقل البريد' },
-        { k: 'address2', l: 'عنوان إضافي', type: 'toggle', text: 'إظهار حقل علامة مميزة/عنوان ثانٍ' },
-        { k: 'note', l: 'ملاحظات', type: 'toggle', text: 'إظهار حقل ملاحظات الطلب' },
-        { k: 'show_images', l: 'صور المنتجات', type: 'toggle', text: 'إظهار صور المنتجات في ملخص الطلب' },
-        { k: 'one_page', l: 'نموذج مبسط', type: 'toggle', text: 'نموذج الطلب السريع داخل صفحة المنتج' },
-        { k: 'button_text', l: 'نص زر الطلب', full: true },
-        { k: 'trust_text', l: 'نص الثقة تحت الزر', full: true },
-        { k: 'terms_text', l: 'نص الشروط (اختياري)', type: 'textarea', rows: 3 },
+        { k: 'areas', l: tx('المركز والقرية'), type: 'toggle', text: tx('بعد المحافظة: اختيار المركز ثم القرية/العزبة (مع خيار «أخرى»)') },
+        { k: 'phone2', l: tx('رقم هاتف إضافي'), type: 'toggle', text: tx('إظهار حقل رقم بديل') },
+        { k: 'email', l: tx('البريد الإلكتروني'), type: 'toggle', text: tx('إظهار حقل البريد') },
+        { k: 'address2', l: tx('عنوان إضافي'), type: 'toggle', text: tx('إظهار حقل علامة مميزة/عنوان ثانٍ') },
+        { k: 'note', l: tx('ملاحظات'), type: 'toggle', text: tx('إظهار حقل ملاحظات الطلب') },
+        { k: 'show_images', l: tx('صور المنتجات'), type: 'toggle', text: tx('إظهار صور المنتجات في ملخص الطلب') },
+        { k: 'one_page', l: tx('نموذج مبسط'), type: 'toggle', text: tx('نموذج الطلب السريع داخل صفحة المنتج') },
+        { k: 'button_text', l: tx('نص زر الطلب'), full: true },
+        { k: 'trust_text', l: tx('نص الثقة تحت الزر'), full: true },
+        { k: 'terms_text', l: tx('نص الشروط (اختياري)'), type: 'textarea', rows: 3 },
       ]}
       preview={(d) => (
         <div className="pv">
-          <b>معاينة النموذج</b>
-          <input className="in" disabled placeholder="الاسم بالكامل" />
-          <input className="in" disabled placeholder="رقم الموبايل" />
-          {d.phone2 && <input className="in" disabled placeholder="رقم إضافي" />}
-          {d.email && <input className="in" disabled placeholder="البريد الإلكتروني" />}
-          <input className="in" disabled placeholder="المحافظة" />
-          {d.areas !== false && <input className="in" disabled placeholder="المركز / القسم" />}
-          {d.areas !== false && <input className="in" disabled placeholder="القرية / العزبة" />}
-          <input className="in" disabled placeholder="العنوان بالتفصيل" />
-          {d.address2 && <input className="in" disabled placeholder="علامة مميزة" />}
-          {d.note && <input className="in" disabled placeholder="ملاحظات (اختياري)" />}
-          <button type="button" className="btn p" disabled style={{ opacity: 1 }}>{d.button_text || 'اطلب الآن'}</button>
+          <b>{tx('معاينة النموذج')}</b>
+          <input className="in" disabled placeholder={tx('الاسم بالكامل')} />
+          <input className="in" disabled placeholder={tx('رقم الموبايل')} />
+          {d.phone2 && <input className="in" disabled placeholder={tx('رقم إضافي')} />}
+          {d.email && <input className="in" disabled placeholder={tx('البريد الإلكتروني')} />}
+          <input className="in" disabled placeholder={tx('المحافظة')} />
+          {d.areas !== false && <input className="in" disabled placeholder={tx('المركز / القسم')} />}
+          {d.areas !== false && <input className="in" disabled placeholder={tx('القرية / العزبة')} />}
+          <input className="in" disabled placeholder={tx('العنوان بالتفصيل')} />
+          {d.address2 && <input className="in" disabled placeholder={tx('علامة مميزة')} />}
+          {d.note && <input className="in" disabled placeholder={tx('ملاحظات (اختياري)')} />}
+          <button type="button" className="btn p" disabled style={{ opacity: 1 }}>{d.button_text || tx('اطلب الآن')}</button>
           <small className="mut" style={{ textAlign: 'center' }}>{d.trust_text}</small>
-          <small className="mut">العملة: {cfg.currency}</small>
+          <small className="mut">{tx('العملة: {1}', [cfg.currency])}</small>
         </div>
       )}
     />
@@ -305,27 +312,28 @@ export function CheckoutScreen() {
 
 /* ====================== صفحة الشكر ====================== */
 export function ThankYouScreen() {
+  const tx = useT();
   return (
     <ConfigForm
-      section="thankyou" title="تعديل صفحة الشكر" desc="الصفحة التي يراها العميل بعد تأكيد الطلب. حدث الشراء للبكسل يُرسل من هنا."
+      section="thankyou" title={tx('تعديل صفحة الشكر')} desc={tx('الصفحة التي يراها العميل بعد تأكيد الطلب. حدث الشراء للبكسل يُرسل من هنا.')}
       fields={[
-        { k: 'title', l: 'العنوان', full: true },
-        { k: 'message', l: 'رسالة الشكر', type: 'textarea', rows: 4 },
-        { k: 'show_wa_confirm', l: 'تأكيد واتساب', type: 'toggle', text: 'زر «أكّد طلبك على واتساب»' },
-        { k: 'show_track', l: 'تتبع الطلب', type: 'toggle', text: 'إظهار رابط تتبع الطلب' },
-        { k: 'show_share', l: 'المشاركة', type: 'toggle', text: 'زر مشاركة المتجر' },
-        { k: 'redirect_url', l: 'تحويل بعد الطلب (اختياري)', type: 'ltr', ph: 'https://...', hint: 'لو كتبت رابطاً يتحول إليه العميل بعد 4 ثوانٍ من ظهور الشكر' },
+        { k: 'title', l: tx('العنوان'), full: true },
+        { k: 'message', l: tx('رسالة الشكر'), type: 'textarea', rows: 4 },
+        { k: 'show_wa_confirm', l: tx('تأكيد واتساب'), type: 'toggle', text: tx('زر «أكّد طلبك على واتساب»') },
+        { k: 'show_track', l: tx('تتبع الطلب'), type: 'toggle', text: tx('إظهار رابط تتبع الطلب') },
+        { k: 'show_share', l: tx('المشاركة'), type: 'toggle', text: tx('زر مشاركة المتجر') },
+        { k: 'redirect_url', l: tx('تحويل بعد الطلب (اختياري)'), type: 'ltr', ph: 'https://...', hint: tx('لو كتبت رابطاً يتحول إليه العميل بعد 4 ثوانٍ من ظهور الشكر') },
       ]}
-      validate={(d) => (d.redirect_url && !/^https?:\/\//i.test(d.redirect_url) ? 'رابط التحويل لازم يبدأ بـ https://' : '')}
+      validate={(d) => (d.redirect_url && !/^https?:\/\//i.test(d.redirect_url) ? tx('رابط التحويل لازم يبدأ بـ https://') : '')}
       preview={(d) => (
         <div className="pv" style={{ textAlign: 'center' }}>
           <div style={{ fontSize: 40 }}>✅</div>
           <b style={{ fontSize: 18 }}>{d.title}</b>
           <p style={{ margin: 0 }}>{d.message}</p>
-          <small className="mut">طلب رقم #1024 · الإجمالي 350 ج.م</small>
-          {d.show_wa_confirm && <span className="btn wa">تأكيد على واتساب</span>}
-          {d.show_track && <span className="btn">تتبع طلبك</span>}
-          {d.show_share && <span className="btn">شارك المتجر</span>}
+          <small className="mut">{tx('طلب رقم #1024 · الإجمالي 350 ج.م')}</small>
+          {d.show_wa_confirm && <span className="btn wa">{tx('تأكيد على واتساب')}</span>}
+          {d.show_track && <span className="btn">{tx('تتبع طلبك')}</span>}
+          {d.show_share && <span className="btn">{tx('شارك المتجر')}</span>}
         </div>
       )}
     />
@@ -344,6 +352,7 @@ const KIND_FIELDS = {
 };
 
 export function BlocksScreen() {
+  const tx = useT();
   const { say } = useDash();
   const t = useTable('store_blocks', { order: 'sort_order', asc: true, limit: 300 });
   const [edit, setEdit] = useState(null);
@@ -354,37 +363,37 @@ export function BlocksScreen() {
   const save = async () => {
     const c = { ...edit.content };
     const name = String(edit.name || '').trim();
-    if (name.length < 2) { say('اكتب اسماً للعنصر (للتمييز فقط)'); return; }
+    if (name.length < 2) { say(tx('اكتب اسماً للعنصر (للتمييز فقط)')); return; }
     const k = edit.kind;
-    if (k === 'announcement' && !String(c.text || '').trim()) { say('اكتب نص الإعلان'); return; }
-    if (k === 'countdown' && !(c.ends_at && new Date(c.ends_at).getTime() > Date.now())) { say('اختر وقت انتهاء في المستقبل'); return; }
-    if (k === 'image' && !c.image) { say('اختر صورة'); return; }
-    if (k === 'video' && !youtubeId(c.url)) { say('رابط يوتيوب غير صحيح'); return; }
-    if (k === 'text' && !String(c.body || '').trim()) { say('اكتب النص'); return; }
-    if (c.link && !safeUrl(c.link)) { say('الرابط لازم يبدأ بـ https:// أو /'); return; }
+    if (k === 'announcement' && !String(c.text || '').trim()) { say(tx('اكتب نص الإعلان')); return; }
+    if (k === 'countdown' && !(c.ends_at && new Date(c.ends_at).getTime() > Date.now())) { say(tx('اختر وقت انتهاء في المستقبل')); return; }
+    if (k === 'image' && !c.image) { say(tx('اختر صورة')); return; }
+    if (k === 'video' && !youtubeId(c.url)) { say(tx('رابط يوتيوب غير صحيح')); return; }
+    if (k === 'text' && !String(c.body || '').trim()) { say(tx('اكتب النص')); return; }
+    if (c.link && !safeUrl(c.link)) { say(tx('الرابط لازم يبدأ بـ https:// أو /')); return; }
     if (k === 'trust' || k === 'faq') {
       c.items = (Array.isArray(c.items) ? c.items : String(c.items || '').split('\n')).map((x) => String(x).trim()).filter(Boolean);
-      if (!c.items.length) { say('أضف سطراً واحداً على الأقل'); return; }
+      if (!c.items.length) { say(tx('أضف سطراً واحداً على الأقل')); return; }
     }
     setBusy(true);
     const row = { name, kind: k, placement: edit.placement, enabled: edit.enabled !== false, sort_order: Number(edit.sort_order) || 0, content: c };
     const res = edit._new ? await t.insert(row) : await t.update(edit.id, row);
     setBusy(false);
-    if (res) { setEdit(null); say('✅ تم الحفظ'); }
+    if (res) { setEdit(null); say(tx('✅ تم الحفظ')); }
   };
-  const del = async (b) => { if (window.confirm('حذف هذا العنصر؟') && await t.remove(b.id)) say('تم الحذف'); };
+  const del = async (b) => { if (window.confirm(tx('حذف هذا العنصر؟')) && await t.remove(b.id)) say(tx('تم الحذف')); };
 
   return (
     <>
-      <PageHead title="UI Blocks" sub={`${t.rows.length} عنصر`}>
-        <button type="button" className="btn p" onClick={() => open(null)}>+ عنصر جديد</button>
+      <PageHead title="UI Blocks" sub={tx('{1} عنصر', [t.rows.length])}>
+        <button type="button" className="btn p" onClick={() => open(null)}>{tx('+ عنصر جديد')}</button>
       </PageHead>
-      <p className="mut dsc">عناصر جاهزة (إعلان، عدّاد، أسئلة شائعة...) تضعها في أي مكان بالمتجر بدون برمجة.</p>
+      <p className="mut dsc">{tx('عناصر جاهزة (إعلان، عدّاد، أسئلة شائعة...) تضعها في أي مكان بالمتجر بدون برمجة.')}</p>
       {t.err && <div className="card errbox">⚠️ {t.err}</div>}
       <div className="card tw">
-        {t.loading ? <div className="c"><Spin /></div> : t.rows.length === 0 ? <Empty icon="🧱" t="لا توجد عناصر بعد" d="أضف شريط إعلان أو عدّاداً تنازلياً للعروض" /> : (
+        {t.loading ? <div className="c"><Spin /></div> : t.rows.length === 0 ? <Empty icon="🧱" t={tx('لا توجد عناصر بعد')} d={tx('أضف شريط إعلان أو عدّاداً تنازلياً للعروض')} /> : (
           <table className="tbl">
-            <thead><tr><th>العنصر</th><th>النوع</th><th>المكان</th><th>مفعّل</th><th /></tr></thead>
+            <thead><tr><th>{tx('العنصر')}</th><th>{tx('النوع')}</th><th>{tx('المكان')}</th><th>{tx('مفعّل')}</th><th /></tr></thead>
             <tbody>
               {t.rows.map((b) => (
                 <tr key={b.id}>
@@ -393,8 +402,8 @@ export function BlocksScreen() {
                   <td>{BLOCK_PLACEMENTS[b.placement] || b.placement}</td>
                   <td><Tog on={b.enabled !== false} set={(v) => t.update(b.id, { enabled: v })} /></td>
                   <td className="acts">
-                    <button type="button" className="btn sm" onClick={() => open(b)}>تعديل</button>
-                    <button type="button" className="btn sm dng" onClick={() => del(b)}>حذف</button>
+                    <button type="button" className="btn sm" onClick={() => open(b)}>{tx('تعديل')}</button>
+                    <button type="button" className="btn sm dng" onClick={() => del(b)}>{tx('حذف')}</button>
                   </td>
                 </tr>
               ))}
@@ -404,22 +413,22 @@ export function BlocksScreen() {
       </div>
       {edit && (
         <Modal
-          wide t={edit._new ? 'عنصر جديد' : 'تعديل العنصر'} x={() => setEdit(null)}
-          foot={<><button type="button" className="btn" onClick={() => setEdit(null)}>إلغاء</button><button type="button" className="btn p" disabled={busy} onClick={save}>{busy ? '...' : 'حفظ'}</button></>}
+          wide t={edit._new ? tx('عنصر جديد') : tx('تعديل العنصر')} x={() => setEdit(null)}
+          foot={<><button type="button" className="btn" onClick={() => setEdit(null)}>{tx('إلغاء')}</button><button type="button" className="btn p" disabled={busy} onClick={save}>{busy ? '...' : tx('حفظ')}</button></>}
         >
           <div className="fgrid">
-            <Field l="اسم داخلي"><input className="in" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></Field>
-            <Field l="النوع">
+            <Field l={tx('اسم داخلي')}><input className="in" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></Field>
+            <Field l={tx('النوع')}>
               <select className="in" value={edit.kind} onChange={(e) => setEdit({ ...edit, kind: e.target.value, content: e.target.value === 'announcement' ? { bg: '#6B8E23', fg: '#ffffff' } : {} })}>
                 {Object.entries(BLOCK_KINDS).map(([k, v]) => <option key={k} value={k}>{v.icon} {v.ar}</option>)}
               </select>
             </Field>
-            <Field l="مكان الظهور">
+            <Field l={tx('مكان الظهور')}>
               <select className="in" value={edit.placement} onChange={(e) => setEdit({ ...edit, placement: e.target.value })}>
                 {Object.entries(BLOCK_PLACEMENTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </Field>
-            <Field l="الترتيب"><input className="in num" type="number" value={edit.sort_order} onChange={(e) => setEdit({ ...edit, sort_order: e.target.value })} /></Field>
+            <Field l={tx('الترتيب')}><input className="in num" type="number" value={edit.sort_order} onChange={(e) => setEdit({ ...edit, sort_order: e.target.value })} /></Field>
           </div>
           <FieldsGrid fields={KIND_FIELDS[edit.kind] || []} draft={edit.content} set={(k, v) => setEdit((e) => ({ ...e, content: { ...e.content, [k]: v } }))} />
         </Modal>
@@ -430,6 +439,7 @@ export function BlocksScreen() {
 
 /* ====================== رفع ملفات التصاميم ====================== */
 export function AssetsScreen() {
+  const tx = useT();
   const { uid, say } = useDash();
   const t = useTable('store_assets', { order: 'created_at', limit: 500 });
   const ref = useRef(null);
@@ -445,26 +455,26 @@ export function AssetsScreen() {
       try {
         const r = await uploadAsset(uid, f, 'designs');
         if (await t.insert({ name: f.name, url: r.url, path: r.path, kind: f.type || 'file', size: f.size })) ok += 1;
-      } catch (err) { say(`${f.name}: ${err.message || 'تعذر الرفع'}`); }
+      } catch (err) { say(`${f.name}: ${err.message || tx('تعذر الرفع')}`); }
     }
     setBusy(false);
-    if (ok) say(`✅ تم رفع ${ok} ملف`);
+    if (ok) say(tx('✅ تم رفع {1} ملف', [ok]));
   };
   const del = async (a) => {
-    if (!window.confirm(`حذف «${a.name}»؟ لو كان مستخدماً في المتجر سيتوقف ظهوره.`)) return;
+    if (!window.confirm(tx('حذف «{1}»؟ لو كان مستخدماً في المتجر سيتوقف ظهوره.', [a.name]))) return;
     await removeAsset(a.path);
-    if (await t.remove(a.id)) say('تم الحذف');
+    if (await t.remove(a.id)) say(tx('تم الحذف'));
   };
 
   return (
     <>
-      <PageHead title="رفع ملفات التصاميم" sub={`${t.rows.length} ملف`}>
-        <button type="button" className="btn p" disabled={busy} onClick={() => ref.current?.click()}>{busy ? 'جاري الرفع...' : '⬆️ رفع ملفات'}</button>
+      <PageHead title={tx('رفع ملفات التصاميم')} sub={tx('{1} ملف', [t.rows.length])}>
+        <button type="button" className="btn p" disabled={busy} onClick={() => ref.current?.click()}>{busy ? tx('جاري الرفع...') : tx('⬆️ رفع ملفات')}</button>
         <input ref={ref} type="file" multiple hidden onChange={pick} />
       </PageHead>
-      <p className="mut dsc">ارفع صورك وتصاميمك (حتى 8MB للملف) وانسخ الرابط لاستخدامه في أي مكان بالمتجر.</p>
+      <p className="mut dsc">{tx('ارفع صورك وتصاميمك (حتى 8MB للملف) وانسخ الرابط لاستخدامه في أي مكان بالمتجر.')}</p>
       {t.err && <div className="card errbox">⚠️ {t.err}</div>}
-      {t.loading ? <div className="c"><Spin /></div> : t.rows.length === 0 ? <div className="card"><Empty icon="🗃️" t="لا توجد ملفات بعد" /></div> : (
+      {t.loading ? <div className="c"><Spin /></div> : t.rows.length === 0 ? <div className="card"><Empty icon="🗃️" t={tx('لا توجد ملفات بعد')} /></div> : (
         <div className="grid4">
           {t.rows.map((a) => (
             <div className="card" key={a.id} style={{ padding: 12 }}>
@@ -474,8 +484,8 @@ export function AssetsScreen() {
               <b style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.name}</b>
               <small className="mut num">{sizeText(a.size)} · {fday(a.created_at)}</small>
               <div className="row" style={{ marginTop: 8, marginBottom: 0 }}>
-                <CopyBtn text={a.url} label="نسخ الرابط" />
-                <button type="button" className="btn sm dng" onClick={() => del(a)}>حذف</button>
+                <CopyBtn text={a.url} label={tx('نسخ الرابط')} />
+                <button type="button" className="btn sm dng" onClick={() => del(a)}>{tx('حذف')}</button>
               </div>
             </div>
           ))}

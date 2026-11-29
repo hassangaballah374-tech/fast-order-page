@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../../I18n';
 import React, { useMemo, useState } from 'react';
 import { useDash, PageHead, Stat, Empty } from '../ui';
 import { useTable } from '../hooks';
@@ -19,6 +20,7 @@ const loadFromOf = (from) => {
 
 /* إحصائيات منتج واحد: زي لوحة المتجر بس للمنتج المختار */
 export function ProductStatsScreen() {
+  const tx = useT();
   const { cur, uid } = useDash();
   const r = useRange('30');
   const products = useTable('products', { order: 'created_at', limit: 3000 });
@@ -64,44 +66,44 @@ export function ProductStatsScreen() {
     </Stat>
   );
 
-  if (!loading && !products.rows.length) return <><PageHead title="إحصائيات المنتج" sub="أضف منتج الأول" /><Empty icon="🏷️" t="لا توجد منتجات بعد" /></>;
+  if (!loading && !products.rows.length) return <><PageHead title={tx('إحصائيات المنتج')} sub={tx('أضف منتج الأول')} /><Empty icon="🏷️" t={tx('لا توجد منتجات بعد')} /></>;
 
   return (
     <>
-      <PageHead title="إحصائيات المنتج" sub="نفس أرقام المتجر لكن لمنتج واحد"><RangeBar r={r} custom /></PageHead>
-      {stats.err && <div className="card errbox">⚠️ {stats.err}<br /><small>شغّل ملف sql/product_stats.sql في Supabase ثم أعد تحميل الصفحة.</small></div>}
+      <PageHead title={tx('إحصائيات المنتج')} sub={tx('نفس أرقام المتجر لكن لمنتج واحد')}><RangeBar r={r} custom /></PageHead>
+      {stats.err && <div className="card errbox">⚠️ {stats.err}<br /><small>{tx('شغّل ملف sql/product_stats.sql في Supabase ثم أعد تحميل الصفحة.')}</small></div>}
       <div className="card" style={{ marginBottom: 16 }}>
         <select className="in" value={sel} onChange={(e) => setPid(e.target.value)}>
           {products.rows.map((p) => <option key={p.id} value={String(p.id)}>{p.title}</option>)}
         </select>
-        {prod && <small className="mut" style={{ display: 'block', marginTop: 6 }}>السعر: {money(Number(prod.price) || 0, cur)}</small>}
+        {prod && <small className="mut" style={{ display: 'block', marginTop: 6 }}>{tx('السعر: {1}', [money(Number(prod.price) || 0, cur)])}</small>}
       </div>
 
-      <PurgeStats uid={uid} table="store_product_stats" match={sel ? { product_id: sel } : null} label={`إحصائيات «${prod?.title || 'المنتج'}»`} onDone={stats.reload} />
+      <PurgeStats uid={uid} table="store_product_stats" match={sel ? { product_id: sel } : null} label={`إحصائيات «${prod?.title || tx('المنتج')}»`} onDone={stats.reload} />
 
       <div className="grid3 kpis">
-        <K label="مشاهدات المنتج" value={`${fmtN(d.views)} مشاهدة`} spark={d.viewsS} />
-        <K label="مرات إضافة للسلة" value={fmtN(d.carts)} spark={d.cartsS} />
-        <K label="مرات بدء الشراء" value={fmtN(d.checkouts)} spark={d.checkoutsS} />
-        <K label="شراء" value={`${fmtN(d.buyers)} مشتري`} color="#2f855a" spark={d.buyS} hint="عدد العملاء اللي اشتروا المنتج" />
-        <K label="القطع المباعة" value={fmtN(d.units)} />
-        <K label="إيراد المنتج" value={money(d.rev, cur)} color="var(--b)" spark={d.revS} />
-        <K label="معدل التحويل" value={`${Math.min(100, pct(d.trackedBuys, d.views))}%`} hint="مشتريات متسجلة ÷ المشاهدات (من بداية التتبع)" />
-        <K label="من السلة للشراء" value={`${Math.min(100, pct(d.trackedBuys, d.carts))}%`} hint="من بداية التتبع" />
+        <K label={tx('مشاهدات المنتج')} value={tx('{1} مشاهدة', [fmtN(d.views)])} spark={d.viewsS} />
+        <K label={tx('مرات إضافة للسلة')} value={fmtN(d.carts)} spark={d.cartsS} />
+        <K label={tx('مرات بدء الشراء')} value={fmtN(d.checkouts)} spark={d.checkoutsS} />
+        <K label={tx('شراء')} value={tx('{1} مشتري', [fmtN(d.buyers)])} color="#2f855a" spark={d.buyS} hint={tx('عدد العملاء اللي اشتروا المنتج')} />
+        <K label={tx('القطع المباعة')} value={fmtN(d.units)} />
+        <K label={tx('إيراد المنتج')} value={money(d.rev, cur)} color="var(--b)" spark={d.revS} />
+        <K label={tx('معدل التحويل')} value={`${Math.min(100, pct(d.trackedBuys, d.views))}%`} hint={tx('مشتريات متسجلة ÷ المشاهدات (من بداية التتبع)')} />
+        <K label={tx('من السلة للشراء')} value={`${Math.min(100, pct(d.trackedBuys, d.carts))}%`} hint={tx('من بداية التتبع')} />
       </div>
 
       <div className="grid2">
-        <div className="card"><h3>المشاهدات</h3>{d.views ? <Bars labels={d.labels} values={d.viewsS} height={190} /> : <Empty icon="🗂️" t="لا توجد بيانات لعرضها" />}</div>
-        <div className="card"><h3>إيراد المنتج</h3>{d.rev ? <Area labels={d.labels} values={d.revS} height={190} unit={cur} /> : <Empty icon="🗂️" t="لا توجد بيانات لعرضها" />}</div>
+        <div className="card"><h3>{tx('المشاهدات')}</h3>{d.views ? <Bars labels={d.labels} values={d.viewsS} height={190} /> : <Empty icon="🗂️" t={tx('لا توجد بيانات لعرضها')} />}</div>
+        <div className="card"><h3>{tx('إيراد المنتج')}</h3>{d.rev ? <Area labels={d.labels} values={d.revS} height={190} unit={cur} /> : <Empty icon="🗂️" t={tx('لا توجد بيانات لعرضها')} />}</div>
       </div>
 
       <div className="card">
-        <h3>معدلات التحويل</h3>
+        <h3>{tx('معدلات التحويل')}</h3>
         <Funnel steps={[
-          { label: 'مشاهدات', value: d.views },
-          { label: 'إضافة للسلة', value: d.carts },
-          { label: 'بدء الشراء', value: d.checkouts, color: '#e08f4f' },
-          { label: 'شراء', value: d.buyers, color: '#2f855a' },
+          { label: tx('مشاهدات'), value: d.views },
+          { label: tx('إضافة للسلة'), value: d.carts },
+          { label: tx('بدء الشراء'), value: d.checkouts, color: '#e08f4f' },
+          { label: tx('شراء'), value: d.buyers, color: '#2f855a' },
         ]} />
       </div>
     </>

@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../../I18n';
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { useDash, PageHead, Empty, Spin, Tabs, Field, Tog } from '../ui';
@@ -65,6 +66,7 @@ function Inp({ f, v, set }) {
 }
 
 function SectionEditor({ s, onChange }) {
+  const tx = useT();
   const T = TYPES[s.type];
   const d = s.data || {};
   const set = (k, v) => onChange({ ...s, data: { ...d, [k]: v } });
@@ -81,22 +83,22 @@ function SectionEditor({ s, onChange }) {
           {items.map((it, i) => (
             <div key={i} className="card" style={{ marginBottom: 8, padding: 10 }}>
               <div className="fgrid">{T.list.f.map((f) => <Field key={f[0]} l={f[1]} full={f[2] === 'area' || f[2] === 'img'}><Inp f={f} v={it[f[0]]} set={(k, v) => setItem(i, k, v)} /></Field>)}</div>
-              <button type="button" className="btn sm dng" onClick={() => set(T.list.k, items.filter((_, j) => j !== i))}>حذف</button>
+              <button type="button" className="btn sm dng" onClick={() => set(T.list.k, items.filter((_, j) => j !== i))}>{tx('حذف')}</button>
             </div>
           ))}
-          <button type="button" className="btn sm" onClick={() => set(T.list.k, [...items, { ...T.list.blank }])}>+ إضافة {T.list.add}</button>
+          <button type="button" className="btn sm" onClick={() => set(T.list.k, [...items, { ...T.list.blank }])}>{tx('+ إضافة {1}', [T.list.add])}</button>
         </div>
       )}
       {T.imgs && (
         <div style={{ marginTop: 10 }}>
-          <div className="mut" style={{ marginBottom: 6 }}>اتركه فارغاً لعرض صور المنتج تلقائياً</div>
+          <div className="mut" style={{ marginBottom: 6 }}>{tx('اتركه فارغاً لعرض صور المنتج تلقائياً')}</div>
           {imgs.map((u, i) => (
             <div key={i} className="row" style={{ marginBottom: 6 }}>
               <div style={{ flex: 1 }}><ImageInput value={u} onChange={(x) => set(T.imgs, imgs.map((y, j) => (j === i ? x : y)))} folder="landing" /></div>
-              <button type="button" className="btn sm dng" onClick={() => set(T.imgs, imgs.filter((_, j) => j !== i))}>حذف</button>
+              <button type="button" className="btn sm dng" onClick={() => set(T.imgs, imgs.filter((_, j) => j !== i))}>{tx('حذف')}</button>
             </div>
           ))}
-          <button type="button" className="btn sm" onClick={() => set(T.imgs, [...imgs, ''])}>+ صورة</button>
+          <button type="button" className="btn sm" onClick={() => set(T.imgs, [...imgs, ''])}>{tx('+ صورة')}</button>
         </div>
       )}
     </div>
@@ -104,6 +106,7 @@ function SectionEditor({ s, onChange }) {
 }
 
 function Editor({ page, onSave, onBack, storeUrl, prods }) {
+  const tx = useT();
   const { say } = useDash();
   const [tab, setTab] = useState('sections');
   const [name, setName] = useState(page.name);
@@ -127,14 +130,14 @@ function Editor({ page, onSave, onBack, storeUrl, prods }) {
 
   const save = async () => {
     const sl = slugify(slug || name);
-    if (String(name).trim().length < 2) { say('اكتب اسماً للصفحة'); return false; }
-    if (!sl) { say('اكتب رابطاً صالحاً'); return false; }
-    if (!productId) { say('اختر المنتج'); return false; }
-    for (const s of sections) if (s.type === 'video' && s.data.url && !youtubeId(s.data.url)) { say('رابط يوتيوب غير صحيح في قسم الفيديو'); return false; }
+    if (String(name).trim().length < 2) { say(tx('اكتب اسماً للصفحة')); return false; }
+    if (!sl) { say(tx('اكتب رابطاً صالحاً')); return false; }
+    if (!productId) { say(tx('اختر المنتج')); return false; }
+    for (const s of sections) if (s.type === 'video' && s.data.url && !youtubeId(s.data.url)) { say(tx('رابط يوتيوب غير صحيح في قسم الفيديو')); return false; }
     setBusy(true);
     const ok = await onSave({ name: String(name).trim(), slug: sl, product_id: productId, cta_text: cta || null, enabled, sections, theme, seo, settings: st });
     setBusy(false);
-    if (ok) { setSlug(sl); say('تم حفظ الصفحة ✅'); }
+    if (ok) { setSlug(sl); say(tx('تم حفظ الصفحة ✅')); }
     return !!ok;
   };
 
@@ -142,84 +145,84 @@ function Editor({ page, onSave, onBack, storeUrl, prods }) {
   return (
     <>
       {vb && <LandingBuilder page={page} storeUrl={storeUrl} sections={sections} setSections={setSections} theme={theme} setTheme={setTheme} st={st} setSt={setSt} onSave={save} onClose={() => setVb(false)} />}
-      <PageHead title={`تعديل: ${page.name}`} sub="كل تغيير يظهر في الصفحة بعد الحفظ">
-        <button type="button" className="btn p" onClick={() => setVb(true)}>🎨 المحرر البصري</button>
-        <button type="button" className="btn" onClick={onBack}>← رجوع</button>
-        <a className="btn" href={url} target="_blank" rel="noreferrer">معاينة ↗</a>
-        <button type="button" className="btn p" disabled={busy} onClick={save}>{busy ? '...' : 'حفظ'}</button>
+      <PageHead title={tx('تعديل: {1}', [page.name])} sub={tx('كل تغيير يظهر في الصفحة بعد الحفظ')}>
+        <button type="button" className="btn p" onClick={() => setVb(true)}>{tx('🎨 المحرر البصري')}</button>
+        <button type="button" className="btn" onClick={onBack}>{tx('← رجوع')}</button>
+        <a className="btn" href={url} target="_blank" rel="noreferrer">{tx('معاينة ↗')}</a>
+        <button type="button" className="btn p" disabled={busy} onClick={save}>{busy ? '...' : tx('حفظ')}</button>
       </PageHead>
       <div className="card">
         <div className="fgrid">
-          <Field l="اسم داخلي"><input className="in" value={name} onChange={(e) => setName(e.target.value)} /></Field>
-          <Field l="رابط الصفحة"><input className="in num" dir="ltr" value={slug} onChange={(e) => setSlug(e.target.value)} /></Field>
-          <Field l="المنتج">
+          <Field l={tx('اسم داخلي')}><input className="in" value={name} onChange={(e) => setName(e.target.value)} /></Field>
+          <Field l={tx('رابط الصفحة')}><input className="in num" dir="ltr" value={slug} onChange={(e) => setSlug(e.target.value)} /></Field>
+          <Field l={tx('المنتج')}>
             <select className="in" value={productId} onChange={(e) => setProductId(e.target.value)}>
-              <option value="">— اختر المنتج —</option>
+              <option value="">{tx('— اختر المنتج —')}</option>
               {prods.rows.map((p) => <option key={p.id} value={String(p.id)}>{p.title}</option>)}
             </select>
           </Field>
-          <Field l="نص زر الطلب الافتراضي"><input className="in" value={cta} onChange={(e) => setCta(e.target.value)} placeholder="اطلب الآن" /></Field>
-          <Field l="الصفحة منشورة"><div className="tgrow"><Tog on={enabled} set={setEnabled} /></div></Field>
+          <Field l={tx('نص زر الطلب الافتراضي')}><input className="in" value={cta} onChange={(e) => setCta(e.target.value)} placeholder={tx('اطلب الآن')} /></Field>
+          <Field l={tx('الصفحة منشورة')}><div className="tgrow"><Tog on={enabled} set={setEnabled} /></div></Field>
         </div>
         <div className="mut num" dir="ltr" style={{ marginTop: 6 }}>{url}</div>
       </div>
 
-      <Tabs tabs={[['sections', 'الأقسام', sections.length], ['design', 'التصميم'], ['extras', 'الإضافات'], ['seo', 'السيو']]} value={tab} onChange={setTab} />
+      <Tabs tabs={[['sections', tx('الأقسام'), sections.length], ['design', tx('التصميم')], ['extras', tx('الإضافات')], ['seo', tx('السيو')]]} value={tab} onChange={setTab} />
 
       {tab === 'sections' && (
         <div className="card">
-          {sections.length === 0 && <Empty icon="🧱" t="لا توجد أقسام" d="أضف قسماً أو ابدأ من قالب جاهز" />}
+          {sections.length === 0 && <Empty icon="🧱" t={tx('لا توجد أقسام')} d={tx('أضف قسماً أو ابدأ من قالب جاهز')} />}
           {sections.map((s, i) => (
             <div key={s.id} style={{ borderBottom: '1px solid rgba(127,127,127,.2)', opacity: s.on === false ? .55 : 1 }}>
               <div className="row" style={{ marginBottom: 0, padding: '8px 0' }}>
                 <span>{TYPES[s.type]?.i}</span>
                 <b style={{ flex: 1, cursor: 'pointer' }} onClick={() => setOpen(open === s.id ? null : s.id)}>{TYPES[s.type]?.n}</b>
-                <button type="button" className="btn sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label="لأعلى">↑</button>
-                <button type="button" className="btn sm" onClick={() => move(i, 1)} disabled={i === sections.length - 1} aria-label="لأسفل">↓</button>
+                <button type="button" className="btn sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label={tx('لأعلى')}>↑</button>
+                <button type="button" className="btn sm" onClick={() => move(i, 1)} disabled={i === sections.length - 1} aria-label={tx('لأسفل')}>↓</button>
                 <Tog on={s.on !== false} set={(x) => upd(i, { ...s, on: x })} />
-                <button type="button" className="btn sm" onClick={() => dup(i)}>نسخ</button>
-                <button type="button" className="btn sm" onClick={() => setOpen(open === s.id ? null : s.id)}>{open === s.id ? 'إخفاء' : 'تعديل'}</button>
-                <button type="button" className="btn sm dng" onClick={() => setSections((a) => a.filter((_, j) => j !== i))}>حذف</button>
+                <button type="button" className="btn sm" onClick={() => dup(i)}>{tx('نسخ')}</button>
+                <button type="button" className="btn sm" onClick={() => setOpen(open === s.id ? null : s.id)}>{open === s.id ? tx('إخفاء') : tx('تعديل')}</button>
+                <button type="button" className="btn sm dng" onClick={() => setSections((a) => a.filter((_, j) => j !== i))}>{tx('حذف')}</button>
               </div>
               {open === s.id && <SectionEditor s={s} onChange={(x) => upd(i, x)} />}
             </div>
           ))}
           <div style={{ marginTop: 12 }}>
-            <button type="button" className="btn p" onClick={() => setAdding(!adding)}>+ إضافة قسم</button>{' '}
-            <button type="button" className="btn" onClick={() => { if (!sections.length || window.confirm('هيستبدل الأقسام الحالية بالقالب. متأكد؟')) setAdding('tpl'); }}>قوالب جاهزة</button>
+            <button type="button" className="btn p" onClick={() => setAdding(!adding)}>{tx('+ إضافة قسم')}</button>{' '}
+            <button type="button" className="btn" onClick={() => { if (!sections.length || window.confirm(tx('هيستبدل الأقسام الحالية بالقالب. متأكد؟'))) setAdding('tpl'); }}>{tx('قوالب جاهزة')}</button>
           </div>
           {adding === true && (
             <div className="chips" style={{ marginTop: 10 }}>
-              {Object.entries(TYPES).map(([k, t]) => <button type="button" key={k} className="chip" onClick={() => { const s = mk(k); setSections((a) => [...a, s]); setOpen(s.id); setAdding(false); }}>{t.i} {t.n}</button>)}
+              {Object.entries(TYPES).map(([k, t]) => <button type="button" key={k} className="chip" onClick={() => { const s = mk(k); setSections((a) => [...a, s]); setOpen(s.id); setAdding(false); }}>{t.i} {tx(t.n)}</button>)}
             </div>
           )}
           {adding === 'tpl' && (
             <div className="grid3" style={{ marginTop: 10 }}>
               {Object.entries(TEMPLATES).map(([k, t]) => (
-                <button type="button" key={k} className="card" style={{ textAlign: 'right', cursor: 'pointer' }} onClick={() => { setSections(t.make()); setOpen(null); setAdding(false); }}>
-                  <b>{t.n}</b><div className="mut">{t.d}</div>
+                <button type="button" key={k} className="card" style={{ textAlign: 'start', cursor: 'pointer' }} onClick={() => { setSections(t.make()); setOpen(null); setAdding(false); }}>
+                  <b>{tx(t.n)}</b><div className="mut">{tx(t.d)}</div>
                 </button>
               ))}
             </div>
           )}
-          {!sections.some((s) => s.type === 'order') && sections.length > 0 && <p className="mut" style={{ marginTop: 10 }}>ملاحظة: مفيش قسم «نموذج الطلب»، هيتضاف تلقائياً في آخر الصفحة.</p>}
+          {!sections.some((s) => s.type === 'order') && sections.length > 0 && <p className="mut" style={{ marginTop: 10 }}>{tx('ملاحظة: مفيش قسم «نموذج الطلب»، هيتضاف تلقائياً في آخر الصفحة.')}</p>}
         </div>
       )}
 
       {tab === 'design' && (
         <div className="card">
         <ThemePicker value={theme.tid} onPick={(t) => setTheme((old) => ({ ...old, ...lpFromTheme(t) }))} />
-          <h4 style={{ margin: '18px 0 8px' }}>تخصيص يدوي</h4>
+          <h4 style={{ margin: '18px 0 8px' }}>{tx('تخصيص يدوي')}</h4>
           <div className="chips" style={{ marginBottom: 12 }}>
             {THEMES.map(([n, v]) => <button type="button" key={n} className="chip" onClick={() => setTheme((t) => ({ ...t, ...v }))}><span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 6, background: v.primary, marginInlineEnd: 6 }} />{n}</button>)}
           </div>
           <div className="fgrid">
-            {[['primary', 'اللون الأساسي'], ['bg', 'لون الخلفية'], ['text', 'لون النص'], ['btn_text', 'لون نص الزر']].map(([k, l]) => (
+            {[['primary', tx('اللون الأساسي')], ['bg', tx('لون الخلفية')], ['text', tx('لون النص')], ['btn_text', tx('لون نص الزر')]].map(([k, l]) => (
               <Field key={k} l={l}><div className="row" style={{ marginBottom: 0 }}><input type="color" className="clr" value={theme[k]} onChange={(e) => th(k, e.target.value)} /><input className="in num" dir="ltr" style={{ maxWidth: 120 }} value={theme[k]} onChange={(e) => th(k, e.target.value)} /></div></Field>
             ))}
-            <Field l="الخط"><select className="in" value={theme.font || ''} onChange={(e) => th('font', e.target.value)}>{FONTS.map((f) => <option key={f[0]} value={f[0]}>{f[1]}</option>)}</select></Field>
-            <Field l="استدارة الحواف (px)"><input className="in num" type="number" min="0" max="40" value={theme.radius} onChange={(e) => th('radius', Number(e.target.value))} /></Field>
-            <Field l="عرض الصفحة (px)"><input className="in num" type="number" min="480" max="1000" value={theme.width} onChange={(e) => th('width', Number(e.target.value))} /></Field>
+            <Field l={tx('الخط')}><select className="in" value={theme.font || ''} onChange={(e) => th('font', e.target.value)}>{FONTS.map((f) => <option key={f[0]} value={f[0]}>{f[1]}</option>)}</select></Field>
+            <Field l={tx('استدارة الحواف (px)')}><input className="in num" type="number" min="0" max="40" value={theme.radius} onChange={(e) => th('radius', Number(e.target.value))} /></Field>
+            <Field l={tx('عرض الصفحة (px)')}><input className="in num" type="number" min="480" max="1000" value={theme.width} onChange={(e) => th('width', Number(e.target.value))} /></Field>
           </div>
         </div>
       )}
@@ -227,21 +230,21 @@ function Editor({ page, onSave, onBack, storeUrl, prods }) {
       {tab === 'extras' && (
         <div className="card">
           <div className="fgrid">
-            <Field l="شريط طلب ثابت أسفل الشاشة (Sticky)"><div className="tgrow"><Tog on={!!st.sticky_cta} set={(x) => setSt({ ...st, sticky_cta: x })} /><span>يظهر أثناء التمرير ويوصّل لنموذج الطلب</span></div></Field>
-            <Field l="نص الشريط الثابت"><input className="in" value={st.sticky_text || ''} onChange={(e) => setSt({ ...st, sticky_text: e.target.value })} placeholder="اطلب الآن" /></Field>
-            <Field l="رقم واتساب (زر عائم)" hint="بالصيغة الدولية، مثال: 201012345678"><input className="in num" dir="ltr" value={st.whatsapp || ''} onChange={(e) => setSt({ ...st, whatsapp: e.target.value })} /></Field>
+            <Field l={tx('شريط طلب ثابت أسفل الشاشة (Sticky)')}><div className="tgrow"><Tog on={!!st.sticky_cta} set={(x) => setSt({ ...st, sticky_cta: x })} /><span>{tx('يظهر أثناء التمرير ويوصّل لنموذج الطلب')}</span></div></Field>
+            <Field l={tx('نص الشريط الثابت')}><input className="in" value={st.sticky_text || ''} onChange={(e) => setSt({ ...st, sticky_text: e.target.value })} placeholder={tx('اطلب الآن')} /></Field>
+            <Field l={tx('رقم واتساب (زر عائم)')} hint={tx('بالصيغة الدولية، مثال: 201012345678')}><input className="in num" dir="ltr" value={st.whatsapp || ''} onChange={(e) => setSt({ ...st, whatsapp: e.target.value })} /></Field>
           </div>
-          <p className="mut" style={{ marginTop: 10 }}>تتبع البكسل (ViewContent / Purchase) شغّال تلقائياً بإعدادات «إعدادات البكسل» الخاصة بمتجرك.</p>
+          <p className="mut" style={{ marginTop: 10 }}>{tx('تتبع البكسل (ViewContent / Purchase) شغّال تلقائياً بإعدادات «إعدادات البكسل» الخاصة بمتجرك.')}</p>
         </div>
       )}
 
       {tab === 'seo' && (
         <div className="card">
           <div className="fgrid">
-            <Field l="عنوان الصفحة (Title)" full><input className="in" value={seo.title || ''} onChange={(e) => setSeo({ ...seo, title: e.target.value })} /></Field>
-            <Field l="الوصف (Description)" full><textarea className="in ta" rows={3} value={seo.description || ''} onChange={(e) => setSeo({ ...seo, description: e.target.value })} /></Field>
-            <Field l="صورة المشاركة (OG)" full><ImageInput value={seo.image || ''} onChange={(x) => setSeo({ ...seo, image: x })} folder="landing" /></Field>
-            <Field l="إخفاء من محركات البحث (noindex)"><div className="tgrow"><Tog on={!!seo.noindex} set={(x) => setSeo({ ...seo, noindex: x })} /></div></Field>
+            <Field l={tx('عنوان الصفحة (Title)')} full><input className="in" value={seo.title || ''} onChange={(e) => setSeo({ ...seo, title: e.target.value })} /></Field>
+            <Field l={tx('الوصف (Description)')} full><textarea className="in ta" rows={3} value={seo.description || ''} onChange={(e) => setSeo({ ...seo, description: e.target.value })} /></Field>
+            <Field l={tx('صورة المشاركة (OG)')} full><ImageInput value={seo.image || ''} onChange={(x) => setSeo({ ...seo, image: x })} folder="landing" /></Field>
+            <Field l={tx('إخفاء من محركات البحث (noindex)')}><div className="tgrow"><Tog on={!!seo.noindex} set={(x) => setSeo({ ...seo, noindex: x })} /></div></Field>
           </div>
         </div>
       )}
@@ -250,6 +253,7 @@ function Editor({ page, onSave, onBack, storeUrl, prods }) {
 }
 
 export function LandingScreen() {
+  const tx = useT();
    const { storeUrl, say, uid } = useDash();
   const t = useTable('store_funnels', { order: 'created_at' });
   const prods = useProducts();
@@ -272,11 +276,11 @@ export function LandingScreen() {
   const duplicate = async (r) => {
     const sl = `${r.slug}-copy-${uid8().slice(0, 3)}`;
     const row = await t.insert({
-      name: `${r.name} (نسخة)`, slug: sl, product_id: r.product_id, enabled: false, bullets: r.bullets || [], countdown_minutes: r.countdown_minutes || 0,
+      name: tx('{1} (نسخة)', [r.name]), slug: sl, product_id: r.product_id, enabled: false, bullets: r.bullets || [], countdown_minutes: r.countdown_minutes || 0,
       cta_text: r.cta_text, video_url: r.video_url, headline: r.headline, subheadline: r.subheadline,
       sections: (r.sections || []).map((s) => ({ ...s, id: uid8() })), theme: r.theme || {}, seo: r.seo || {}, settings: r.settings || {},
     });
-    if (row) say('تم نسخ الصفحة (مخفية، انشرها بعد التعديل)');
+    if (row) say(tx('تم نسخ الصفحة (مخفية، انشرها بعد التعديل)'));
   };
 
   if (t.loading) return <Spin />;
@@ -288,7 +292,7 @@ export function LandingScreen() {
         key={page.id} page={page} storeUrl={storeUrl} prods={prods} onBack={() => setEdit(null)}
         onSave={async (patch) => {
           const clash = t.rows.find((r) => r.slug === patch.slug && r.id !== page.id);
-          if (clash) { say('الرابط ده مستخدم في صفحة تانية'); return false; }
+          if (clash) { say(tx('الرابط ده مستخدم في صفحة تانية')); return false; }
           return !!(await t.update(page.id, patch));
         }}
       />
@@ -296,8 +300,8 @@ export function LandingScreen() {
   }
 
   const create = async () => {
-    if (nm.trim().length < 2) return say('اكتب اسماً للصفحة');
-    if (!pid) return say('اختر المنتج');
+    if (nm.trim().length < 2) return say(tx('اكتب اسماً للصفحة'));
+    if (!pid) return say(tx('اختر المنتج'));
     let sl = slugify(nm) || `lp-${uid8()}`;
     if (t.rows.some((r) => r.slug === sl)) sl = `${sl}-${uid8().slice(0, 3)}`;
     const row = await t.insert({ name: nm.trim(), slug: sl, product_id: pid, enabled: true, bullets: [], countdown_minutes: 0, sections: TEMPLATES[tpl].make(), theme: THEME_DEF, seo: {}, settings: { sticky_cta: true } });
@@ -306,49 +310,49 @@ export function LandingScreen() {
 
   return (
     <>
-      <PageHead title="منشئ صفحات الهبوط" sub="ابنِ صفحة هبوط احترافية بالأقسام: غلاف، فيديو، مميزات، آراء، ضمان، أسئلة، عدّاد ونموذج طلب.">
-        <button type="button" className="btn p" onClick={() => setCreating(!creating)}>+ صفحة جديدة</button>
+      <PageHead title={tx('منشئ صفحات الهبوط')} sub={tx('ابنِ صفحة هبوط احترافية بالأقسام: غلاف، فيديو، مميزات، آراء، ضمان، أسئلة، عدّاد ونموذج طلب.')}>
+        <button type="button" className="btn p" onClick={() => setCreating(!creating)}>{tx('+ صفحة جديدة')}</button>
       </PageHead>
       {creating && (
         <div className="card">
           <div className="fgrid">
-            <Field l="اسم الصفحة"><input className="in" value={nm} onChange={(e) => setNm(e.target.value)} /></Field>
-            <Field l="المنتج">
+            <Field l={tx('اسم الصفحة')}><input className="in" value={nm} onChange={(e) => setNm(e.target.value)} /></Field>
+            <Field l={tx('المنتج')}>
               <select className="in" value={pid} onChange={(e) => setPid(e.target.value)}>
-                <option value="">— اختر المنتج —</option>
+                <option value="">{tx('— اختر المنتج —')}</option>
                 {prods.rows.map((p) => <option key={p.id} value={String(p.id)}>{p.title}</option>)}
               </select>
             </Field>
           </div>
           <div className="grid3" style={{ margin: '10px 0' }}>
             {Object.entries(TEMPLATES).map(([k, x]) => (
-              <button type="button" key={k} className="card" onClick={() => setTpl(k)} style={{ textAlign: 'right', cursor: 'pointer', borderColor: tpl === k ? 'var(--brand, #6B8E23)' : undefined, borderWidth: tpl === k ? 2 : 1 }}>
-                <b>{x.n}</b><div className="mut">{x.d}</div>
+              <button type="button" key={k} className="card" onClick={() => setTpl(k)} style={{ textAlign: 'start', cursor: 'pointer', borderColor: tpl === k ? 'var(--brand, #6B8E23)' : undefined, borderWidth: tpl === k ? 2 : 1 }}>
+                <b>{tx(x.n)}</b><div className="mut">{tx(x.d)}</div>
               </button>
             ))}
           </div>
-          <button type="button" className="btn p" onClick={create}>إنشاء وفتح المحرّر</button>
+          <button type="button" className="btn p" onClick={create}>{tx('إنشاء وفتح المحرّر')}</button>
         </div>
       )}
       <div className="card">
-        {t.rows.length === 0 ? <Empty icon="🚀" t="لا توجد صفحات هبوط بعد" d="اضغط «صفحة جديدة» واختر قالباً" /> : (
+        {t.rows.length === 0 ? <Empty icon="🚀" t={tx('لا توجد صفحات هبوط بعد')} d={tx('اضغط «صفحة جديدة» واختر قالباً')} /> : (
           <div className="tw"><table className="tbl">
-            <thead><tr><th>الصفحة</th><th>الرابط</th><th>الأقسام</th><th>المشاهدات</th><th>الطلبات</th><th>التحويل</th><th>الحالة</th><th /></tr></thead>
+            <thead><tr><th>{tx('الصفحة')}</th><th>{tx('الرابط')}</th><th>{tx('الأقسام')}</th><th>{tx('المشاهدات')}</th><th>{tx('الطلبات')}</th><th>{tx('التحويل')}</th><th>{tx('الحالة')}</th><th /></tr></thead>
             <tbody>
               {t.rows.map((r) => (
                 <tr key={r.id}>
                   <td><b>{r.name}</b></td>
                   <td><a className="num" dir="ltr" href={`${storeUrl}/f/${r.slug}`} target="_blank" rel="noreferrer">/f/{r.slug}</a></td>
-                  <td className="num">{Array.isArray(r.sections) && r.sections.length ? r.sections.length : 'قديمة'}</td>
+                  <td className="num">{Array.isArray(r.sections) && r.sections.length ? r.sections.length : tx('قديمة')}</td>
                   <td className="num">{r.views || 0}</td>
                   <td className="num">{orderCounts[r.slug] || 0}</td>
                   <td className="num">{r.views > 0 ? `${(((orderCounts[r.slug] || 0) / r.views) * 100).toFixed(1)}%` : '—'}</td>
-                  <td>{r.enabled === false ? 'مخفية' : 'منشورة'}</td>
+                  <td>{r.enabled === false ? tx('مخفية') : tx('منشورة')}</td>
                   <td>
-                    <button type="button" className="btn sm p" onClick={() => setEdit(r.id)}>تعديل</button>{' '}
-                    <button type="button" className="btn sm" onClick={async () => { await t.update(r.id, { enabled: r.enabled === false }); }}>{r.enabled === false ? 'نشر' : 'إخفاء'}</button>{' '}
-                    <button type="button" className="btn sm" onClick={() => duplicate(r)}>نسخ</button>{' '}
-                    <button type="button" className="btn sm dng" onClick={async () => { if (window.confirm('حذف الصفحة نهائياً؟')) await t.remove(r.id); }}>حذف</button>
+                    <button type="button" className="btn sm p" onClick={() => setEdit(r.id)}>{tx('تعديل')}</button>{' '}
+                    <button type="button" className="btn sm" onClick={async () => { await t.update(r.id, { enabled: r.enabled === false }); }}>{r.enabled === false ? tx('نشر') : tx('إخفاء')}</button>{' '}
+                    <button type="button" className="btn sm" onClick={() => duplicate(r)}>{tx('نسخ')}</button>{' '}
+                    <button type="button" className="btn sm dng" onClick={async () => { if (window.confirm(tx('حذف الصفحة نهائياً؟'))) await t.remove(r.id); }}>{tx('حذف')}</button>
                   </td>
                 </tr>
               ))}

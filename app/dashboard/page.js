@@ -217,7 +217,7 @@ export default function MerchantDashboard() {
   const ctx = useMemo(() => ({
     uid, authId, email, isAdmin, store, slug, storeUrl, origin, cfg, saveCfg, say, go, tab,
     reloadStore: () => loadStore(uid),
-    cur: cfg.currency || tx('ج.م'),
+    cur: tx(cfg.currency || 'ج.م'),
   }), [uid, authId, email, isAdmin, store, slug, storeUrl, origin, cfg, saveCfg, say, go, tab, loadStore]);
 
   const createStore = async () => {
