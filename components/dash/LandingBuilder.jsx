@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '../I18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Field, Tog, useDash } from './ui';
 import ThemePicker from './ThemePicker';
@@ -45,6 +46,7 @@ const CSS = `
 `;
 
 export default function LandingBuilder({ page, storeUrl, sections, setSections, theme, setTheme, st, setSt, onSave, onClose }) {
+  const tx = useT();
   const { say } = useDash();
   const [tab, setTab] = useState('sections');
   const [sel, setSel] = useState('');
@@ -125,7 +127,7 @@ export default function LandingBuilder({ page, storeUrl, sections, setSections, 
     setBusy(false);
     if (ok !== false) { saved.current = snap(); setNonce((n) => n + 1); ready.current = false; }
   };
-  const close = () => { if (dirty && !window.confirm('فيه تعديلات لسه ما اتحفظتش. تقفل من غير حفظ؟')) return; onClose(); };
+  const close = () => { if (dirty && !window.confirm(tx('فيه تعديلات لسه ما اتحفظتش. تقفل من غير حفظ؟'))) return; onClose(); };
 
   const slug = page.slug;
   const src = `${storeUrl}/f/${slug}?builder=1`;
@@ -136,37 +138,37 @@ export default function LandingBuilder({ page, storeUrl, sections, setSections, 
     <div className="lpb" dir="rtl">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <div className="lpb-top">
-        <button type="button" className="btn sm" onClick={close}>✕ إغلاق</button>
+        <button type="button" className="btn sm" onClick={close}>{tx('✕ إغلاق')}</button>
         <b>{page.name}</b>
-        {dirty ? <span className="mut">• تعديلات غير محفوظة</span> : <span className="mut">✓ محفوظ</span>}
+        {dirty ? <span className="mut">{tx('• تعديلات غير محفوظة')}</span> : <span className="mut">{tx('✓ محفوظ')}</span>}
         <span className="lpb-sp" />
-        <button type="button" className="btn sm" onClick={undo} disabled={!h.past.length} title="تراجع (Ctrl+Z)">↶</button>
-        <button type="button" className="btn sm" onClick={redo} disabled={!h.future.length} title="إعادة (Ctrl+Shift+Z)">↷</button>
+        <button type="button" className="btn sm" onClick={undo} disabled={!h.past.length} title={tx('تراجع (Ctrl+Z)')}>↶</button>
+        <button type="button" className="btn sm" onClick={redo} disabled={!h.future.length} title={tx('إعادة (Ctrl+Shift+Z)')}>↷</button>
         {DEVICES.map(([k, ic]) => <button type="button" key={k} className={`btn sm ${dev === k ? 'p' : ''}`} onClick={() => setDev(k)}>{ic}</button>)}
-        <a className="btn sm" href={`${storeUrl}/f/${slug}`} target="_blank" rel="noreferrer">فتح الصفحة ↗</a>
-        <button type="button" className="btn p" disabled={busy} onClick={save}>{busy ? '...' : 'حفظ'}</button>
+        <a className="btn sm" href={`${storeUrl}/f/${slug}`} target="_blank" rel="noreferrer">{tx('فتح الصفحة ↗')}</a>
+        <button type="button" className="btn p" disabled={busy} onClick={save}>{busy ? '...' : tx('حفظ')}</button>
       </div>
 
       <div className="lpb-main">
         <div className="lpb-side">
           {!cur && (
             <div className="lpb-tabs">
-              {[['sections', 'الأقسام'], ['design', 'التصميم'], ['settings', 'إعدادات']].map(([k, l]) => <button type="button" key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
+              {[['sections', tx('الأقسام')], ['design', tx('التصميم')], ['settings', tx('إعدادات')]].map(([k, l]) => <button type="button" key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
             </div>
           )}
           {cur && (
             <div className="lpb-tabs">
-              <button type="button" onClick={() => setSel('')}>← الأقسام</button>
-              <button type="button" className={sub === 'content' ? 'on' : ''} onClick={() => setSub('content')}>المحتوى</button>
-              <button type="button" className={sub === 'style' ? 'on' : ''} onClick={() => setSub('style')}>الشكل</button>
+              <button type="button" onClick={() => setSel('')}>{tx('← الأقسام')}</button>
+              <button type="button" className={sub === 'content' ? 'on' : ''} onClick={() => setSub('content')}>{tx('المحتوى')}</button>
+              <button type="button" className={sub === 'style' ? 'on' : ''} onClick={() => setSub('style')}>{tx('الشكل')}</button>
             </div>
           )}
 
           <div className="lpb-body">
             {!cur && tab === 'sections' && (
               <>
-                <button type="button" className="btn p" style={{ width: '100%', marginBottom: 10 }} onClick={() => setLib(true)}>+ إضافة قسم</button>
-                {sections.length === 0 && <p className="mut">مفيش أقسام. اضغط «إضافة قسم».</p>}
+                <button type="button" className="btn p" style={{ width: '100%', marginBottom: 10 }} onClick={() => setLib(true)}>{tx('+ إضافة قسم')}</button>
+                {sections.length === 0 && <p className="mut">{tx('مفيش أقسام. اضغط «إضافة قسم».')}</p>}
                 {sections.map((s, i) => (
                   <div
                     key={s.id} className={`lpb-row ${sel === s.id ? 'on' : ''} ${s.on === false ? 'off' : ''} ${over === i ? 'ov' : ''}`}
@@ -174,19 +176,19 @@ export default function LandingBuilder({ page, storeUrl, sections, setSections, 
                     onDragLeave={() => setOver(-1)} onDrop={() => { move(drag.current, i); setOver(-1); drag.current = -1; }}
                     onClick={() => { setSel(s.id); setSub('content'); }}
                   >
-                    <span className="gr" title="اسحب للترتيب">⋮⋮</span>
+                    <span className="gr" title={tx('اسحب للترتيب')}>⋮⋮</span>
                     <span>{SECTION_DEFS[s.type]?.i}</span>
                     <b>{SECTION_DEFS[s.type]?.n || s.type}</b>
                     <span className="lpb-mini" onClick={(e) => e.stopPropagation()}>
-                      <button type="button" className="btn sm" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label="لأعلى">↑</button>
-                      <button type="button" className="btn sm" onClick={() => move(i, i + 1)} disabled={i === sections.length - 1} aria-label="لأسفل">↓</button>
-                      <button type="button" className="btn sm" onClick={() => upd({ ...s, on: s.on === false })} title={s.on === false ? 'إظهار' : 'إخفاء'}>{s.on === false ? '🙈' : '👁'}</button>
-                      <button type="button" className="btn sm" onClick={() => dup(i)} title="نسخ">⧉</button>
-                      <button type="button" className="btn sm dng" onClick={() => del(i)} title="حذف">🗑</button>
+                      <button type="button" className="btn sm" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label={tx('لأعلى')}>↑</button>
+                      <button type="button" className="btn sm" onClick={() => move(i, i + 1)} disabled={i === sections.length - 1} aria-label={tx('لأسفل')}>↓</button>
+                      <button type="button" className="btn sm" onClick={() => upd({ ...s, on: s.on === false })} title={s.on === false ? tx('إظهار') : tx('إخفاء')}>{s.on === false ? '🙈' : '👁'}</button>
+                      <button type="button" className="btn sm" onClick={() => dup(i)} title={tx('نسخ')}>⧉</button>
+                      <button type="button" className="btn sm dng" onClick={() => del(i)} title={tx('حذف')}>🗑</button>
                     </span>
                   </div>
                 ))}
-                {!sections.some((s) => s.type === 'order') && sections.length > 0 && <p className="mut">مفيش «نموذج الطلب»، هيتضاف تلقائياً في آخر الصفحة.</p>}
+                {!sections.some((s) => s.type === 'order') && sections.length > 0 && <p className="mut">{tx('مفيش «نموذج الطلب»، هيتضاف تلقائياً في آخر الصفحة.')}</p>}
               </>
             )}
 
@@ -201,24 +203,24 @@ export default function LandingBuilder({ page, storeUrl, sections, setSections, 
             {!cur && tab === 'design' && (
               <>
                 <ThemePicker value={theme.tid} onPick={(t) => setTheme((old) => ({ ...old, ...lpFromTheme(t) }))} />
-                <h4 style={{ margin: '18px 0 8px' }}>تخصيص يدوي</h4>
+                <h4 style={{ margin: '18px 0 8px' }}>{tx('تخصيص يدوي')}</h4>
                 <div className="fgrid">
-                  {[['primary', 'اللون الأساسي'], ['bg', 'لون الخلفية'], ['text', 'لون النص'], ['btn_text', 'لون نص الزر']].map(([k, l]) => (
+                  {[['primary', tx('اللون الأساسي')], ['bg', tx('لون الخلفية')], ['text', tx('لون النص')], ['btn_text', tx('لون نص الزر')]].map(([k, l]) => (
                     <Field key={k} l={l} full><div className="row" style={{ marginBottom: 0 }}><input type="color" className="clr" value={theme[k]} onChange={(e) => th(k, e.target.value)} /><input className="in num" dir="ltr" style={{ maxWidth: 120 }} value={theme[k]} onChange={(e) => th(k, e.target.value)} /></div></Field>
                   ))}
-                  <Field l="الخط" full><select className="in" value={theme.font || ''} onChange={(e) => th('font', e.target.value)}>{FONTS.map((f) => <option key={f[0]} value={f[0]}>{f[1]}</option>)}</select></Field>
-                  <Field l="استدارة الحواف (px)"><input className="in num" type="number" min="0" max="40" value={theme.radius} onChange={(e) => th('radius', Number(e.target.value))} /></Field>
-                  <Field l="عرض الصفحة (px)"><input className="in num" type="number" min="480" max="1000" value={theme.width} onChange={(e) => th('width', Number(e.target.value))} /></Field>
+                  <Field l={tx('الخط')} full><select className="in" value={theme.font || ''} onChange={(e) => th('font', e.target.value)}>{FONTS.map((f) => <option key={f[0]} value={f[0]}>{f[1]}</option>)}</select></Field>
+                  <Field l={tx('استدارة الحواف (px)')}><input className="in num" type="number" min="0" max="40" value={theme.radius} onChange={(e) => th('radius', Number(e.target.value))} /></Field>
+                  <Field l={tx('عرض الصفحة (px)')}><input className="in num" type="number" min="480" max="1000" value={theme.width} onChange={(e) => th('width', Number(e.target.value))} /></Field>
                 </div>
               </>
             )}
 
             {!cur && tab === 'settings' && (
               <div className="fgrid">
-                <Field l="شريط طلب ثابت أسفل الشاشة" full><div className="tgrow"><Tog on={!!st.sticky_cta} set={(x) => setSt({ ...st, sticky_cta: x })} /><span>يظهر أثناء التمرير</span></div></Field>
-                <Field l="نص الشريط الثابت" full><input className="in" value={st.sticky_text || ''} onChange={(e) => setSt({ ...st, sticky_text: e.target.value })} placeholder="اطلب الآن" /></Field>
-                <Field l="رقم واتساب (زر عائم)" hint="بالصيغة الدولية، مثال: 201012345678" full><input className="in num" dir="ltr" value={st.whatsapp || ''} onChange={(e) => setSt({ ...st, whatsapp: e.target.value })} /></Field>
-                <p className="mut" style={{ gridColumn: '1/-1' }}>اسم الصفحة والرابط والمنتج والسيو بتتعدل من الشاشة الرئيسية بعد إغلاق المحرر.</p>
+                <Field l={tx('شريط طلب ثابت أسفل الشاشة')} full><div className="tgrow"><Tog on={!!st.sticky_cta} set={(x) => setSt({ ...st, sticky_cta: x })} /><span>{tx('يظهر أثناء التمرير')}</span></div></Field>
+                <Field l={tx('نص الشريط الثابت')} full><input className="in" value={st.sticky_text || ''} onChange={(e) => setSt({ ...st, sticky_text: e.target.value })} placeholder={tx('اطلب الآن')} /></Field>
+                <Field l={tx('رقم واتساب (زر عائم)')} hint={tx('بالصيغة الدولية، مثال: 201012345678')} full><input className="in num" dir="ltr" value={st.whatsapp || ''} onChange={(e) => setSt({ ...st, whatsapp: e.target.value })} /></Field>
+                <p className="mut" style={{ gridColumn: '1/-1' }}>{tx('اسم الصفحة والرابط والمنتج والسيو بتتعدل من الشاشة الرئيسية بعد إغلاق المحرر.')}</p>
               </div>
             )}
           </div>
@@ -226,11 +228,11 @@ export default function LandingBuilder({ page, storeUrl, sections, setSections, 
 
         <div className="lpb-stage">
           <div className="lpb-frame" style={{ width: w ? `${w}px` : '100%', maxWidth: '100%' }}>
-            <iframe key={nonce} ref={frame} src={src} title="معاينة" />
+            <iframe key={nonce} ref={frame} src={src} title={tx('معاينة')} />
           </div>
         </div>
       </div>
-      {page.enabled === false && <div className="mut" style={{ padding: '6px 14px', background: 'var(--s)', borderTop: '1px solid var(--ln)' }}>⚠️ الصفحة «مخفية»، والمعاينة ممكن تظهر 404. فعّل «الصفحة منشورة» واحفظ عشان تظهر المعاينة.</div>}
+      {page.enabled === false && <div className="mut" style={{ padding: '6px 14px', background: 'var(--s)', borderTop: '1px solid var(--ln)' }}>{tx('⚠️ الصفحة «مخفية»، والمعاينة ممكن تظهر 404. فعّل «الصفحة منشورة» واحفظ عشان تظهر المعاينة.')}</div>}
       {lib && <Library onPick={add} onClose={() => setLib(false)} />}
     </div>
   );

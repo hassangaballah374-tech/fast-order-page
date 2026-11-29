@@ -14,7 +14,7 @@ export const Modal = ({ t, x, children, wide, foot }) => {
   return (
   <div className="ov" onClick={x}>
     <div className={'mod' + (wide ? ' wide' : '')} onClick={(e) => e.stopPropagation()}>
-      <div className="mh"><b>{t}</b><button type="button" className="btn sm" onClick={x}>{tx('إغلاق')}</button></div>
+      <div className="mh"><b>{tz(tx, t)}</b><button type="button" className="btn sm" onClick={x}>{tx('إغلاق')}</button></div>
       <div className="mb">{children}</div>
       {foot && <div className="mf">{foot}</div>}
     </div>
@@ -22,46 +22,61 @@ export const Modal = ({ t, x, children, wide, foot }) => {
 );
 };
 
-export const Field = ({ l, hint, children, full }) => (
-  <label className={'fld' + (full ? ' full' : '')}>
-    {l && <span>{l}</span>}
-    {children}
-    {hint && <em className="hint">{hint}</em>}
-  </label>
-);
+/* أي نص نصي ممرَّر للمكونات دي بيتترجم تلقائياً (لو ملهوش ترجمة بيفضل زي ما هو) */
+const tz = (tx, v) => (typeof v === 'string' ? tx(v) : v);
 
-export const PageHead = ({ title, sub, children }) => (
-  <div className="phd">
-    <h1>{title}{sub ? <small>{sub}</small> : null}</h1>
-    <div className="phr">{children}</div>
-  </div>
-);
+export const Field = ({ l, hint, children, full }) => {
+  const tx = useT();
+  return (
+    <label className={'fld' + (full ? ' full' : '')}>
+      {l && <span>{tz(tx, l)}</span>}
+      {children}
+      {hint && <em className="hint">{tz(tx, hint)}</em>}
+    </label>
+  );
+};
 
-export const Empty = ({ icon = '📭', t, d, children }) => (
-  <div className="empty"><span>{icon}</span><b>{t}</b>{d && <p>{d}</p>}{children}</div>
-);
+export const PageHead = ({ title, sub, children }) => {
+  const tx = useT();
+  return (
+    <div className="phd">
+      <h1>{tz(tx, title)}{sub ? <small>{tz(tx, sub)}</small> : null}</h1>
+      <div className="phr">{children}</div>
+    </div>
+  );
+};
 
-export const Badge = ({ c = '#718096', children }) => (
-  <span className="bdg" style={{ color: c, background: `color-mix(in srgb, ${c} 14%, transparent)` }}>{children}</span>
-);
+export const Empty = ({ icon = '📭', t, d, children }) => {
+  const tx = useT();
+  return <div className="empty"><span>{icon}</span><b>{tz(tx, t)}</b>{d && <p>{tz(tx, d)}</p>}{children}</div>;
+};
 
-export const Stat = ({ label, value, hint, color, children }) => (
-  <div className="card kpi">
-    <small>{label}</small>
-    <b style={color ? { color } : undefined}>{value}</b>
-    {hint && <em className="hint">{hint}</em>}
-    {children}
-  </div>
-);
+export const Badge = ({ c = '#718096', children }) => {
+  const tx = useT();
+  return <span className="bdg" style={{ color: c, background: `color-mix(in srgb, ${c} 14%, transparent)` }}>{tz(tx, children)}</span>;
+};
+
+export const Stat = ({ label, value, hint, color, children }) => {
+  const tx = useT();
+  return (
+    <div className="card kpi">
+      <small>{tz(tx, label)}</small>
+      <b style={color ? { color } : undefined}>{value}</b>
+      {hint && <em className="hint">{tz(tx, hint)}</em>}
+      {children}
+    </div>
+  );
+};
 
 export const Spin = () => <div className="spin" aria-label="loading" />;
 
 export function Tabs({ tabs, value, onChange }) {
+  const tx = useT();
   return (
     <div className="tabs" role="tablist">
       {tabs.map(([k, t, n]) => (
         <button key={k} type="button" role="tab" aria-selected={value === k} className={'tb' + (value === k ? ' act' : '')} onClick={() => onChange(k)}>
-          {t}{n !== undefined && n !== null ? <em>{n}</em> : null}
+          {tz(tx, t)}{n !== undefined && n !== null ? <em>{n}</em> : null}
         </button>
       ))}
     </div>

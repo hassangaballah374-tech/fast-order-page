@@ -1,4 +1,5 @@
 'use client';
+import { trNow } from '../../lib/i18n';
 import { useT } from '../I18n';
 import React, { useMemo, useState } from 'react';
 import { useDash, Badge } from './ui';
@@ -178,6 +179,6 @@ export function downloadCsvFile(name, text) {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-export const fdate = (d) => (d ? new Date(d).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }) : '');
-export const fday = (d) => (d ? new Date(d).toLocaleDateString('ar-EG', { dateStyle: 'medium' }) : '');
+export const fdate = (d) => (d ? new Date(d).toLocaleString(trNow('ar-EG'), { dateStyle: 'medium', timeStyle: 'short' }) : '');
+export const fday = (d) => (d ? new Date(d).toLocaleDateString(trNow('ar-EG'), { dateStyle: 'medium' }) : '');
 export const mkMoney = (cur) => (n) => money(n, cur);
