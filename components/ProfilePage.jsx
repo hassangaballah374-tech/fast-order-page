@@ -1,4 +1,5 @@
 'use client';
+import { useT, useLang } from './I18n';
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../lib/supabase';
@@ -38,6 +39,8 @@ const CSS = `
    self: التاجر نفسه (الإيميل بيتغيّر برابط تأكيد)
    admin: الأدمن بيعدّل أي تاجر (uid) والإيميل بيتغيّر مباشرة */
 export default function ProfilePage({ uid, mode = 'self' }) {
+  const tx = useT();
+  const isEn = useLang().isEn;
   const router = useRouter();
   const [fromDash, setFromDash] = useState(false);
   useEffect(() => { try { setFromDash(new URLSearchParams(window.location.search).get('from') === 'dashboard'); } catch { /* تجاهل */ } }, []);
@@ -58,7 +61,7 @@ export default function ProfilePage({ uid, mode = 'self' }) {
       if (!sess?.session) { router.replace('/register'); return; }
       const r = await api('/api/dashboard/profile', { action: 'get', uid });
       if (off) return;
-      if (!r.ok) { setMsg({ k: 'err', t: r.error || 'تعذر تحميل البيانات' }); setF({ store: '', name: '', phone: '', email: '', photo: '' }); return; }
+      if (!r.ok) { setMsg({ k: 'err', t: r.error || tx('تعذر تحميل البيانات') }); setF({ store: '', name: '', phone: '', email: '', photo: '' }); return; }
       setF({ store: r.profile.store_name, name: r.profile.owner_name, phone: r.profile.phone, email: r.email, photo: r.photo });
       setOrig(r.email);
       setMeta({ store: r.profile.store_name, slug: r.profile.store_slug, plan: r.profile.plan_type, since: r.profile.created_at, last: r.last_sign_in_at });
@@ -70,14 +73,14 @@ export default function ProfilePage({ uid, mode = 'self' }) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!/^image\//.test(file.type)) { setMsg({ k: 'err', t: 'اختار ملف صورة' }); return; }
+    if (!/^image\//.test(file.type)) { setMsg({ k: 'err', t: tx('اختار ملف صورة') }); return; }
     setBusy(true);
     try {
       const { data } = await supabase.auth.getUser();
       const up = await uploadAsset(data?.user?.id || uid, file, 'profile');
       setF((p) => ({ ...p, photo: up.url }));
       setMsg(null);
-    } catch (ex) { setMsg({ k: 'err', t: ex.message || 'تعذر رفع الصورة' }); }
+    } catch (ex) { setMsg({ k: 'err', t: ex.message || tx('تعذر رفع الصورة') }); }
     setBusy(false);
   };
 
@@ -88,16 +91,16 @@ export default function ProfilePage({ uid, mode = 'self' }) {
     payload.photo = f.photo;
     if (mode === 'admin') payload.email = f.email;
     const r = await api('/api/dashboard/profile', payload);
-    if (!r.ok) { setBusy(false); setMsg({ k: 'err', t: r.error || 'تعذر الحفظ' }); return; }
-    let note = 'تم حفظ البيانات';
+    if (!r.ok) { setBusy(false); setMsg({ k: 'err', t: r.error || tx('تعذر الحفظ') }); return; }
+    let note = tx('تم حفظ البيانات');
     if (mode === 'self') {
       const em = f.email.trim().toLowerCase();
       if (em && em !== orig.toLowerCase()) {
         const { error } = await supabase.auth.updateUser({ email: em });
-        note = error ? `اتحفظت باقي البيانات، لكن تغيير الإيميل فشل: ${error.message}` : 'اتحفظت البيانات. بعتنا رابط تأكيد على الإيميل الجديد، وهيتغيّر بعد ما تضغط عليه.';
+        note = error ? tx('اتحفظت باقي البيانات، لكن تغيير الإيميل فشل: {1}', [error.message]) : tx('اتحفظت البيانات. بعتنا رابط تأكيد على الإيميل الجديد، وهيتغيّر بعد ما تضغط عليه.');
         if (error) { setBusy(false); setMsg({ k: 'err', t: note }); return; }
       }
-    } else if (r.emailChanged) { setOrig(f.email.trim().toLowerCase()); note = 'تم حفظ البيانات وتغيير الإيميل'; }
+    } else if (r.emailChanged) { setOrig(f.email.trim().toLowerCase()); note = tx('تم حفظ البيانات وتغيير الإيميل'); }
     setBusy(false);
     setMsg({ k: 'ok', t: note });
   };
@@ -105,44 +108,44 @@ export default function ProfilePage({ uid, mode = 'self' }) {
   const initial = (f?.store || f?.name || 'S').trim().charAt(0).toUpperCase();
   const pic = f?.photo || '';
   return (
-    <div className={'pfp' + (dark ? ' dk' : '')} dir="rtl">
+    <div className={'pfp' + (dark ? ' dk' : '')} dir={isEn ? 'ltr' : 'rtl'}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <div className="pfp-top">
-        <button type="button" className="pfp-btn" onClick={back}>{mode === 'admin' && !fromDash ? '← رجوع للأدمن' : '← رجوع للوحة التحكم'}</button>
-        <b>{mode === 'admin' ? 'بيانات التاجر' : 'صفحتي الشخصية'}</b>
-        {mode === 'self' ? <button type="button" className="pfp-btn" onClick={() => spikeLogout(router)}>خروج</button> : <span />}
+        <button type="button" className="pfp-btn" onClick={back}>{mode === 'admin' && !fromDash ? tx('← رجوع للأدمن') : tx('← رجوع للوحة التحكم')}</button>
+        <b>{mode === 'admin' ? tx('بيانات التاجر') : tx('صفحتي الشخصية')}</b>
+        {mode === 'self' ? <button type="button" className="pfp-btn" onClick={() => spikeLogout(router)}>{tx('خروج')}</button> : <span />}
       </div>
-      {!f ? <div className="pfp-wrap">جاري التحميل...</div> : (
+      {!f ? <div className="pfp-wrap">{tx('جاري التحميل...')}</div> : (
         <div className="pfp-wrap">
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={upload} />
           <div className="pfp-hero">
             <div className="pfp-pic">{pic ? <img src={pic} alt="" /> : initial}</div>
             <div style={{ flex: 1, minWidth: 180 }}>
-              <h1>{f.store || 'التاجر'}</h1>
-              <small>{meta.slug ? `رابط المتجر: ${meta.slug}` : ''}</small>
+              <h1>{f.store || tx('التاجر')}</h1>
+              <small>{meta.slug ? tx('رابط المتجر: {1}', [meta.slug]) : ''}</small>
               <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
-                <button type="button" className="pfp-btn" disabled={busy} onClick={() => fileRef.current?.click()}>{f.photo ? 'تغيير الصورة' : 'رفع صورة'}</button>
-                {f.photo && <button type="button" className="pfp-btn" disabled={busy} onClick={() => setF({ ...f, photo: '' })}>حذف الصورة</button>}
+                <button type="button" className="pfp-btn" disabled={busy} onClick={() => fileRef.current?.click()}>{f.photo ? tx('تغيير الصورة') : tx('رفع صورة')}</button>
+                {f.photo && <button type="button" className="pfp-btn" disabled={busy} onClick={() => setF({ ...f, photo: '' })}>{tx('حذف الصورة')}</button>}
               </div>
             </div>
           </div>
           <div className="pfp-card">
-            <label className="pfp-l">اسم المتجر<input className="pfp-in" value={f.store} maxLength={60} onChange={(e) => setF({ ...f, store: e.target.value })} /></label>
+            <label className="pfp-l">{tx('اسم المتجر')}<input className="pfp-in" value={f.store} maxLength={60} onChange={(e) => setF({ ...f, store: e.target.value })} /></label>
             <div className="pfp-grid">
-              <label className="pfp-l">اسم صاحب الحساب<input className="pfp-in" value={f.name} maxLength={80} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-              <label className="pfp-l">رقم الموبايل<input className="pfp-in" dir="ltr" inputMode="tel" value={f.phone} placeholder="01xxxxxxxxx" onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
+              <label className="pfp-l">{tx('اسم صاحب الحساب')}<input className="pfp-in" value={f.name} maxLength={80} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+              <label className="pfp-l">{tx('رقم الموبايل')}<input className="pfp-in" dir="ltr" inputMode="tel" value={f.phone} placeholder="01xxxxxxxxx" onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
             </div>
-            <label className="pfp-l">الإيميل<input className="pfp-in" dir="ltr" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
-            {mode === 'self' && <div className="pfp-meta">تغيير الإيميل بيحتاج تأكيد: هنبعت رابط على الإيميل الجديد، وبيفضل القديم شغّال لحد ما تأكد.</div>}
+            <label className="pfp-l">{tx('الإيميل')}<input className="pfp-in" dir="ltr" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+            {mode === 'self' && <div className="pfp-meta">{tx('تغيير الإيميل بيحتاج تأكيد: هنبعت رابط على الإيميل الجديد، وبيفضل القديم شغّال لحد ما تأكد.')}</div>}
             <div className="pfp-meta">
-              الباقة: {meta.plan || '—'}
-              {meta.since ? <> · تاريخ الانضمام: {new Date(meta.since).toLocaleDateString('ar-EG')}</> : null}
-              {mode === 'admin' && meta.last ? <> · آخر دخول: {new Date(meta.last).toLocaleString('ar-EG')}</> : null}
+              {tx('الباقة:')} {meta.plan || '—'}
+              {meta.since ? <> {tx('· تاريخ الانضمام: {1}', [new Date(meta.since).toLocaleDateString('ar-EG')])}</> : null}
+              {mode === 'admin' && meta.last ? <> {tx('· آخر دخول: {1}', [new Date(meta.last).toLocaleString('ar-EG')])}</> : null}
             </div>
             {msg && <div className={'pfp-m ' + msg.k} role="alert">{msg.t}</div>}
             <div className="pfp-bar">
-              <button type="button" className="pfp-btn" onClick={back}>إلغاء</button>
-              <button type="button" className="pfp-btn p" disabled={busy} onClick={save}>{busy ? 'جاري الحفظ...' : 'حفظ'}</button>
+              <button type="button" className="pfp-btn" onClick={back}>{tx('إلغاء')}</button>
+              <button type="button" className="pfp-btn p" disabled={busy} onClick={save}>{busy ? tx('جاري الحفظ...') : tx('حفظ')}</button>
             </div>
           </div>
         </div>

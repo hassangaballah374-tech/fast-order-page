@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from './I18n';
 import React from 'react';
 import { useApp } from '../context/AppContext';
 import SpikeLogo from './SpikeLogo';
@@ -11,6 +12,7 @@ export default function SpikeBrandHeader({
   className = '', 
   showSlogan = true 
 }) {
+  const tx = useT();
   const { theme } = useApp?.() || { theme: 'light' };
   const isDark = theme === 'dark';
 
@@ -25,7 +27,7 @@ export default function SpikeBrandHeader({
 
       {showSlogan && (
         <span className="hidden sm:block text-[11px] font-bold text-[#0E8FC0] tracking-normal">
-          ابنِ متجرك.. وضاعف طلباتك
+          {tx('ابنِ متجرك.. وضاعف طلباتك')}
         </span>
       )}
     </div>
