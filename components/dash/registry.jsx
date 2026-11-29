@@ -7,7 +7,7 @@ import { PageHead, Empty } from './ui';
 const Loading = () => { const tx = useT(); return <div className="card"><p className="mut">{tx('جاري التحميل...')}</p></div>; };
 const L = (loader, name) => dynamic(() => loader().then((m) => m[name]), { ssr: false, loading: Loading });
 
-function Soon() {
+function Soon() { 
   const tx = useT();
   return (
     <>
