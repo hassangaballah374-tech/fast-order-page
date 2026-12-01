@@ -14,7 +14,8 @@ export default function PwaBoot() {
   const [evt, setEvt] = useState(null);
   const [ios, setIos] = useState(false);
   const [show, setShow] = useState(false);
-  const eligible = path.startsWith('/dashboard') || path.startsWith('/shop/');
+  /* الداشبورد + رئيسية المتجر فقط: مش في المنتج ولا السلة ولا الطلب عشان ما يغطيش النموذج */
+  const eligible = path.startsWith('/dashboard') || (path.startsWith('/shop/') && path.split('/').filter(Boolean).length <= 2);
 
   useEffect(() => {
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
