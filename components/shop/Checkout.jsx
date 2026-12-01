@@ -18,7 +18,7 @@ function abTag() {
   try { const v = new URLSearchParams(window.location.search).get('ab'); return /^[0-9a-f-]{36}\.[a-d]$/.test(v || '') ? v : ''; } catch { return ''; }
 }
 
-export default function Checkout({ items, bump, buttonText, onSuccess, funnel, title = 'بيانات الشحن', next, flow }) {
+export default function Checkout({ items, bump, buttonText, onSuccess, funnel, title = 'بيانات الشحن', next, flow, emptyMsg }) {
   const tx = useT();
   const { slug, cfg, cur, zones, base, live } = useShop();
   const router = useRouter();
@@ -29,13 +29,16 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
   const [q, setQ] = useState(null);
   const [qMsg, setQMsg] = useState('');
   const [err, setErr] = useState('');
+  const [fe, setFe] = useState({});
   const [busy, setBusy] = useState(false);
   const [hp, setHp] = useState('');
   const t0 = useRef(Date.now());
   const started = useRef(false);
   const lastCart = useRef('');
   const govs = useMemo(() => (zones && zones.length ? zones.map((z) => z.governorate) : GOVERNORATES.map((g) => g[0])), [zones]);
-  const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
+  const set = (k) => (e) => { setF((s) => ({ ...s, [k]: e.target.value })); setFe((s) => (s[k] ? {} : s)); };
+  const FE = ({ k }) => (fe[k] ? <div className="err" role="alert" style={{ marginTop: 4, fontSize: 12 }}>{fe[k]}</div> : null);
+  const bad = (k, m, id) => { setFe({ [k]: m }); try { const el = document.getElementById(id); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); } } catch { /* تجاهل */ } };
   const useAreas = co.areas !== false;
   const [areas, setAreas] = useState(null);
   useEffect(() => { if (useAreas && f.governorate && !areas) { let ok = true; loadEgAreas().then((a) => { if (ok) setAreas(a); }); return () => { ok = false; }; } return undefined; }, [useAreas, f.governorate, areas]);
@@ -87,17 +90,18 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
     e.preventDefault();
     if (busy) return;
     setErr('');
+    setFe({});
     if (!live) { setErr(tx('المتجر غير مفعّل حالياً، الطلبات متوقفة مؤقتاً')); return; }
-    if (!items.length) { setErr(tx('السلة فارغة')); return; }
-    if (f.name.trim().length < 2) { setErr(tx('اكتب اسمك بالكامل')); return; }
-    if (!isValidEgPhone(normalizePhone(f.phone))) { setErr(tx('رقم الموبايل غير صحيح (مثال: 01012345678)')); return; }
-    if (!f.governorate) { setErr(tx('اختر المحافظة')); return; }
+    if (!items.length) { setErr(emptyMsg || tx('السلة فارغة')); return; }
+    if (f.name.trim().length < 2) { bad('name', tx('اكتب اسمك بالكامل'), 'co-name'); return; }
+    if (!isValidEgPhone(normalizePhone(f.phone))) { bad('phone', tx('رقم الموبايل غير صحيح (مثال: 01012345678)'), 'co-phone'); return; }
+    if (!f.governorate) { bad('governorate', tx('اختر المحافظة'), 'co-gov'); return; }
     if (useAreas && centers.length) {
-      if (!f.center) { setErr(tx('اختر المركز / القسم')); return; }
+      if (!f.center) { bad('center', tx('اختر المركز / القسم'), 'co-center'); return; }
       if (villages.length && !f.village) { setErr(tx('اختر القرية / العزبة (أو «أخرى» لو مش موجودة)')); return; }
       if (villages.length && f.village === OTHER_VILLAGE && f.villageOther.trim().length < 2) { setErr(tx('اكتب اسم قريتك / عزبتك')); return; }
     }
-    if (f.address.trim().length < 6) { setErr(tx('اكتب العنوان بالتفصيل')); return; }
+    if (f.address.trim().length < 6) { bad('address', tx('اكتب العنوان بالتفصيل'), 'co-address'); return; }
     setBusy(true);
     try {
       const r = await fetch('/api/store/order', {
@@ -129,17 +133,18 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
           </div>
         ))}</div>
       )}
-      <div className="fld"><label>{tx('الاسم بالكامل')}</label><input className="in" autoComplete="name" value={f.name} onChange={set('name')} /></div>
+      <div className="fld"><label htmlFor="co-name">{tx('الاسم بالكامل')}</label><input id="co-name" name="name" className="in" autoComplete="name" aria-required="true" aria-invalid={!!fe.name} value={f.name} onChange={set('name')} /><FE k="name" /></div>
       <div className="r2">
-        <div className="fld"><label>{tx('رقم الموبايل')}</label><input className="in num" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" value={f.phone} onChange={set('phone')} onBlur={saveAbandoned} /></div>
+        <div className="fld"><label htmlFor="co-phone">{tx('رقم الموبايل')}</label><input id="co-phone" name="phone" type="tel" aria-required="true" aria-invalid={!!fe.phone} className="in num" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" value={f.phone} onChange={set('phone')} onBlur={saveAbandoned} /><FE k="phone" /></div>
         {co.phone2 ? <div className="fld"><label>{tx('موبايل آخر (اختياري)')}</label><input className="in num" dir="ltr" inputMode="tel" value={f.phone2} onChange={set('phone2')} /></div> : null}
       </div>
       {co.email ? <div className="fld"><label>{tx('البريد الإلكتروني (اختياري)')}</label><input className="in" dir="ltr" type="email" value={f.email} onChange={set('email')} /></div> : null}
-      <div className="fld"><label>{tx('المحافظة')}</label>
-        <select className="in" value={f.governorate} onChange={setGov}>
+      <div className="fld"><label htmlFor="co-gov">{tx('المحافظة')}</label>
+        <select id="co-gov" name="governorate" autoComplete="address-level1" aria-invalid={!!fe.governorate} className="in" value={f.governorate} onChange={(e) => { setGov(e); setFe({}); }}>
           <option value="">{tx('اختر المحافظة')}</option>
         {govs.map((g) => <option key={g} value={g}>{tx(g)}</option>)}
         </select>
+        <FE k="governorate" />
         {(() => {
           const z = (zones || []).find((x) => x.governorate === f.governorate);
           return z && z.eta ? <p className="mut" style={{ fontSize: 13, marginTop: 6 }}>{tx('🚚 مدة التوصيل المتوقعة:')} <b>{z.eta}</b></p> : null;
@@ -147,11 +152,12 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
       </div>
       {useAreas && f.governorate && centers.length ? (
         <>
-          <div className="fld"><label>{tx('المركز / القسم')}</label>
-            <select className="in" value={f.center} onChange={setCenter}>
+          <div className="fld"><label htmlFor="co-center">{tx('المركز / القسم')}</label>
+            <select id="co-center" name="center" aria-invalid={!!fe.center} className="in" value={f.center} onChange={(e) => { setCenter(e); setFe({}); }}>
               <option value="">{tx('اختر المركز / القسم')}</option>
               {centers.map((c) => <option key={c[0]} value={c[0]}>{c[0]}</option>)}
             </select>
+            <FE k="center" />
           </div>
           {f.center && villages.length ? (
             <div className="fld"><label>{tx('القرية / العزبة / الحي')}</label>
@@ -165,7 +171,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
           ) : null}
         </>
       ) : null}
-      <div className="fld"><label>{tx('العنوان بالتفصيل')}</label><input className="in" autoComplete="street-address" placeholder={useAreas && f.governorate ? tx('الشارع، رقم المبنى/المنزل، أقرب علامة مميزة') : ''} value={f.address} onChange={set('address')} /></div>
+      <div className="fld"><label htmlFor="co-address">{tx('العنوان بالتفصيل')}</label><input id="co-address" name="address" aria-required="true" aria-invalid={!!fe.address} className="in" autoComplete="street-address" placeholder={useAreas && f.governorate ? tx('الشارع، رقم المبنى/المنزل، أقرب علامة مميزة') : ''} value={f.address} onChange={set('address')} /><FE k="address" /></div>
       {co.address2 ? <div className="fld"><label>{tx('علامة مميزة / عنوان إضافي')}</label><input className="in" value={f.address2} onChange={set('address2')} /></div> : null}
       {co.note !== false ? <div className="fld"><label>{tx('ملاحظات (اختياري)')}</label><input className="in" value={f.notes} onChange={set('notes')} /></div> : null}
       <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={hp} onChange={(e) => setHp(e.target.value)} />
@@ -198,7 +204,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
 
       {err ? <div className="err">{err}</div> : null}
       {err ? <WaContact label={tx('تواصل معنا على واتساب')} text={tx('مرحباً، حصلت لي مشكلة وأنا بعمل طلب: {1}', [err])} style={{ marginBottom: 10 }} /> : null}
-      <button className="b p blk" type="submit" disabled={busy || !items.length || !live}>{busy ? tx('جاري إرسال الطلب...') : tx(buttonText || co.button_text || 'اطلب الآن')}</button>
+      <button className="b p blk" type="submit" disabled={busy || !live}>{busy ? tx('جاري إرسال الطلب...') : tx(buttonText || co.button_text || 'اطلب الآن')}</button>
       <WaContact label={tx('عندك سؤال؟ كلّم صاحب المتجر على واتساب')} text={tx('مرحباً، عندي سؤال قبل ما أكمل طلبي{1}', [items.length ? ` (${items.slice(0, 3).map((i) => i.title).join(tx('، '))})` : ''])} style={{ marginTop: 6 }} />
       {co.trust_text ? <p className="mut center" style={{ fontSize: 13 }}>🔒 {tx(co.trust_text)}</p> : null}
       {co.terms_text ? <p className="mut center" style={{ fontSize: 12 }}>{co.terms_text}</p> : null}
