@@ -147,7 +147,15 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
         <FE k="governorate" />
         {(() => {
           const z = (zones || []).find((x) => x.governorate === f.governorate);
-          return z && z.eta ? <p className="mut" style={{ fontSize: 13, marginTop: 6 }}>{tx('🚚 مدة التوصيل المتوقعة:')} <b>{z.eta}</b></p> : null;
+          const ship = f.governorate && q ? (q.shipping > 0 ? money(q.shipping, cur) : tx('مجاني')) : '';
+          if (!(z && z.eta) && !ship) return null;
+          return (
+            <p className="mut" style={{ fontSize: 13, marginTop: 6 }}>
+              {ship ? <>{tx('🚚 تكلفة الشحن:')} <b className="num">{ship}</b></> : null}
+              {ship && z && z.eta ? ' · ' : null}
+              {z && z.eta ? <>{tx('مدة التوصيل المتوقعة:')} <b>{z.eta}</b></> : null}
+            </p>
+          );
         })()}
       </div>
       {useAreas && f.governorate && centers.length ? (
@@ -196,7 +204,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
         <div className="sum">
           <div><span>{tx('المنتجات')}</span><b className="num">{money(q.subtotal, cur)}</b></div>
           {q.discount > 0 ? <div><span>{tx('الخصم')}</span><b className="num">- {money(q.discount, cur)}</b></div> : null}
-          <div><span>{tx('الشحن')}</span><b className="num">{q.shipping > 0 ? money(q.shipping, cur) : (f.governorate ? tx('مجاني') : tx('يُحدد بالمحافظة'))}</b></div>
+          <div><span>{tx('الشحن')}</span><b className="num">{q.shipping > 0 ? money(q.shipping, cur) : (f.governorate ? tx('مجاني') : tx('يظهر بعد اختيار المحافظة'))}</b></div>
           {q.cod_fee > 0 ? <div><span>{tx('رسوم الدفع عند الاستلام')}</span><b className="num">{money(q.cod_fee, cur)}</b></div> : null}
           <div className="tot"><span>{tx('الإجمالي')}</span><b className="num">{money(q.total, cur)}</b></div>
         </div>
