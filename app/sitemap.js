@@ -19,10 +19,19 @@ export default async function sitemap() {
 
   const onPlatform = host === PLATFORM || host.endsWith('.vercel.app') || host.startsWith('localhost');
   if (onPlatform) {
-    const out = [{ url: origin, lastModified: now }, { url: `${origin}/terms`, lastModified: now }, { url: `${origin}/about`, lastModified: now }, { url: `${origin}/privacy`, lastModified: now }, { url: `${origin}/contact`, lastModified: now }];
+    const STATIC_DATE = new Date('2026-11-27');
+    const out = ['', '/terms', '/about', '/privacy', '/contact'].map((p) => ({ url: `${origin}${p}`, lastModified: STATIC_DATE }));
     if (!sb) return out;
-    const { data } = await sb.from('store_profiles').select('store_slug').eq('is_active', true).limit(MAX_STORES);
-    for (const s of data || []) if (s.store_slug) out.push({ url: `${origin}/shop/${encodeURIComponent(s.store_slug)}`, lastModified: now });
+    const { data } = await sb.from('store_profiles').select('store_slug, user_id').eq('is_active', true).limit(MAX_STORES);
+    const byId = new Map();
+    for (const s of data || []) if (s.store_slug) { out.push({ url: `${origin}/shop/${encodeURIComponent(s.store_slug)}`, lastModified: now }); if (s.user_id) byId.set(String(s.user_id), s.store_slug); }
+    if (byId.size) {
+      const { data: prods } = await sb.from('products').select('id, store_id, created_at').in('store_id', [...byId.keys()].slice(0, 500)).eq('status', 'active').limit(MAX_PRODUCTS);
+      for (const p of prods || []) {
+        const slug = byId.get(String(p.store_id));
+        if (slug) out.push({ url: `${origin}/shop/${encodeURIComponent(slug)}/p/${p.id}`, lastModified: new Date(p.created_at || STATIC_DATE) });
+      }
+    }
     return out;
   }
 

@@ -14,8 +14,8 @@ export default function robots() {
       userAgent: '*',
       allow: '/',
       disallow: onPlatform
-        ? ['/dashboard', '/admin', '/super-admin', '/api/', '/register', '/reset-password']
-        : ['/api/', '/dashboard', '/admin', '/register', '/reset-password', '/shop/*/cart', '/shop/*/thank-you', '/shop/*/track', '/shop/*/favorites'],
+        ? ['/api/', '/register', '/login', '/reset-password']
+        : ['/api/', '/register', '/login', '/reset-password', '/shop/*/cart', '/shop/*/thank-you', '/shop/*/track', '/shop/*/favorites'],
     }],
     sitemap: `https://${host}/sitemap.xml`,
   };

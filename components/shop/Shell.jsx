@@ -214,13 +214,13 @@ export default function Shell({ children, footerExtra }) {
             <Link href={`${base}/catalog`}>{tx('الكتالوج')}</Link>
             {(pages || []).map((p) => <Link key={p.slug} href={`${base}/page/${p.slug}`}>{p.title}</Link>)}
           </div>
-          <div>
-            <h4>{tx('تابعنا')}</h4>
+          {(['instagram', 'facebook', 'tiktok', 'youtube'].some((k) => safeUrl(social[k])) || waOk) ? <div>
+            {['instagram', 'facebook', 'tiktok', 'youtube'].some((k) => safeUrl(social[k])) ? <h4>{tx('تابعنا')}</h4> : null}
             <div className="soc">
               {[['instagram', tx('إنستجرام')], ['facebook', tx('فيسبوك')], ['tiktok', tx('تيك توك')], ['youtube', tx('يوتيوب')]].map(([k, l]) => (safeUrl(social[k]) ? <a key={k} href={safeUrl(social[k])} target="_blank" rel="noopener noreferrer">{l}</a> : null))}
             </div>
             {waOk ? <p style={{ marginTop: 10 }}><a className="b wa sm" href={waLink(wa, cfg.whatsapp.message)} target="_blank" rel="noopener noreferrer"><WaIcon size={16} /> {tx('تواصل معنا على واتساب')}</a></p> : null}
-          </div>
+          </div> : null}
         </div>
         <a className="pwl" href="/" target="_blank" rel="noopener noreferrer" title={brand.name}><SpikeLogo loading="lazy" /></a>
         <p className="pw">{tx('متجر مبني على منصة {1} · الدفع عند الاستلام', [brand.name])}</p>

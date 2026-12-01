@@ -27,5 +27,18 @@ export default async function ProductPage({ params }) {
     getRatingStats(sb, sid, p.id),
     getBlocks(sb, sid),
   ]);
-  return <ProductView product={p} catalog={catalog} reviews={reviews} stats={stats} blocks={blocks} />;
+  const out = p.track_stock && p.stock_quantity <= 0;
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'Product', name: p.title,
+    description: (p.description || '').replace(/\s+/g, ' ').slice(0, 300) || undefined,
+    image: p.images && p.images.length ? p.images.slice(0, 5) : undefined,
+    offers: { '@type': 'Offer', price: String(p.price), priceCurrency: 'EGP', availability: out ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock' },
+  };
+  if (stats && stats.count > 0 && stats.avg) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: String(stats.avg), reviewCount: String(stats.count) };
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
+      <ProductView product={p} catalog={catalog} reviews={reviews} stats={stats} blocks={blocks} />
+    </>
+  );
 }
