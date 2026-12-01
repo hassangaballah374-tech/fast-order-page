@@ -111,7 +111,7 @@ export default function SpikeLandingPage() {
           <div className="hidden lg:flex items-center gap-6 text-sm font-bold">
             <button className="hover:text-[#0E8FC0] transition cursor-pointer">{t.whySpike}</button>
             <button className="hover:text-[#0E8FC0] transition cursor-pointer">{t.features}</button>
-            <Link href="#pricing" className="hover:text-[#0E8FC0] transition">{t.pricing}</Link>
+            <Link href="#pricing" className="hover:text-[#0E8FC0] transition inline-flex items-center min-h-[44px] px-3">{t.pricing}</Link>
           </div>
         </div>
 
@@ -139,8 +139,8 @@ export default function SpikeLandingPage() {
           </button>
 
           <Link
-            href="/register"
-            className={`text-sm font-bold transition px-2 ${
+            href="/login"
+            className={`text-sm font-bold transition px-3 py-2.5 min-h-[44px] inline-flex items-center ${
               isDark ? 'text-slate-300 hover:text-white' : 'text-[#0A2A3E] hover:text-[#0E8FC0]'
             }`}
           >
@@ -221,7 +221,7 @@ export default function SpikeLandingPage() {
           <div className="flex justify-center">
             <div className="relative inline-flex items-center justify-center" style={{ animation: 'spikeFloat 6s ease-in-out infinite' }}>
               <div className="absolute -inset-6 bg-gradient-to-r from-[#0E8FC0] via-amber-400 to-[#0E8FC0] rounded-full blur-3xl opacity-35 animate-pulse" />
-              <SpikeLogo dark={isDark} alt={`${brand.name_en} | ${brand.name}`} className="relative h-56 sm:h-80 lg:h-96 w-auto object-contain transition-transform duration-500 hover:scale-110 cursor-pointer drop-shadow-2xl" />
+              <SpikeLogo dark={isDark} alt={`${brand.name_en} | ${brand.name}`} className="relative h-28 sm:h-40 lg:h-48 w-auto object-contain transition-transform duration-500 hover:scale-110 cursor-pointer drop-shadow-2xl" />
             </div>
           </div>
 
@@ -241,7 +241,7 @@ export default function SpikeLandingPage() {
             </Link>
 
             <Link
-              href="/register"
+              href="/login"
               className={`w-full sm:w-auto px-10 sm:px-14 py-5 sm:py-6 border-3 font-black text-lg sm:text-xl rounded-2xl transition-all duration-300 hover:-translate-y-1 active:translate-y-0 text-center ${
                 isDark 
                   ? 'border-white/30 hover:border-sky-400 hover:bg-sky-500/10 text-white' 
@@ -353,11 +353,11 @@ export default function SpikeLandingPage() {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
             <SpikeBrandHeader height="h-14 sm:h-16" showSlogan={true} />
 
-            <div className="flex flex-wrap gap-6 text-xs font-bold">
-              <Link href="/terms" className="hover:text-[#0E8FC0] transition">{t.terms}</Link>
-              <Link href="/about" className="hover:text-[#0E8FC0] transition">{lang === 'ar' ? 'من نحن' : 'About'}</Link>
-              <Link href="/privacy" className="hover:text-[#0E8FC0] transition">{t.privacy}</Link>
-              <Link href="/contact" className="hover:text-[#0E8FC0] transition">{lang === 'ar' ? 'تواصل معنا' : 'Contact'}</Link>
+            <div className="flex flex-wrap gap-x-2 gap-y-1 text-xs font-bold">
+              <Link href="/terms" className="hover:text-[#0E8FC0] transition inline-flex items-center min-h-[44px] px-3">{t.terms}</Link>
+              <Link href="/about" className="hover:text-[#0E8FC0] transition inline-flex items-center min-h-[44px] px-3">{lang === 'ar' ? 'من نحن' : 'About'}</Link>
+              <Link href="/privacy" className="hover:text-[#0E8FC0] transition inline-flex items-center min-h-[44px] px-3">{t.privacy}</Link>
+              <Link href="/contact" className="hover:text-[#0E8FC0] transition inline-flex items-center min-h-[44px] px-3">{lang === 'ar' ? 'تواصل معنا' : 'Contact'}</Link>
             </div>
           </div>
 

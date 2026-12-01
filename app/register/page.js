@@ -225,6 +225,10 @@ export default function SpikeRegisterAndAuthPage() {
   const score = passScore(formData.password);
 
   useEffect(() => {
+    try { if (new URLSearchParams(window.location.search).get('mode') === 'login') setMode('login'); } catch { /* تجاهل */ }
+  }, []);
+
+  useEffect(() => {
     if (cooldown <= 0) return undefined;
     const id = setTimeout(() => setCooldown((c) => c - 1), 1000);
     return () => clearTimeout(id);

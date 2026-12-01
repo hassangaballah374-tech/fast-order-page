@@ -128,10 +128,10 @@ export default function HomeExtras({ lang = 'ar', isDark = false }) {
       </section>
 
       <Reveal>
-        <section className="max-w-4xl mx-auto rounded-[2rem] p-8 sm:p-12 text-center text-white relative overflow-hidden" style={{ background: 'linear-gradient(135deg,#014D6F,#0A7099 55%,#0E8FC0)' }}>
+        <section className="max-w-4xl mx-auto mt-16 sm:mt-24 rounded-[2rem] p-8 sm:p-12 text-center text-white relative overflow-hidden" style={{ background: 'linear-gradient(135deg,#014D6F,#0A7099 55%,#0E8FC0)' }}>
           <h2 className="text-2xl sm:text-4xl font-black">{t.ctaT}</h2>
           <p className="mt-2 opacity-90 text-sm sm:text-base">{t.ctaS}</p>
-          <Link href="/register" className="inline-block mt-6 px-8 py-3.5 rounded-2xl bg-white text-[#014D6F] font-black text-sm shadow-xl transition hover:scale-105 active:scale-95">{t.cta}</Link>
+          <Link href="/register" className="inline-flex items-center justify-center min-h-[52px] mt-6 px-10 py-4 rounded-2xl bg-white text-[#014D6F] font-black text-base shadow-xl transition hover:scale-105 active:scale-95">{t.cta}</Link>
         </section>
       </Reveal>
     </div>
