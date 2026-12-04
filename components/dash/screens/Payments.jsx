@@ -30,7 +30,9 @@ function Gateway({ id, title, icon, desc, fields, g, webhook, onSaved }) {
           <Tog on={enabled} set={setEnabled} />
         </div>
         <div className="fgrid">
-          {fields.map((f) => (
+          {fields.map((f) => (f.toggle ? (
+            <Field key={f.k} l={f.l} hint={f.hint}><Tog on={pub[f.k] === '1'} set={(v) => setPub({ ...pub, [f.k]: v ? '1' : '' })} /></Field>
+          ) : (
             <Field key={f.k} l={f.l} hint={f.secret ? (g.has?.[f.k] ? tx('محفوظ ✓ اتركه فارغاً للإبقاء عليه') : f.hint) : f.hint}>
               <input
                 className="in num" dir="ltr" autoComplete="off"
@@ -40,7 +42,7 @@ function Gateway({ id, title, icon, desc, fields, g, webhook, onSaved }) {
                 onChange={(e) => (f.secret ? setSec({ ...sec, [f.k]: e.target.value }) : setPub({ ...pub, [f.k]: e.target.value }))}
               />
             </Field>
-          ))}
+          )))}
         </div>
         <Field l={tx('رابط الـ Webhook (ضيفه في لوحة البوابة)')} hint={tx('البوابة هتبعت عليه تأكيد الدفع')}>
           <div style={{ display: 'flex', gap: 6 }}>
@@ -73,20 +75,21 @@ export function PaymentsScreen() {
         desc={tx('كروت بنكية ومحافظ إلكترونية (فودافون كاش وغيرها).')}
         g={data.gateways.paymob} webhook={data.webhooks.paymob} onSaved={load}
         fields={[
-          { k: 'api_key', l: 'API Key', secret: true, hint: tx('من لوحة Paymob ← Settings') },
-          { k: 'hmac_secret', l: 'HMAC Secret', secret: true, hint: tx('من لوحة Paymob ← Settings') },
+          { k: 'secret_key', l: 'Secret Key', secret: true, hint: tx('من لوحة Paymob ← Settings ← Account Info') },
+          { k: 'public_key', l: 'Public Key', hint: tx('من لوحة Paymob ← Settings ← Account Info') },
+          { k: 'hmac_secret', l: 'HMAC Secret', secret: true, hint: tx('من لوحة Paymob ← Settings ← Account Info') },
           { k: 'integration_card', l: tx('Integration ID — كارت'), hint: tx('رقم الـ Integration لدفع الكروت') },
           { k: 'integration_wallet', l: tx('Integration ID — محفظة (اختياري)'), hint: tx('لو عايز تفعّل المحافظ') },
-          { k: 'iframe_id', l: 'Iframe ID', hint: tx('من Paymob ← Iframes') },
         ]}
       />
       <Gateway
         id="fawry" icon="🏪" title={tx('فوري')}
-        desc={tx('الدفع من خلال فوري (كود دفع أو كارت).')}
+        desc={tx('كود دفع فوري: العميل بيدفع بالكود من أي منفذ فوري أو التطبيق أو ATM.')}
         g={data.gateways.fawry} webhook={data.webhooks.fawry} onSaved={load}
         fields={[
           { k: 'merchant_code', l: 'Merchant Code', hint: tx('من لوحة فوري') },
           { k: 'security_key', l: 'Security Key', secret: true, hint: tx('من لوحة فوري') },
+          { k: 'sandbox', l: tx('بيئة التجربة (Staging)'), toggle: true, hint: tx('فعّلها للتجربة قبل الإطلاق الفعلي') },
         ]}
       />
     </div>
