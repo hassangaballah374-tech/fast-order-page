@@ -10,12 +10,12 @@ const bad = (error, status = 400) => NextResponse.json({ ok: false, error }, { s
 /* الحقول المسموحة لكل بوابة. secret = ما يرجعش للمتصفح أبداً (بيرجع بس: محفوظ أو لأ). */
 const SPEC = {
   paymob: {
-    pub: ['integration_card', 'integration_wallet', 'iframe_id'],
-    sec: ['api_key', 'hmac_secret'],
-    need: ['integration_card', 'api_key', 'hmac_secret'],
+    pub: ['public_key', 'integration_card', 'integration_wallet'],
+    sec: ['secret_key', 'hmac_secret'],
+    need: ['public_key', 'integration_card', 'secret_key', 'hmac_secret'],
   },
   fawry: {
-    pub: ['merchant_code'],
+    pub: ['merchant_code', 'sandbox'],
     sec: ['security_key'],
     need: ['merchant_code', 'security_key'],
   },

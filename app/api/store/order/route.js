@@ -11,6 +11,7 @@ import { sendWaConfirm } from '../../../../lib/waCloud';
 import { autoShipBosta } from '../../../../lib/bostaShip';
 import { netLevel } from '../../../../lib/netRisk';
 import { getT, getLang } from '../../../../lib/i18n/server';
+import { getGateway, startPaymob, startFawry } from '../../../../lib/payments';
 const T = (k, v) => getT().T(k, v);
 
 export const runtime = 'nodejs';
@@ -49,6 +50,7 @@ export async function POST(req) {
   const phone2 = cfg.checkout.phone2 && c.phone2 ? normalizePhone(c.phone2) : '';
   const email = cfg.checkout.email ? String(c.email || '').trim().slice(0, 120) : '';
 
+  const payment = ['paymob', 'fawry'].includes(body.payment) ? body.payment : '';
   if (body.hp) return NextResponse.json({ ok: true, order_no: 0, token: '', total: 0 });
 
   if (name.length < 2) return fail(T('اكتب اسمك بالكامل'));
@@ -72,6 +74,15 @@ export async function POST(req) {
   if (blockedRes.data) return fail(T('تعذر إتمام الطلب حالياً. تواصل معنا عبر واتساب.'), 403);
   if (priced.errors?.length) return fail(priced.errors[0]);
   if (priced.couponCondition) return fail(T('{1}. شيل كود الخصم وكمّل الطلب.', [priced.couponCondition]));
+  let gw = null;
+  if (payment) {
+    gw = await getGateway(sb, sid, payment);
+    if (!gw?.enabled) return fail(T('وسيلة الدفع دي غير متاحة حالياً، اختر الدفع عند الاستلام.'));
+  }
+  /* الدفع الأونلاين: من غير رسوم الدفع عند الاستلام */
+  const online = !!gw;
+  const orderCodFee = online ? 0 : priced.codFee;
+  const orderTotal = online ? Math.max(0, Math.round((priced.total - priced.codFee) * 100) / 100) : priced.total;
   const recent = recentRes.data;
   const history = historyRes.data;
   const otpHit = otpRes.data;
@@ -94,7 +105,7 @@ export async function POST(req) {
   const flags = [];
   const fillMs = Number(body.t) || 0;
   if (fillMs > 0 && fillMs < (Number(prot.min_fill_seconds) || 0) * 1000) { risk += 30; flags.push('fast_submit'); }
-  if (Number(prot.flag_high_value) > 0 && priced.total >= Number(prot.flag_high_value)) { risk += 20; flags.push('high_value'); }
+  if (Number(prot.flag_high_value) > 0 && orderTotal >= Number(prot.flag_high_value)) { risk += 20; flags.push('high_value'); }
   if (name.length < 4 || /\d/.test(name)) { risk += 15; flags.push('weird_name'); }
   if (detailLen < 12) { risk += 15; flags.push('short_address'); }
   if (todayCount >= 1) { risk += 15; flags.push('repeat_today'); }
@@ -119,8 +130,9 @@ export async function POST(req) {
     store_id: sid, customer_name: name, customer_phone: phone, phone2: phone2 || null, email: email || null,
     governorate, address, notes: notes || null,
     items: orderRowItems(priced.lines),
-    subtotal: priced.subtotal, discount: priced.discount, shipping_cost: priced.shipping, cod_fee: priced.codFee, total_price: priced.total, cost_total: priced.cost,
+    subtotal: priced.subtotal, discount: priced.discount, shipping_cost: priced.shipping, cod_fee: orderCodFee, total_price: orderTotal, cost_total: priced.cost,
     coupon_code: priced.coupon?.code || null, utm: safeUtm, risk_score: risk, flags, status: 'pending', source: 'storefront', public_token: token, hold_until: heldUntil,
+    ...(online ? { payment_method: payment, payment_status: 'awaiting' } : {}),
   };
 
   const { data: created, error } = await sb.from('orders').insert([row]).select('id, order_no, public_token').single();
@@ -129,6 +141,27 @@ export async function POST(req) {
     console.error('ORDER_INSERT_ERROR', error.message, error.details, error.hint);
     await logEvent(sb, { source: 'order', message: `فشل تسجيل طلب: ${error.message}`, store_id: sid, meta: { code: error.code, details: error.details, hint: error.hint } });
     return fail(T('تعذر تسجيل الطلب، حاول مرة أخرى'), 500);
+  }
+
+  /* دفع أونلاين: نجهّز رابط/كود الدفع قبل أي حاجة تانية. لو فشل نلغي الطلب ونرجّع المخزون. */
+  let pay = null;
+  if (online) {
+    const hostEnv = (process.env.PLATFORM_HOST || '').trim();
+    const origin = hostEnv ? `https://${hostEnv}` : new URL(req.url).origin;
+    const notifyUrl = `${origin}/api/webhooks/${payment}?s=${encodeURIComponent(String(sid))}`;
+    const o = { id: created.id, order_no: created.order_no, store_id: sid, total: orderTotal };
+    const cust = { name, phone, email, governorate, address };
+    const res = payment === 'paymob'
+      ? await startPaymob({ gw, order: o, customer: cust, notifyUrl, redirectUrl: `${origin}/shop/${store.store_slug}/thank-you?paid=1` })
+      : await startFawry({ gw, order: o, customer: cust, notifyUrl });
+    if (!res.ok) {
+      await sb.from('orders').update({ status: 'cancelled', payment_status: 'failed' }).eq('id', created.id);
+      await restoreStockForLines(sb, stock.taken);
+      await logEvent(sb, { source: 'payment', message: `فشل بدء الدفع (${payment}): ${res.error}`, store_id: sid, meta: { detail: res.detail || '' } });
+      return fail(T('تعذر بدء الدفع الأونلاين الآن. جرّب الدفع عند الاستلام أو حاول لاحقاً.'), 502);
+    }
+    if (res.ref) await sb.from('orders').update({ payment_ref: res.ref }).eq('id', created.id);
+    pay = payment === 'paymob' ? { type: 'redirect', url: res.url } : { type: 'fawry_ref', reference: res.reference, expires: res.expires };
   }
 
   await Promise.all([
@@ -145,7 +178,7 @@ export async function POST(req) {
   /* اختبار A/B: نسب الطلب للنسخة اللي الزائر شافها */
   try {
     const ab = String(safeUtm.ab || '');
-    if (/^[0-9a-f-]{36}\.[a-d]$/.test(ab)) { const [tid, vid] = ab.split('.'); await sb.rpc('bump_ab', { p_store: String(sid), p_test: tid, p_variant: vid, p_view: 0, p_order: 1, p_revenue: priced.total }); }
+    if (/^[0-9a-f-]{36}\.[a-d]$/.test(ab)) { const [tid, vid] = ab.split('.'); await sb.rpc('bump_ab', { p_store: String(sid), p_test: tid, p_variant: vid, p_view: 0, p_order: 1, p_revenue: orderTotal }); }
   } catch { /* لا نوقف الطلب */ }
 
   /* إحصائية خطوة الطلب داخل الفانل الكامل (لو الطلب جاي من فانل) */
@@ -154,20 +187,20 @@ export async function POST(req) {
     if (fl && fl.slug && fl.step) {
       const flow = await getFlow(sb, sid, String(fl.slug));
       const st = flow?.steps.find((x) => x.id === String(fl.step) && x.type === 'landing');
-      if (st) await sb.rpc('bump_flow_step', { p_store: String(sid), p_flow: flow.id, p_step: st.id, p_view: 0, p_pass: 1, p_decline: 0, p_revenue: priced.total });
+      if (st) await sb.rpc('bump_flow_step', { p_store: String(sid), p_flow: flow.id, p_step: st.id, p_view: 0, p_pass: 1, p_decline: 0, p_revenue: orderTotal });
     }
   } catch { /* لا نوقف الطلب */ }
 
-  if (!heldUntil) await runAfter(sendWaConfirm(sb, sid, { ...row, id: created.id, order_no: created.order_no }));
-  if (!heldUntil) await runAfter(autoShipBosta(sb, sid, { ...row, id: created.id, order_no: created.order_no }, 'immediate'));
+  if (!heldUntil && !online) await runAfter(sendWaConfirm(sb, sid, { ...row, id: created.id, order_no: created.order_no }));
+  if (!heldUntil && !online) await runAfter(autoShipBosta(sb, sid, { ...row, id: created.id, order_no: created.order_no }, 'immediate'));
 
   const eventId = `order-${created.order_no}`;
-  await runAfter(sendCapiPurchase(sb, sid, {
+  if (!online) await runAfter(sendCapiPurchase(sb, sid, {
     order: { ...row },
     ip, ua: req.headers.get('user-agent') || '',
     url: `${new URL(req.url).origin}/shop/${store.store_slug}/thank-you`,
     eventId,
   }));
 
-  return NextResponse.json({ ok: true, order_no: created.order_no, token: created.public_token, total: priced.total, event_id: eventId, held: !!heldUntil, hold_until: heldUntil });
+  return NextResponse.json({ ok: true, order_no: created.order_no, token: created.public_token, total: orderTotal, event_id: eventId, held: !!heldUntil, hold_until: heldUntil, pay });
 }
