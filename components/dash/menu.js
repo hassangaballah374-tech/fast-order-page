@@ -83,6 +83,7 @@ export const MENU = [
     ],
   },
   { id: 'shipping', t: 'الشحن والتوصيل', i: '🚚' },     { id: 'domains', t: 'شراء دومين', i: '🌐', badge: 'جديد' },
+  { id: 'payments', t: 'الدفع الأونلاين', i: '💳', badge: 'جديد' },
   { id: 'apps', t: 'التطبيقات', i: '🧩' },
   {
     h: 'خدمات مجتمع سبايك', items: [

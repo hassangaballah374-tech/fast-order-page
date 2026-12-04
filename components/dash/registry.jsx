@@ -102,6 +102,7 @@ const base = {
   backup: L(() => import('./screens/Backup'), 'BackupScreen'),
   settings: L(A, 'SettingsScreen'),
   domains: L(() => import('./screens/Domains'), 'DomainsScreen'),
+  payments: L(() => import('./screens/Payments'), 'PaymentsScreen'),
 };
 
 /* أي شاشة غير موجودة تعرض "قريباً" بدل ما الصفحة تقع */
