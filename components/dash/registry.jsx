@@ -7,7 +7,7 @@ import { PageHead, Empty } from './ui';
 const Loading = () => { const tx = useT(); return <div className="card"><p className="mut">{tx('جاري التحميل...')}</p></div>; };
 const L = (loader, name) => dynamic(() => loader().then((m) => m[name]), { ssr: false, loading: Loading });
 
-function Soon() { 
+function Soon() {
   const tx = useT();
   return (
     <>
@@ -102,6 +102,7 @@ const base = {
   backup: L(() => import('./screens/Backup'), 'BackupScreen'),
   settings: L(A, 'SettingsScreen'),
   domains: L(() => import('./screens/Domains'), 'DomainsScreen'),
+  payments: L(() => import('./screens/Payments'), 'PaymentsScreen'),
 };
 
 /* أي شاشة غير موجودة تعرض "قريباً" بدل ما الصفحة تقع */
