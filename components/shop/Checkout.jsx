@@ -30,6 +30,8 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
   const [qMsg, setQMsg] = useState('');
   const [err, setErr] = useState('');
   const [fe, setFe] = useState({});
+  const gateways = Array.isArray(cfg.payments) ? cfg.payments : [];
+  const [method, setMethod] = useState('cod');
   const [busy, setBusy] = useState(false);
   const [hp, setHp] = useState('');
   const t0 = useRef(Date.now());
@@ -108,13 +110,14 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           slug, customer: f, items: items.map((i) => ({ product_id: i.product_id, qty: i.qty, options: i.options })),
-          bump: bump || undefined, coupon: appliedCode || undefined, utm: { ...getUtm(slug), ...(funnel ? { funnel } : {}), ...(flow ? { flow: flow.slug } : {}), ...(abTag() ? { ab: abTag() } : {}) }, flow: flow || undefined, hp, t: Math.round((Date.now() - t0.current) / 1000),
+          bump: bump || undefined, coupon: appliedCode || undefined, payment: method !== 'cod' && gateways.includes(method) ? method : undefined, utm: { ...getUtm(slug), ...(funnel ? { funnel } : {}), ...(flow ? { flow: flow.slug } : {}), ...(abTag() ? { ab: abTag() } : {}) }, flow: flow || undefined, hp, t: Math.round((Date.now() - t0.current) / 1000),
         }),
       });
       const j = await r.json();
       if (!j.ok) { setErr(j.error || tx('تعذر إرسال الطلب، حاول مرة أخرى')); setBusy(false); return; }
-      ss(`spike_last_${slug}`, { held: !!j.held, hold_until: j.hold_until || null, order_no: j.order_no, token: j.token, total: j.total, event_id: j.event_id, name: f.name, phone: f.phone, items: items.map((i) => ({ id: i.product_id, title: i.title, price: i.price, qty: i.qty })) });
+      ss(`spike_last_${slug}`, { held: !!j.held, hold_until: j.hold_until || null, order_no: j.order_no, token: j.token, total: j.total, event_id: j.event_id, pay: j.pay || null, name: f.name, phone: f.phone, items: items.map((i) => ({ id: i.product_id, title: i.title, price: i.price, qty: i.qty })) });
       if (onSuccess) onSuccess(j);
+      if (j.pay && j.pay.type === 'redirect' && /^https:\/\//.test(j.pay.url || '')) { window.location.href = j.pay.url; return; }
       router.push(next || `${base}/thank-you`);
     } catch { setErr(tx('تعذر الاتصال، حاول مرة أخرى')); setBusy(false); }
   };
@@ -205,14 +208,26 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
           <div><span>{tx('المنتجات')}</span><b className="num">{money(q.subtotal, cur)}</b></div>
           {q.discount > 0 ? <div><span>{tx('الخصم')}</span><b className="num">- {money(q.discount, cur)}</b></div> : null}
           <div><span>{tx('الشحن')}</span><b className="num">{q.shipping > 0 ? money(q.shipping, cur) : (f.governorate ? tx('مجاني') : tx('يظهر بعد اختيار المحافظة'))}</b></div>
-          {q.cod_fee > 0 ? <div><span>{tx('رسوم الدفع عند الاستلام')}</span><b className="num">{money(q.cod_fee, cur)}</b></div> : null}
-          <div className="tot"><span>{tx('الإجمالي')}</span><b className="num">{money(q.total, cur)}</b></div>
+          {q.cod_fee > 0 && method === 'cod' ? <div><span>{tx('رسوم الدفع عند الاستلام')}</span><b className="num">{money(q.cod_fee, cur)}</b></div> : null}
+          <div className="tot"><span>{tx('الإجمالي')}</span><b className="num">{money(method === 'cod' ? q.total : Math.max(0, q.total - (q.cod_fee || 0)), cur)}</b></div>
+        </div>
+      ) : null}
+
+      {gateways.length ? (
+        <div className="fld" role="radiogroup" aria-label={tx('طريقة الدفع')}>
+          <label>{tx('طريقة الدفع')}</label>
+          {[['cod', tx('💵 الدفع عند الاستلام')], ...gateways.map((g) => [g, g === 'paymob' ? tx('💳 كارت أو محفظة إلكترونية') : tx('🏪 كود دفع فوري')])].map(([k, label]) => (
+            <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', border: `1.5px solid ${method === k ? 'var(--c, #0E8FC0)' : 'rgba(128,128,128,.3)'}`, borderRadius: 12, marginTop: 6, cursor: 'pointer', fontWeight: 700, fontSize: 14 }}>
+              <input type="radio" name="pay-method" value={k} checked={method === k} onChange={() => setMethod(k)} />
+              <span>{label}</span>
+            </label>
+          ))}
         </div>
       ) : null}
 
       {err ? <div className="err">{err}</div> : null}
       {err ? <WaContact label={tx('تواصل معنا على واتساب')} text={tx('مرحباً، حصلت لي مشكلة وأنا بعمل طلب: {1}', [err])} style={{ marginBottom: 10 }} /> : null}
-      <button className="b p blk" type="submit" disabled={busy || !live}>{busy ? tx('جاري إرسال الطلب...') : tx(buttonText || co.button_text || 'اطلب الآن')}</button>
+      <button className="b p blk" type="submit" disabled={busy || !live}>{busy ? tx('جاري إرسال الطلب...') : method === 'paymob' ? tx('ادفع الآن') : tx(buttonText || co.button_text || 'اطلب الآن')}</button>
       <WaContact label={tx('عندك سؤال؟ كلّم صاحب المتجر على واتساب')} text={tx('مرحباً، عندي سؤال قبل ما أكمل طلبي{1}', [items.length ? ` (${items.slice(0, 3).map((i) => i.title).join(tx('، '))})` : ''])} style={{ marginTop: 6 }} />
       {co.trust_text ? <p className="mut center" style={{ fontSize: 13 }}>🔒 {tx(co.trust_text)}</p> : null}
       {co.terms_text ? <p className="mut center" style={{ fontSize: 12 }}>{co.terms_text}</p> : null}

@@ -117,6 +117,13 @@ export const FLAG_LABEL = {
   network_returns: 'العميل سبق له مرتجع في متجر آخر على سبايك',
 };
 
+/* حالة الدفع الأونلاين (الطلبات العادية دفع عند الاستلام: مفيش شارة) */
+export function PayBadge({ o }) {
+  if (!o || !o.payment_method || o.payment_method === 'cod') return null;
+  const m = { awaiting: ['⏳ في انتظار الدفع', '#b7791f'], paid: ['✅ مدفوع', '#2f855a'], failed: ['❌ فشل الدفع', '#c53030'] }[o.payment_status];
+  return m ? <Badge c={m[1]}>{m[0]}</Badge> : null;
+}
+
 export function RiskBadge({ score }) {
   const s = Number(score) || 0;
   if (s <= 0) return <span className="mut">—</span>;

@@ -1,4 +1,15 @@
 {
-  "regions": ["fra1"],
-  "crons": [{ "path": "/api/cron/recover", "schedule": "0 9 * * *" }]
+  "regions": [
+    "fra1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/recover",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/cron/expire-payments",
+      "schedule": "0 4 * * *"
+    }
+  ]
 }

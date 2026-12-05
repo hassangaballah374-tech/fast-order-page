@@ -7,7 +7,7 @@ import { useNetRisk, NetBadge } from '../netRisk';
 import { Crud } from '../forms';
 import { MANUAL_COURIERS, courierName } from '../../../lib/couriers';
 import {
-  useOrders, useRange, RangeBar, inRange, StatusBadge, RiskBadge, FLAG_LABEL, useWa, orderProfit, isLive, downloadCsvFile, fdate, fday,
+  useOrders, useRange, RangeBar, inRange, StatusBadge, PayBadge, RiskBadge, FLAG_LABEL, useWa, orderProfit, isLive, downloadCsvFile, fdate, fday,
 } from '../shared';
 import { STATUS, GOVERNORATES, money, toCSV, normalizePhone, isValidEgPhone, trackUrl, ago } from '../../../lib/storeKit';
 import { supabase } from '../../../lib/supabase';
@@ -194,7 +194,7 @@ export function OrdersScreen() {
                   <td>{o.governorate}</td>
                   <td style={{ maxWidth: 220 }}><span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{itemsText(o)}</span></td>
                   <td className="num"><b>{money(o.total_price, cur)}</b>{o.coupon_code && <small>🏷️ {o.coupon_code}</small>}</td>
-                  <td><StatusBadge s={o.status} />{o.verified && <small className="ok">{tx('✓ موثّق')}</small>}</td>
+                  <td><StatusBadge s={o.status} /> <PayBadge o={o} />{o.verified && <small className="ok">{tx('✓ موثّق')}</small>}</td>
                   <td><RiskBadge score={o.risk_score} /></td>
                   <td>{o.tracking_number ? <><small className="num">{courierName(o.courier)}</small><a className="num" href={trackUrl(o.courier, o.tracking_number)} target="_blank" rel="noreferrer">{o.tracking_number}</a></> : <span className="mut">—</span>}</td>
                   <td className="acts"><button type="button" className="btn sm p" onClick={() => setViewId(o.id)}>{tx('عرض')}</button></td>
@@ -304,7 +304,8 @@ function OrderView({ order: o, onClose, onStatus, onBosta, onManual, onPrint, on
   return (
     <Modal wide t={tx('طلب #{1}', [o.order_no ?? o.id])} x={onClose}>
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <div><StatusBadge s={st} /> <span className="mut">{fdate(o.created_at)}</span></div>
+        <div><StatusBadge s={st} /> <PayBadge o={o} /> <span className="mut">{fdate(o.created_at)}</span></div>
+        {o.payment_status === 'awaiting' ? <div className="err" style={{ marginTop: 8 }}>{tx('في انتظار الدفع — ما تشحنش الطلب لحد ما يتأكد')}</div> : null}
         <div className="chips">
           {Object.entries(STATUS).map(([k, v]) => (
             <button key={k} type="button" disabled={busy || k === st} className={'chip' + (k === st ? ' act' : '')} onClick={() => onStatus(k)}>{v.ar}</button>

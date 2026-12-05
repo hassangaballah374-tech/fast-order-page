@@ -10,6 +10,9 @@ import { SHOP_BASE } from '../../../lib/themeModern';
 import { StoreProvider } from '../../../components/shop/StoreContext';
 import Tracker from '../../../components/shop/tracker';
 import { getT } from '../../../lib/i18n/server';
+import { adminClient } from '../../../lib/supabaseAdmin';
+import { storeKey } from '../../../lib/storeServer';
+import { enabledProviders } from '../../../lib/payments';
 import Shell from '../../../components/shop/Shell';
 import { Blocks } from '../../../components/shop/ui'; 
  
@@ -65,6 +68,9 @@ export default async function ShopLayout({ children, params }) {
   const gtm = store.live && !inFrame && GTM_RE.test(String(cfg.tracking.gtm_id || '').trim()) ? String(cfg.tracking.gtm_id).trim() : '';
   const pubCfg = publicCfg(cfg);
   if (store.whatsapp_button === false) pubCfg.whatsapp = { ...pubCfg.whatsapp, enabled: false };
+  /* بوابات الدفع الأونلاين المفعّلة (أسماء فقط، من غير أي مفاتيح) */
+  pubCfg.payments = [];
+  try { if (store.live) pubCfg.payments = await enabledProviders(adminClient(), storeKey(store)); } catch { /* الدفع عند الاستلام بس */ }
   const L = getT();
   const footerPages = pages.filter((p) => p.in_footer).map((p) => ({ title: p.title, slug: p.slug }));
 
