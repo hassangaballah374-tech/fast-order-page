@@ -14,11 +14,13 @@ export default function ThankYouView({ flow }) {
   const [o, setO] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [payQs, setPayQs] = useState('');
   const fired = useRef(false);
 
   useEffect(() => {
     let v = null;
     try { v = JSON.parse(sessionStorage.getItem(`spike_last_${slug}`)); } catch { /* تجاهل */ }
+    try { setPayQs(new URLSearchParams(window.location.search).get('success') || ''); } catch { /* تجاهل */ }
     setO(v); setLoaded(true);
   }, [slug]);
 
@@ -29,13 +31,14 @@ export default function ThankYouView({ flow }) {
     fired.current = true;
     let done = false;
     try { done = sessionStorage.getItem(`spike_purchased_${slug}_${o.order_no}`) === '1'; sessionStorage.setItem(`spike_purchased_${slug}_${o.order_no}`, '1'); } catch { /* تجاهل */ }
-    if (!done) track('Purchase', { value: o.total, items: o.items || [] }, o.event_id);
+    const trackable = !o.pay || (o.pay.type === 'redirect' && payQs === 'true');
+    if (!done && trackable) track('Purchase', { value: o.total, items: o.items || [] }, o.event_id);
     clear();
     const url = safeUrl(ty.redirect_url);
     if (!url) return undefined;
     const t = setTimeout(() => { window.location.href = url; }, 4000);
     return () => clearTimeout(t);
-  }, [o, ready]);
+  }, [o, ready, payQs]);
 
   if (!loaded) return <div className="wrap empty">...</div>;
   if (!o) {
@@ -67,15 +70,31 @@ export default function ThankYouView({ flow }) {
       <div className="ty-ok" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="M14 27l8 8 16-17" /></svg></div>
       <h1 style={{ margin: '10px 0' }}>{tx(ty.title || 'تم استلام طلبك 🎉')}</h1>
       <p className="mut" style={{ maxWidth: 520, margin: '0 auto 18px' }}>{tx(ty.message)}</p>
+      {o.pay && o.pay.type === 'fawry_ref' ? (
+        <div className="card" style={{ margin: '0 auto 14px', maxWidth: 520, textAlign: 'center' }}>
+          <b>{tx('🏪 ادفع بكود فوري')}</b>
+          <p className="mut" style={{ margin: '6px 0' }}>{tx('اذكر الكود ده في أي منفذ فوري أو من تطبيق فوري أو ATM، وبعدها الطلب بيتأكد تلقائياً.')}</p>
+          <div className="num" style={{ fontSize: 28, fontWeight: 900, letterSpacing: 2, direction: 'ltr' }}>{o.pay.reference}</div>
+          <button type="button" className="b" style={{ marginTop: 8 }} onClick={() => { try { navigator.clipboard.writeText(String(o.pay.reference)); } catch { /* تجاهل */ } }}>{tx('نسخ الكود')}</button>
+          <p className="mut" style={{ marginTop: 8, fontSize: 13 }}>{tx('المبلغ: {1}', [money(Number(o.total) || 0, cur)])}{o.pay.expires ? ` · ${tx('صالح لحد {1}', [new Date(o.pay.expires).toLocaleDateString()])}` : ''}</p>
+        </div>
+      ) : null}
+      {o.pay && o.pay.type === 'redirect' ? (
+        <div className="card" style={{ margin: '0 auto 14px', maxWidth: 520, textAlign: 'center' }}>
+          {payQs === 'false'
+            ? <><b>{tx('⚠️ الدفع ما تمش')}</b><p className="mut" style={{ marginTop: 6 }}>{tx('لو اتخصم منك مبلغ هيتأكد الطلب تلقائياً. لو لأ، الطلب هيتلغي تلقائياً، تقدر تطلب تاني أو تختار الدفع عند الاستلام.')}</p></>
+            : <><b>{tx('✅ تم استلام عملية الدفع')}</b><p className="mut" style={{ marginTop: 6 }}>{tx('بنأكد الدفع مع البنك، وهيوصلك تأكيد الطلب خلال دقايق.')}</p></>}
+        </div>
+      ) : null}
       <div className="card ty-sum">
         <div className="ty-rw"><span className="mut">{tx('رقم الطلب')}</span><span className="ty-no"><b className="num">#{o.order_no}</b><button type="button" onClick={() => { try { navigator.clipboard.writeText(String(o.order_no)); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* تجاهل */ } }}>{copied ? tx('تم النسخ ✓') : tx('نسخ')}</button></span></div>
         {[...(o.items || []), ...(o.upsells || [])].filter((i) => i && i.title).map((i, k) => <div className="ty-rw" key={k}><span>{i.title} × <span className="num">{i.qty || 1}</span></span></div>)}
-        <div className="ty-rw"><span className="mut">{tx('الإجمالي · الدفع عند الاستلام')}</span><b className="num">{money((Number(o.total) || 0) + (Number(o.extra) || 0), cur)}</b></div>
+        <div className="ty-rw"><span className="mut">{o.pay ? tx('الإجمالي') : tx('الإجمالي · الدفع عند الاستلام')}</span><b className="num">{money((Number(o.total) || 0) + (Number(o.extra) || 0), cur)}</b></div>
       </div>
       <div className="nxt">
         <div><i>📞</i><span>{tx('هنتصل بيك لتأكيد الطلب')}<small>{tx('رد على المكالمة عشان الطلب يتجهّز بسرعة')}</small></span></div>
         <div><i>🚚</i><span>{tx('بعد التأكيد بنشحنه لعنوانك')}<small>{tx('تقدر تتابع حالته في أي وقت')}</small></span></div>
-        <div><i>💵</i><span>{tx('ادفع للمندوب عند الاستلام')}<small>{tx('عاين طلبك وبعدين ادفع')}</small></span></div>
+        {!o.pay ? <div><i>💵</i><span>{tx('ادفع للمندوب عند الاستلام')}<small>{tx('عاين طلبك وبعدين ادفع')}</small></span></div> : null}
       </div>
       <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
         {waOk ? <a className="b wa" target="_blank" rel="noopener noreferrer" href={waLink(wa, tx('مرحباً، أنا {1}، أريد تأكيد طلبي رقم {2}', [o.name || '', o.order_no]))} onClick={() => track('Contact', {})}>{tx('💬 أكّد طلبك على واتساب')}</a> : null}
