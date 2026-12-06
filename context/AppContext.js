@@ -4,6 +4,16 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const AppContext = createContext();
 
+/* لغة لوحة التاجر/الأدمن/التسجيل منفصلة عن لغة زوّار المتاجر: عشان تبديل الزائر للإنجليزي
+   في أي متجر ما يقلبش لوحة التاجر. الافتراضي للوحة: عربي لحد ما التاجر نفسه يبدّل. */
+const OWN_PATHS = ['/dashboard', '/admin', '/super-admin', '/register', '/login', '/reset-password'];
+const langKey = () => {
+  try {
+    const p = window.location.pathname;
+    return OWN_PATHS.some((x) => p === x || p.startsWith(`${x}/`)) ? 'spike_lang_dash' : 'spike_lang';
+  } catch { return 'spike_lang'; }
+};
+
 export function AppProvider({ children, initialLang = 'ar' }) {
   const [lang, setLang] = useState(initialLang === 'en' ? 'en' : 'ar');
   const [theme, setTheme] = useState('light');
@@ -12,7 +22,8 @@ export function AppProvider({ children, initialLang = 'ar' }) {
 
   useEffect(() => {
     try {
-      const savedLang = localStorage.getItem('spike_lang') || initialLang || 'ar';
+      const k = langKey();
+      const savedLang = localStorage.getItem(k) || (k === 'spike_lang_dash' ? 'ar' : (initialLang || 'ar'));
       const savedTheme = localStorage.getItem('spike_theme') || 'light';
       const savedMobile = localStorage.getItem('spike_mobile_view') === 'true';
 
@@ -45,7 +56,7 @@ export function AppProvider({ children, initialLang = 'ar' }) {
     const nextLang = lang === 'ar' ? 'en' : 'ar';
     setLang(nextLang);
     try {
-      localStorage.setItem('spike_lang', nextLang);
+      localStorage.setItem(langKey(), nextLang);
       syncDom(theme, nextLang);
     } catch (e) {
       console.error(e);
