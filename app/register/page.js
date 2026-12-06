@@ -102,17 +102,17 @@ const strengthMeta = (sc, isAr) => [
   [isAr ? 'جيدة' : 'Good', '#22c55e'], [isAr ? 'قوية' : 'Strong', '#16a34a'],
 ][sc];
 
-/* خانات كود التأكيد (6 أرقام): كتابة ولصق ومسح وتنقل تلقائي */
+/* خانات كود التأكيد : كتابة ولصق ومسح وتنقل تلقائي */
 function OtpInput({ value, onChange, disabled, isDark }) {
   const refs = [];
-  const v = String(value || '').replace(/\D/g, '').slice(0, 6);
-  const focus = (i) => { const el = refs[Math.max(0, Math.min(5, i))]; if (el) el.focus(); };
+  const v = String(value || '').replace(/\D/g, '').slice(0, 8);
+  const focus = (i) => { const el = refs[Math.max(0, Math.min(7, i))]; if (el) el.focus(); };
   return (
-    <div dir="ltr" style={{ display: 'flex', gap: 8, justifyContent: 'center' }} onPaste={(e) => {
-      const t = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
-      if (t) { e.preventDefault(); onChange(t); setTimeout(() => focus(t.length >= 6 ? 5 : t.length), 0); }
+    <div dir="ltr" style={{ display: 'flex', gap: 6, justifyContent: 'center' }} onPaste={(e) => {
+      const t = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 8);
+      if (t) { e.preventDefault(); onChange(t); setTimeout(() => focus(t.length >= 8 ? 7 : t.length), 0); }
     }}>
-      {[0, 1, 2, 3, 4, 5].map((i) => (
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
         <input
           key={i} ref={(el) => { refs[i] = el; }} disabled={disabled}
           inputMode="numeric" autoComplete={i === 0 ? 'one-time-code' : 'off'} maxLength={1} aria-label={`digit ${i + 1}`}
@@ -120,7 +120,7 @@ function OtpInput({ value, onChange, disabled, isDark }) {
           onChange={(e) => {
             const d = e.target.value.replace(/\D/g, '').slice(-1);
             if (!d) return;
-            onChange((v.slice(0, i) + d + v.slice(i + 1)).slice(0, 6));
+            onChange((v.slice(0, i) + d + v.slice(i + 1)).slice(0, 8));
             focus(i + 1);
           }}
           onKeyDown={(e) => {
@@ -129,7 +129,7 @@ function OtpInput({ value, onChange, disabled, isDark }) {
             if (e.key === 'ArrowRight') focus(i + 1);
           }}
           onFocus={(e) => e.target.select()}
-          style={{ width: 44, height: 54, textAlign: 'center', fontSize: 22, fontWeight: 900, borderRadius: 14, outline: 'none',
+          style={{ width: 36, height: 50, textAlign: 'center', fontSize: 22, fontWeight: 900, borderRadius: 14, outline: 'none',
             border: `2px solid ${v[i] ? 'var(--ac)' : (isDark ? '#334155' : '#cbd5e1')}`,
             background: isDark ? 'rgba(15,23,42,.7)' : 'rgba(255,255,255,.85)', color: isDark ? '#fff' : '#0f172a' }}
         />
@@ -164,7 +164,7 @@ export default function SpikeRegisterAndAuthPage() {
       noAccount: 'ليس لديك حساب بعد؟', hasAccount: 'لديك حساب بالفعل؟', switchRegister: 'انشئ حساب مجاني جديد', switchLogin: 'تسجيل الدخول',
       remember: 'تذكّرني', forgot: 'نسيت كلمة المرور؟', backLogin: 'العودة لتسجيل الدخول',
       agreePre: 'أوافق على', agreeLink: 'الشروط والسياسات', autoLogin: 'تسجيل الدخول تلقائياً بعد إنشاء المتجر',
-      forgotHint: 'اكتب بريدك وسنرسل لك كود من 6 أرقام لتعيين كلمة مرور جديدة.',
+      forgotHint: 'اكتب بريدك وسنرسل لك كود التأكيد لتعيين كلمة مرور جديدة.',
       aboutTitle: 'عن سبايك', academyTitle: 'الأكاديمية', devsTitle: 'للمطورين', appTitle: 'حمّل التطبيق', rights: 'Copyright © SPIKE | 2026',
     },
     en: {
@@ -176,7 +176,7 @@ export default function SpikeRegisterAndAuthPage() {
       noAccount: "Don't have an account?", hasAccount: 'Already have an account?', switchRegister: 'Create a new free account', switchLogin: 'Sign In',
       remember: 'Remember me', forgot: 'Forgot password?', backLogin: 'Back to sign in',
       agreePre: 'I agree to the', agreeLink: 'Terms & Policies', autoLogin: 'Sign in automatically after creating my store',
-      forgotHint: "Enter your email and we'll send you a 6-digit code to set a new password.",
+      forgotHint: "Enter your email and we'll send you a verification code to set a new password.",
       aboutTitle: 'About SPIKE', academyTitle: 'Academy', devsTitle: 'Developers', appTitle: 'Download App', rights: 'Copyright © SPIKE | 2026',
     },
   }[lang || 'ar'];
@@ -256,7 +256,7 @@ export default function SpikeRegisterAndAuthPage() {
       if (error) { say((isAr ? 'تعذر إرسال الكود: ' : 'Could not send code: ') + error.message, 'err', 'verify'); return; }
     }
     setCooldown(60);
-    say(isAr ? `📧 بعتنا كود من 6 أرقام على ${em}. اكتبه هنا لتأكيد حسابك.` : `📧 We sent a 6-digit code to ${em}. Enter it below.`, 'ok', 'verify');
+    say(isAr ? `📧 بعتنا كود التأكيد على ${em}. اكتبه هنا لتأكيد حسابك.` : `📧 We sent a verification code to ${em}. Enter it below.`, 'ok', 'verify');
   };
 
   /* قفل مؤقت بعد محاولات دخول غلط متكررة (حماية واجهة؛ سوبابيز عنده حد خاص من السيرفر) */
@@ -279,7 +279,7 @@ export default function SpikeRegisterAndAuthPage() {
     setPendingEmail(em); setOtp(''); setCooldown(60);
     setFormData((p) => ({ ...p, email: em, password: '', confirmPassword: '' }));
     setMode('reset');
-    say(isAr ? `📧 لو ${em} مسجّل عندنا هيوصله كود من 6 أرقام. اكتبه مع كلمة المرور الجديدة.` : `📧 If ${em} is registered, a 6-digit code is on its way. Enter it with your new password.`, 'ok', 'reset');
+    say(isAr ? `📧 لو ${em} مسجّل عندنا هيوصله كود التأكيد. اكتبه مع كلمة المرور الجديدة.` : `📧 If ${em} is registered, a verification code is on its way. Enter it with your new password.`, 'ok', 'reset');
   };
 
   const resendReset = async () => {
@@ -292,7 +292,7 @@ export default function SpikeRegisterAndAuthPage() {
 
   const handleReset = async () => {
     const code = otp.replace(/\D/g, '');
-    if (code.length !== 6) { say(isAr ? 'اكتب الكود كامل (6 أرقام)' : 'Enter the full 6-digit code'); return; }
+    if (code.length < 6) { say(isAr ? 'اكتب الكود كامل ' : 'Enter the full verification code'); return; }
     if (formData.password !== formData.confirmPassword) { say(isAr ? 'كلمتا المرور غير متطابقتين!' : 'Passwords do not match!'); return; }
     if (formData.password.length < 8 || passScore(formData.password) < 2) { say(isAr ? 'كلمة المرور لازم تكون 8 أحرف على الأقل وتجمع حروف وأرقام' : 'Password must be 8+ characters mixing letters and numbers'); return; }
     const { data, error } = await supabase.auth.verifyOtp({ email: pendingEmail, token: code, type: 'recovery' });
@@ -308,7 +308,7 @@ export default function SpikeRegisterAndAuthPage() {
 
   const handleVerify = async () => {
     const code = otp.replace(/\D/g, '');
-    if (code.length !== 6) { say(isAr ? 'اكتب الكود كامل (6 أرقام)' : 'Enter the full 6-digit code'); return; }
+    if (code.length < 6) { say(isAr ? 'اكتب الكود كامل ' : 'Enter the full verification code'); return; }
     const { data, error } = await supabase.auth.verifyOtp({ email: pendingEmail, token: code, type: 'signup' });
     if (error || !data?.user) { say(isAr ? 'الكود غلط أو انتهت صلاحيته. اطلب كود جديد.' : 'Invalid or expired code. Request a new one.'); setOtp(''); return; }
     await ensureStore(data.user);
