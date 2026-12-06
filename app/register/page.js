@@ -312,6 +312,7 @@ export default function SpikeRegisterAndAuthPage() {
     const { data, error } = await supabase.auth.verifyOtp({ email: pendingEmail, token: code, type: 'signup' });
     if (error || !data?.user) { say(isAr ? 'الكود غلط أو انتهت صلاحيته. اطلب كود جديد.' : 'Invalid or expired code. Request a new one.'); setOtp(''); return; }
     await ensureStore(data.user);
+    try { const tk = data.session?.access_token; if (tk) fetch('/api/mail/store-event', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` }, body: JSON.stringify({ type: 'welcome', lang: isAr ? 'ar' : 'en' }) }).catch(() => {}); } catch { /* الإيميل اختياري */ }
     rememberSession(data.user, false);
     say(isAr ? '✅ تم تأكيد حسابك' : '✅ Account verified', 'ok');
     router.replace('/dashboard');
