@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { adminClient, userFromRequest, isAdminUser } from '@/lib/supabaseAdmin';
-import { sendMail, layout, esc } from '@/lib/mail';
+import { adminClient, userFromRequest, isAdminUser } from '../../../../lib/supabaseAdmin';
+import { sendMail, layout, esc } from '../../../../lib/mail';
 
 export const dynamic = 'force-dynamic';
 
