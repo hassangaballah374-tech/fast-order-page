@@ -3,7 +3,7 @@ import { adminClient, userFromRequest, isAdminUser } from '../../../../lib/supab
 import { sendMail, layout, esc } from '../../../../lib/mail';
 
 export const dynamic = 'force-dynamic';
-
+ 
 /* POST { type: 'welcome', lang }        ← التاجر نفسه (توكنه) بعد تأكيد الإيميل
    POST { type: 'activated', store_id }  ← الأدمن بعد تفعيل متجر
    كل إيميل بيتبعت مرة واحدة (علامة في user_metadata). فشل الإرسال ما بيكسرش أي شيء. */
