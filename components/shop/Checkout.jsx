@@ -100,8 +100,8 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
     if (!f.governorate) { bad('governorate', tx('اختر المحافظة'), 'co-gov'); return; }
     if (useAreas && centers.length) {
       if (!f.center) { bad('center', tx('اختر المركز / القسم'), 'co-center'); return; }
-      if (villages.length && !f.village) { setErr(tx('اختر القرية / العزبة (أو «أخرى» لو مش موجودة)')); return; }
-      if (villages.length && f.village === OTHER_VILLAGE && f.villageOther.trim().length < 2) { setErr(tx('اكتب اسم قريتك / عزبتك')); return; }
+      /* القرية اختيارية: لو اختار «أخرى» لازم يكتب اسمها */
+      if (villages.length && f.village === OTHER_VILLAGE && f.villageOther.trim().length < 2) { bad('village', tx('اكتب اسم قريتك / عزبتك'), 'co-village'); return; }
     }
     if (f.address.trim().length < 6) { bad('address', tx('اكتب العنوان بالتفصيل'), 'co-address'); return; }
     setBusy(true);
@@ -171,13 +171,14 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
             <FE k="center" />
           </div>
           {f.center && villages.length ? (
-            <div className="fld"><label>{tx('القرية / العزبة / الحي')}</label>
-              <select className="in" value={f.village} onChange={(e) => setF((s) => ({ ...s, village: e.target.value, villageOther: '' }))}>
-                <option value="">{tx('اختر القرية / العزبة')}</option>
+            <div className="fld"><label htmlFor="co-village">{tx('القرية / العزبة / الحي')} <span className="mut">{tx('(اختياري)')}</span></label>
+              <select id="co-village" name="village" aria-invalid={!!fe.village} className="in" value={f.village} onChange={(e) => { setF((s) => ({ ...s, village: e.target.value, villageOther: '' })); setFe({}); }}>
+                <option value="">{tx('— بدون تحديد —')}</option>
                 {villages.map((v, i) => <option key={v + i} value={v}>{v}</option>)}
                 <option value={OTHER_VILLAGE}>{tx('أخرى (مش لاقي قريتي / عزبتي)')}</option>
               </select>
               {f.village === OTHER_VILLAGE ? <input className="in" style={{ marginTop: 8 }} placeholder={tx('اكتب اسم القرية / العزبة')} value={f.villageOther} onChange={set('villageOther')} /> : null}
+              <FE k="village" />
             </div>
           ) : null}
         </>

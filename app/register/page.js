@@ -215,6 +215,20 @@ export default function SpikeRegisterAndAuthPage() {
     } catch { /* تجاهل */ }
   }, []);
 
+  /* لو فيه جلسة شغالة: ندخل مباشرة (دخول تلقائي) بدل ما نرجّع المستخدم لشاشة الدخول. ?stay=1 يمنع التحويل */
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      try {
+        if (new URLSearchParams(window.location.search).get('stay') === '1') return;
+        const { data } = await supabase.auth.getSession();
+        const em = String(data?.session?.user?.email || '').toLowerCase();
+        if (!off && em) router.replace(em === SUPER_ADMIN_EMAIL.toLowerCase() ? '/admin' : '/dashboard');
+      } catch { /* نفضل في الشاشة */ }
+    })();
+    return () => { off = true; };
+  }, []);
+
   const pick = (k) => { const c = (isDark ? theme.dark : theme.light)[k]; return HEX.test(c) ? c : (isDark ? DEFAULT_THEME.dark : DEFAULT_THEME.light)[k]; };
   const vars = { '--bg': pick('bg'), '--card': pick('card'), '--ac': pick('accent') };
 
