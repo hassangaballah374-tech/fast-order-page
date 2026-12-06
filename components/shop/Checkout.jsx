@@ -99,7 +99,6 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
     if (!isValidEgPhone(normalizePhone(f.phone))) { bad('phone', tx('رقم الموبايل غير صحيح (مثال: 01012345678)'), 'co-phone'); return; }
     if (!f.governorate) { bad('governorate', tx('اختر المحافظة'), 'co-gov'); return; }
     if (useAreas && centers.length) {
-      if (!f.center) { bad('center', tx('اختر المركز / القسم'), 'co-center'); return; }
       /* القرية اختيارية: لو اختار «أخرى» لازم يكتب اسمها */
       if (villages.length && f.village === OTHER_VILLAGE && f.villageOther.trim().length < 2) { bad('village', tx('اكتب اسم قريتك / عزبتك'), 'co-village'); return; }
     }
@@ -163,7 +162,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
       </div>
       {useAreas && f.governorate && centers.length ? (
         <>
-          <div className="fld"><label htmlFor="co-center">{tx('المركز / القسم')}</label>
+          <div className="fld"><label htmlFor="co-center">{tx('المركز / القسم')} <span className="mut">{tx('(اختياري)')}</span></label>
             <select id="co-center" name="center" aria-invalid={!!fe.center} className="in" value={f.center} onChange={(e) => { setCenter(e); setFe({}); }}>
               <option value="">{tx('اختر المركز / القسم')}</option>
               {centers.map((c) => <option key={c[0]} value={c[0]}>{c[0]}</option>)}
