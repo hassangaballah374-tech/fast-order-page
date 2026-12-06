@@ -355,6 +355,13 @@ export default function SpikeSuperAdminDashboard() {
     }
   };
 
+  const mailActivated = async (storeId) => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.access_token) fetch('/api/mail/store-event', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ type: 'activated', store_id: storeId }) }).catch(() => {});
+    } catch { /* الإيميل اختياري */ }
+  };
+
   const handleToggleStoreStatus = async (storeId, currentStatus) => {
     if (!guard('manage_stores')) return;
     const nextStatus = !currentStatus;
@@ -366,6 +373,7 @@ export default function SpikeSuperAdminDashboard() {
     if (!error) {
       setStores(prev => prev.map(s => s.id === storeId ? { ...s, is_active: nextStatus } : s));
       logAction(nextStatus ? 'store.activate' : 'store.deactivate', { store_id: storeId });
+      if (nextStatus) mailActivated(storeId);
     }
   };
 
