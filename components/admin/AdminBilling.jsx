@@ -76,7 +76,13 @@ export default function AdminBilling({ isDark, initial = 'stores', onChanged }) 
     await after(m || tx('تم الحفظ'));
   };
 
-  const toggle = (s) => patch(s, s.is_active === true ? { is_active: false } : { is_active: true, activated_at: s.activated_at || new Date().toISOString() }, s.is_active === true ? tx('تم تعطيل المتجر') : tx('تم تفعيل المتجر'));
+  const mailActivated = async (id) => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.access_token) fetch('/api/mail/store-event', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ type: 'activated', store_id: id }) }).catch(() => {});
+    } catch { /* الإيميل اختياري */ }
+  };
+  const toggle = async (s) => { await patch(s, s.is_active === true ? { is_active: false } : { is_active: true, activated_at: s.activated_at || new Date().toISOString() }, s.is_active === true ? tx('تم تعطيل المتجر') : tx('تم تفعيل المتجر')); if (s.is_active !== true) mailActivated(s.id); };
   const addBalance = (s) => {
     const v = prompt(tx('كم دولار تضيف لرصيد هذا التاجر؟ (المبلغ الذي حوّله)'), '10');
     if (v === null) return;
