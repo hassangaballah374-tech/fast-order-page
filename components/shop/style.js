@@ -240,6 +240,8 @@ export const SHOP_CSS = `
 .spk .ty{text-align:center;padding:40px 0}
 .spk .ty .ic{font-size:60px}
 .spk .card{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:18px}
+.spk .card p,.spk .card .ty-rw span,.spk .cart-it small,.spk .trk span{unicode-bidi:plaintext}
+.spk .num{unicode-bidi:isolate}
 .spk .center{text-align:center}
 .spk .empty{text-align:center;padding:48px 16px;color:var(--mut)}
 .spk .cd2{background:#dc2626;color:#fff;border-radius:12px;padding:8px 14px;font-weight:800;display:inline-block;margin-top:8px}
