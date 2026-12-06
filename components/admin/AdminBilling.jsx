@@ -5,7 +5,7 @@ import { supabase } from '../../lib/supabase';
 import { storeStateOf, commissionOf, ordersLeft, monthlyActive, toEgp, egpFmt, usdFmt, setPlatformCommission } from '../../lib/billing';
 import { useUsdRate } from '../useUsdRate';
 
-const n = (v) => Number(v) || 0;
+const n = (v) => Number(v) || 0; 
 const money = (v) => Math.round(n(v) * 100) / 100;
 
 export const storeState = (s) => storeStateOf(s);
