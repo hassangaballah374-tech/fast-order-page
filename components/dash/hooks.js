@@ -30,6 +30,17 @@ export function useTable(table, { order = 'created_at', asc = false, limit = 100
 
   useEffect(() => { load(); }, [load]);
 
+  /* الطلبات: تحديث تلقائي (realtime لو متاح + فحص كل 20 ثانية + عند الرجوع للتبويب) من غير ريفريش */
+  useEffect(() => {
+    if (table !== 'orders' || !uid) return undefined;
+    const tick = () => { if (typeof document === 'undefined' || document.visibilityState === 'visible') load(true); };
+    const t = setInterval(tick, 20000);
+    document.addEventListener('visibilitychange', tick);
+    let ch = null;
+    try { ch = supabase.channel(`orders-live-${uid}-${Math.random().toString(36).slice(2, 7)}`).on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `store_id=eq.${uid}` }, () => load(true)).subscribe(); } catch { /* الفحص الدوري كفاية */ }
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', tick); if (ch) supabase.removeChannel(ch); };
+  }, [table, uid, load]);
+
   const insert = async (row) => {
     const { data, error } = await supabase.from(table).insert([{ ...row, store_id: uid }]).select().single();
     if (error) { say(tx('تعذر الحفظ: {1}', [error.message])); return null; }
