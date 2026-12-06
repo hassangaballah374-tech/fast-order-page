@@ -195,7 +195,7 @@ export function OrdersScreen() {
                   <td style={{ maxWidth: 220 }}><span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{itemsText(o)}</span></td>
                   <td className="num"><b>{money(o.total_price, cur)}</b>{o.coupon_code && <small>🏷️ {o.coupon_code}</small>}</td>
                   <td><StatusBadge s={o.status} /> <PayBadge o={o} />{o.verified && <small className="ok">{tx('✓ موثّق')}</small>}</td>
-                  <td><RiskBadge score={o.risk_score} /></td>
+                  <td><RiskBadge score={o.risk_score} />{(Array.isArray(o.flags) ? o.flags : []).filter((f) => f !== 'needs_verify').slice(0, 2).map((f) => <small key={f} className="mut" title={tx(FLAG_LABEL[f] || f)}>⚠️ {tx(FLAG_LABEL[f] || f)}</small>)}</td>
                   <td>{o.tracking_number ? <><small className="num">{courierName(o.courier)}</small><a className="num" href={trackUrl(o.courier, o.tracking_number)} target="_blank" rel="noreferrer">{o.tracking_number}</a></> : <span className="mut">—</span>}</td>
                   <td className="acts"><button type="button" className="btn sm p" onClick={() => setViewId(o.id)}>{tx('عرض')}</button></td>
                 </tr>
