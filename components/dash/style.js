@@ -138,6 +138,8 @@ select.in{padding-inline-end:8px}
 .tbl td{padding:12px;border-bottom:1px solid var(--ln);vertical-align:middle}
 .tbl tr:last-child td{border:0}
 .tbl td small{display:block;color:var(--mut)}
+.tbl td,.tbl td small{unicode-bidi:plaintext}
+.tbl td .num{unicode-bidi:isolate}
 .tbl tr.sel td{background:color-mix(in srgb,var(--b) 6%,var(--s))}
 .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .bdg{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap}
@@ -330,7 +332,9 @@ button,.btn,a,.nv,.tb{touch-action:manipulation;-webkit-tap-highlight-color:tran
 .tbl.ord td,.tbl.ord tr.sel td{padding:0;border:0;min-width:0;background:none}
 .tbl.ord td:nth-child(1){grid-column:1;grid-row:1}
 .tbl.ord td:nth-child(2){grid-column:2;grid-row:1}
-.tbl.ord td:nth-child(7){grid-column:3;grid-row:1;text-align:end}
+.tbl.ord td:nth-child(7){grid-column:3;grid-row:1;text-align:end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:46vw}
+.tbl.ord td{overflow-wrap:anywhere}
+.tw{-webkit-overflow-scrolling:touch}
 .tbl.ord td:nth-child(3){grid-column:2/4;grid-row:2}
 .tbl.ord td:nth-child(4){grid-column:2/4;grid-row:3;color:var(--mut);font-size:13px}
 .tbl.ord td:nth-child(5){grid-column:2/4;grid-row:4;max-width:none!important}
