@@ -37,8 +37,9 @@ function initFb(id) {
 function initTt(id) {
   if (!window.ttq) {
     const w = window;
+    w.TiktokAnalyticsObject = 'ttq'; /* بدونه سكربت تيك توك يتحمّل لكن مايقراش الطابور فمفيش ولا حدث */
     const ttq = (w.ttq = w.ttq || []);
-    ttq.methods = ['page', 'track', 'identify', 'instances', 'debug', 'on', 'off', 'once', 'ready', 'alias', 'group', 'enableCookie', 'disableCookie'];
+    ttq.methods = ['page', 'track', 'identify', 'instances', 'debug', 'on', 'off', 'once', 'ready', 'alias', 'group', 'enableCookie', 'disableCookie', 'holdConsent', 'revokeConsent', 'grantConsent'];
     ttq.setAndDefer = function (t, e) { t[e] = function () { t.push([e].concat(Array.prototype.slice.call(arguments, 0))); }; };
     for (let i = 0; i < ttq.methods.length; i += 1) ttq.setAndDefer(ttq, ttq.methods[i]);
     ttq.instance = function (t) {
@@ -70,14 +71,21 @@ function initSnap(id) {
   window.snaptr('init', id, {});
 }
 
-function initGa(id) {
+function ensureGtag(firstId) {
   window.dataLayer = window.dataLayer || [];
   if (!window.gtag) {
     window.gtag = function gtag() { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
-    loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`);
+    loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(firstId)}`);
   }
+}
+function initGa(id) {
+  ensureGtag(id);
   window.gtag('config', id, { send_page_view: false });
+}
+function initGads(id) {
+  ensureGtag(id);
+  window.gtag('config', id);
 }
 
 function initGtm(id) {
@@ -102,7 +110,8 @@ function send(px, name, d, eventId) {
       else if (STD.includes(name) || name === 'Contact') window.fbq('trackSingle', px.pixel_id, name, data, eventId ? { eventID: eventId } : undefined);
       else window.fbq('trackSingleCustom', px.pixel_id, name, data);
     } else if (px.platform === 'tiktok' && window.ttq) {
-      const inst = window.ttq.instance(px.pixel_id);
+      const single = state.pixels.filter((p) => p.platform === 'tiktok').length <= 1;
+      const inst = single ? window.ttq : window.ttq.instance(px.pixel_id);
       if (name === 'PageView') inst.page();
       else {
         inst.track(TT_NAME[name] || name, {
@@ -113,6 +122,15 @@ function send(px, name, d, eventId) {
     } else if (px.platform === 'snapchat' && window.snaptr) {
       const sn = SNAP_NAME[name];
       if (sn) window.snaptr('track', sn, { price: value, currency: CUR, item_ids: ids, number_items: items.length, transaction_id: name === 'Purchase' ? eventId : undefined });
+    } else if (px.platform === 'gads' && window.gtag) {
+      const ga = GA_NAME[name];
+      if (ga) {
+        const base = { send_to: px.pixel_id, currency: CUR, value, items: items.map((i) => ({ item_id: String(i.id), item_name: i.title, price: Number(i.price) || 0, quantity: Number(i.qty) || 1 })) };
+        if (name === 'Purchase') base.transaction_id = eventId || String(Date.now());
+        window.gtag('event', ga, base); /* ريماركتنج ديناميكي */
+        const label = String((px.events || {}).conv_label || '').trim();
+        if (name === 'Purchase' && label) window.gtag('event', 'conversion', { send_to: `${px.pixel_id}/${label}`, value, currency: CUR, transaction_id: eventId || String(Date.now()) });
+      }
     } else if (px.platform === 'ga4' && window.gtag) {
       const ga = GA_NAME[name] || name.toLowerCase();
       const payload = { send_to: px.pixel_id, currency: CUR, value, items: items.map((i) => ({ item_id: String(i.id), item_name: i.title, price: Number(i.price) || 0, quantity: Number(i.qty) || 1 })) };
@@ -159,6 +177,7 @@ export default function Tracker({ pixels, gtm }) {
         else if (px.platform === 'tiktok') initTt(px.pixel_id);
         else if (px.platform === 'snapchat') initSnap(px.pixel_id);
         else if (px.platform === 'ga4') initGa(px.pixel_id);
+        else if (px.platform === 'gads') initGads(px.pixel_id);
       } catch { /* تجاهل */ }
     }
     if (state.gtm) { try { initGtm(state.gtm); } catch { /* تجاهل */ } }
