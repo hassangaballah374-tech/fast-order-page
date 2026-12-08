@@ -14,6 +14,7 @@ const PLATFORMS = {
   facebook: { ar: 'فيسبوك / إنستجرام (Meta Pixel)', icon: '📘', re: /^\d{8,20}$/, ph: '123456789012345', hint: 'من مدير الأحداث في ميتا: أرقام فقط' },
   tiktok: { ar: 'تيك توك (TikTok Pixel)', icon: '🎵', re: /^[A-Za-z0-9]{10,30}$/, ph: 'C1A2B3C4D5E6F7G8H9', hint: 'كود البكسل من TikTok Events Manager' },
   snapchat: { ar: 'سناب شات (Snap Pixel)', icon: '👻', re: /^[0-9a-fA-F-]{20,40}$/, ph: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', hint: 'معرّف البكسل من Snap Ads Manager' },
+  gads: { ar: 'جوجل أدز (Google Ads)', icon: '🎯', re: /^AW-\d{8,12}$/, ph: 'AW-123456789', hint: 'معرّف التحويلات يبدأ بـ AW- (من Google Ads ← الأهداف ← التحويلات)' },
   ga4: { ar: 'جوجل أناليتيكس (GA4)', icon: '📊', re: /^G-[A-Za-z0-9]{6,14}$/, ph: 'G-XXXXXXXXXX', hint: 'معرّف القياس يبدأ بـ G-' },
 };
 
@@ -46,7 +47,9 @@ export function PixelsScreen() {
     const id = String(edit.pixel_id || '').trim();
     if (!pf.re.test(id)) { say(tx('معرّف غير صحيح لـ {1}. {2}', [tx(pf.ar), tx(pf.hint)])); return; }
     setBusy(true);
-    const row = { platform: edit.platform, pixel_id: id, label: String(edit.label || '').trim() || null, enabled: edit.enabled !== false, events: edit.events };
+    const convLabel = String(edit.events?.conv_label || '').trim();
+    if (edit.platform === 'gads' && convLabel && !/^[A-Za-z0-9_-]{10,40}$/.test(convLabel)) { say(tx('تسمية التحويل غير صحيحة (حروف وأرقام فقط)')); return; }
+    const row = { platform: edit.platform, pixel_id: id, label: String(edit.label || '').trim() || null, enabled: edit.enabled !== false, events: { ...edit.events, ...(edit.platform === 'gads' ? { conv_label: convLabel } : {}) } };
     const res = edit._new ? await t.insert(row) : await t.update(edit.id, row);
     setBusy(false);
     if (res) { setEdit(null); say(tx('✅ تم حفظ البكسل وسيعمل في المتجر فوراً')); }
@@ -97,6 +100,7 @@ export function PixelsScreen() {
               </select>
             </Field>
             <Field l={tx('معرّف البكسل')} hint={PLATFORMS[edit.platform].hint}><input className="in num" dir="ltr" placeholder={PLATFORMS[edit.platform].ph} value={edit.pixel_id} onChange={(e) => setEdit({ ...edit, pixel_id: e.target.value })} /></Field>
+            {edit.platform === 'gads' ? <Field l={tx('تسمية التحويل (Conversion Label)')} hint={tx('اختياري: لتتبع «شراء» كتحويل في جوجل أدز. شكلها: AbC-D_efG-h12345')}><input className="in num" dir="ltr" placeholder="AbC-D_efG-h12345" value={edit.events?.conv_label || ''} onChange={(e) => setEdit({ ...edit, events: { ...edit.events, conv_label: e.target.value } })} /></Field> : null}
             <Field l={tx('اسم داخلي (اختياري)')}><input className="in" value={edit.label || ''} onChange={(e) => setEdit({ ...edit, label: e.target.value })} /></Field>
             <Field l={tx('التفعيل')}><div className="tgrow"><Tog on={edit.enabled !== false} set={(v) => setEdit({ ...edit, enabled: v })} /><span>{tx('البكسل يعمل في المتجر')}</span></div></Field>
           </div>
