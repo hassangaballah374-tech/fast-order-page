@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { adminClient, userFromRequest, isAdminUser, staffAllows } from '../../../../lib/supabaseAdmin';
 import { getConfig, priceCart, takeStockForLines, restoreStockForLines, orderRowItems } from '../../../../lib/storeServer';
 import { STATUS, normalizePhone, isValidEgPhone } from '../../../../lib/storeKit';
+import { finalizePaid } from '../../../../lib/payments';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ export async function POST(req) {
     const ids = (Array.isArray(body.ids) ? body.ids : []).slice(0, 200);
     if (!ids.length) return bad('لا توجد طلبات');
 
-    const { data: orders } = await sb.from('orders').select('id, store_id, status, items').in('id', ids);
+    const { data: orders } = await sb.from('orders').select('id, store_id, status, items, payment_method, payment_status').in('id', ids);
     const productIds = new Set();
     (orders || []).forEach((o) => (Array.isArray(o.items) ? o.items : []).forEach((i) => productIds.add(String(i.product_id))));
     const trackedSet = new Set();
@@ -56,11 +57,29 @@ export async function POST(req) {
         const t = await takeStockForLines(sb, lines);
         if (!t.ok) { results.push({ id: o.id, ok: false, error: `المخزون غير كافٍ لـ «${t.failed}»` }); continue; }
       }
-      const { error } = await sb.from('orders').update({ status, updated_at: new Date().toISOString() }).eq('id', o.id);
+      const failPay = status === 'cancelled' && o.payment_method === 'instapay' && o.payment_status === 'awaiting' ? { payment_status: 'failed' } : {};
+      const { error } = await sb.from('orders').update({ status, updated_at: new Date().toISOString(), ...failPay }).eq('id', o.id);
       if (error) console.error('ORDER_STATUS_ERROR', error.message);
       results.push({ id: o.id, ok: !error, error: error ? 'تعذر تحديث الحالة' : undefined });
     }
     return NextResponse.json({ ok: results.some((r) => r.ok), results });
+  }
+
+  /* تأكيد استلام تحويل (انستا باي): التاجر بيأكد إن الفلوس وصلت، وبعدها بيتنفّذ اللي كان متأجل (واتساب/شحن/CAPI) */
+  if (body.action === 'paid') {
+    const { data: o } = await sb.from('orders').select('id, store_id, payment_method, payment_status, status').eq('id', String(body.id || '')).maybeSingle();
+    if (!o) return bad('الطلب غير موجود', 404);
+    let allowed = admin || String(o.store_id) === user.id;
+    if (!allowed) allowed = await staffAllows(sb, user, String(o.store_id), 'orders');
+    if (!allowed) return bad('غير مصرح', 403);
+    if (o.payment_method !== 'instapay') return bad('التأكيد اليدوي متاح لطلبات انستا باي فقط');
+    if (o.payment_status !== 'awaiting') return bad('الطلب ده مش في انتظار الدفع');
+    if (DEAD.includes(o.status || 'pending')) return bad('الطلب ملغي أو مرتجع');
+    const { data: sp } = await sb.from('store_profiles').select('store_slug').eq('user_id', o.store_id).maybeSingle();
+    const hostEnv = (process.env.PLATFORM_HOST || '').trim();
+    const origin = hostEnv ? `https://${hostEnv}` : new URL(req.url).origin;
+    const ok = await finalizePaid(sb, { storeId: o.store_id, orderId: o.id, ref: '', origin, slug: sp?.store_slug || '' });
+    return ok ? NextResponse.json({ ok: true }) : bad('تعذر تأكيد الدفع');
   }
 
   if (body.action === 'create') {

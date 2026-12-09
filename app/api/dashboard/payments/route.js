@@ -14,6 +14,11 @@ const SPEC = {
     sec: ['secret_key', 'hmac_secret'],
     need: ['public_key', 'integration_card', 'secret_key', 'hmac_secret'],
   },
+  instapay: {
+    pub: ['address', 'account_name', 'note'],
+    sec: [],
+    need: ['address'],
+  },
   fawry: {
     pub: ['merchant_code', 'sandbox'],
     sec: ['security_key'],

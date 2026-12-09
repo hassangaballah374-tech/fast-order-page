@@ -50,7 +50,7 @@ export async function POST(req) {
   const phone2 = cfg.checkout.phone2 && c.phone2 ? normalizePhone(c.phone2) : '';
   const email = cfg.checkout.email ? String(c.email || '').trim().slice(0, 120) : '';
 
-  const payment = ['paymob', 'fawry'].includes(body.payment) ? body.payment : '';
+  const payment = ['paymob', 'fawry', 'instapay'].includes(body.payment) ? body.payment : '';
   if (body.hp) return NextResponse.json({ ok: true, order_no: 0, token: '', total: 0 });
 
   if (name.length < 2) return fail(T('اكتب اسمك بالكامل'));
@@ -151,7 +151,9 @@ export async function POST(req) {
     const notifyUrl = `${origin}/api/webhooks/${payment}?s=${encodeURIComponent(String(sid))}`;
     const o = { id: created.id, order_no: created.order_no, store_id: sid, total: orderTotal };
     const cust = { name, phone, email, governorate, address };
-    const res = payment === 'paymob'
+    const res = payment === 'instapay'
+      ? { ok: true }
+      : payment === 'paymob'
       ? await startPaymob({ gw, order: o, customer: cust, notifyUrl, redirectUrl: `${origin}/shop/${store.store_slug}/thank-you?paid=1` })
       : await startFawry({ gw, order: o, customer: cust, notifyUrl });
     if (!res.ok) {
@@ -161,7 +163,9 @@ export async function POST(req) {
       return fail(T('تعذر بدء الدفع الأونلاين الآن. جرّب الدفع عند الاستلام أو حاول لاحقاً.'), 502);
     }
     if (res.ref) await sb.from('orders').update({ payment_ref: res.ref }).eq('id', created.id);
-    pay = payment === 'paymob' ? { type: 'redirect', url: res.url } : { type: 'fawry_ref', reference: res.reference, expires: res.expires };
+    pay = payment === 'instapay'
+      ? { type: 'instapay', address: String(gw.pub.address || '').slice(0, 120), name: String(gw.pub.account_name || '').slice(0, 120), note: String(gw.pub.note || '').slice(0, 300), amount: orderTotal, order_no: created.order_no }
+      : payment === 'paymob' ? { type: 'redirect', url: res.url } : { type: 'fawry_ref', reference: res.reference, expires: res.expires };
   }
 
   await Promise.all([

@@ -44,12 +44,14 @@ function Gateway({ id, title, icon, desc, fields, g, webhook, onSaved }) {
             </Field>
           )))}
         </div>
-        <Field l={tx('رابط الـ Webhook (ضيفه في لوحة البوابة)')} hint={tx('البوابة هتبعت عليه تأكيد الدفع')}>
-          <div style={{ display: 'flex', gap: 6 }}>
-            <input className="in num" dir="ltr" readOnly value={webhook} onFocus={(e) => e.target.select()} />
-            <CopyBtn text={webhook} />
-          </div>
-        </Field>
+        {webhook ? (
+          <Field l={tx('رابط الـ Webhook (ضيفه في لوحة البوابة)')} hint={tx('البوابة هتبعت عليه تأكيد الدفع')}>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input className="in num" dir="ltr" readOnly value={webhook} onFocus={(e) => e.target.select()} />
+              <CopyBtn text={webhook} />
+            </div>
+          </Field>
+        ) : null}
         <button type="button" className="btn p" disabled={busy} onClick={save}>{busy ? tx('جاري الحفظ...') : tx('حفظ')}</button>
       </div>
     </div>
@@ -70,6 +72,16 @@ export function PaymentsScreen() {
         <p className="mut">{tx('اربط حسابك عند بوابة الدفع. الفلوس بتروح لحسابك أنت مباشرة، وسبايك مش بتستلم أي مبالغ. المفاتيح بتتخزن على السيرفر ومش بتظهر هنا تاني.')}</p>
         <p className="mut" style={{ marginTop: 6 }}>{tx('لحد ما نفعّل الدفع في صفحة الطلب، بيفضل الدفع عند الاستلام هو الشغال.')}</p>
       </div>
+      <Gateway
+        id="instapay" icon="⚡" title={tx('انستا باي (تحويل يدوي)')}
+        desc={tx('العميل يحوّل المبلغ على عنوان انستا باي بتاعك، وإنت بتأكد استلام الفلوس من تفاصيل الطلب. مفيش ربط تلقائي: انستا باي مش بتوفر ربط للتجار الأفراد.')}
+        g={data.gateways.instapay || { enabled: false, pub: {}, has: {} }} webhook="" onSaved={load}
+        fields={[
+          { k: 'address', l: tx('عنوان انستا باي (IPA) أو رقم الموبايل'), hint: tx('مثال: name@instapay أو 01012345678') },
+          { k: 'account_name', l: tx('اسم صاحب الحساب (اختياري)'), hint: tx('بيظهر للعميل عشان يتأكد قبل التحويل') },
+          { k: 'note', l: tx('ملاحظة للعميل (اختياري)'), hint: tx('مثال: ابعت لقطة التحويل على واتساب') },
+        ]}
+      />
       <Gateway
         id="paymob" icon="💳" title="Paymob"
         desc={tx('كروت بنكية ومحافظ إلكترونية (فودافون كاش وغيرها).')}

@@ -1113,4 +1113,10 @@ html[dir="ltr"] .spk .mm-pn,[dir="ltr"] .spk .mm-pn{animation-name:mms-l}
 @media(prefers-reduced-motion:reduce){.spk .mega{animation:none}.spk .mega-i img{transition:none}}
 
 .spk .wac{display:grid;gap:6px}.spk .wac-n{font-size:13px;text-align:center}
+
+/* متصفحات الموبايل الجديدة (سفاري/متصفح تيليجرام على iOS) بتسيب المحتوى يظهر تحت وفوق الشريطين الثابتين.
+   بنمدّ خلفية الهيدر لفوق وخلفية شريط التنقل السفلي لتحت عشان ما يظهرش فراغ فيه المنتجات. */
+.spk .hd::before{content:"";position:absolute;inset-inline:0;bottom:100%;height:320px;background:inherit;pointer-events:none}
+.spk .bn::after{content:"";position:absolute;inset-inline:0;top:100%;height:320px;background:inherit;pointer-events:none}
+.spk .stk::after{content:"";position:absolute;inset-inline:0;top:100%;height:320px;background:inherit;pointer-events:none}
 `;

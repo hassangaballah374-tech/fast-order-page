@@ -216,7 +216,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
       {gateways.length ? (
         <div className="fld" role="radiogroup" aria-label={tx('طريقة الدفع')}>
           <label>{tx('طريقة الدفع')}</label>
-          {[['cod', tx('💵 الدفع عند الاستلام')], ...gateways.map((g) => [g, g === 'paymob' ? tx('💳 كارت أو محفظة إلكترونية') : tx('🏪 كود دفع فوري')])].map(([k, label]) => (
+          {[['cod', tx('💵 الدفع عند الاستلام')], ...gateways.map((g) => [g, g === 'paymob' ? tx('💳 كارت أو محفظة إلكترونية') : g === 'instapay' ? tx('⚡ تحويل عبر انستا باي') : tx('🏪 كود دفع فوري')])].map(([k, label]) => (
             <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', border: `1.5px solid ${method === k ? 'var(--c, #0E8FC0)' : 'rgba(128,128,128,.3)'}`, borderRadius: 12, marginTop: 6, cursor: 'pointer', fontWeight: 700, fontSize: 14 }}>
               <input type="radio" name="pay-method" value={k} checked={method === k} onChange={() => setMethod(k)} />
               <span>{label}</span>
