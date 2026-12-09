@@ -280,6 +280,12 @@ function OrderView({ order: o, onClose, onStatus, onBosta, onManual, onPrint, on
     setSavingNote(false);
     if (error) say(tx('تعذر الحفظ: {1}', [error.message])); else { say(tx('✅ تم حفظ الملاحظة')); onChanged(); }
   };
+  const confirmTransfer = async () => {
+    if (!window.confirm(tx('تأكد إن التحويل وصل حسابك فعلاً قبل التأكيد. متأكد؟'))) return;
+    const r = await api('/api/dashboard/orders', { action: 'paid', id: o.id });
+    if (!r.ok) { say(r.error || tx('تعذر تأكيد الدفع')); return; }
+    say(tx('✅ تم تأكيد استلام التحويل')); onChanged();
+  };
   const markVerified = async () => {
     const { error } = await supabase.from('orders').update({ verified: true, verified_at: new Date().toISOString() }).eq('id', o.id).eq('store_id', uid);
     if (error) say(error.message); else { say(tx('✓ تم توثيق الطلب')); onChanged(); }
@@ -353,6 +359,10 @@ function OrderView({ order: o, onClose, onStatus, onBosta, onManual, onPrint, on
         <div className="card">
           <h3>{tx('🛡️ الحماية والتوثيق')}</h3>
           <div className="pls"><p>{tx('نسبة المخاطرة')}</p><RiskBadge score={o.risk_score} /></div>
+          {o.payment_method === 'instapay' ? (
+            <div className="pls"><p>{tx('⚡ انستا باي')}{o.payment_ref ? <> · {tx('رقم العملية')}: <b className="num">{o.payment_ref}</b></> : null}</p>
+              {o.payment_status === 'awaiting' ? <button type="button" className="btn sm p" onClick={confirmTransfer}>{tx('✓ تأكيد استلام التحويل')}</button> : null}</div>
+          ) : null}
           {(Array.isArray(o.flags) ? o.flags : []).map((f) => <div key={f} className="pls"><p>⚠️ {tx(FLAG_LABEL[f] || f)}</p></div>)}
           <div className="pls"><p>{tx('المصدر')}</p><span className="num">{o.utm?.source || o.source || '—'}{o.utm?.campaign ? ` / ${o.utm.campaign}` : ''}{o.utm?.ref ? ` · ref:${o.utm.ref}` : ''}</span></div>
           <div className="row" style={{ marginTop: 10, marginBottom: 0 }}>
