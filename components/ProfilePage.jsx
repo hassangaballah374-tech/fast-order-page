@@ -63,6 +63,12 @@ export default function ProfilePage({ uid, mode = 'self' }) {
     if (!EMAIL_RE.test(em)) { ecSet({ msg: { k: 'err', t: tx('اكتب إيميل صحيح') } }); return; }
     if (em === orig.toLowerCase()) { ecSet({ msg: { k: 'err', t: tx('ده نفس إيميلك الحالي') } }); return; }
     ecSet({ busy: true, msg: null });
+    if (mode === 'admin') {
+      const r = await api('/api/dashboard/profile', { action: 'email_start', uid, email: em });
+      if (!r.ok) { ecSet({ busy: false, msg: { k: 'err', t: r.error || tx('تعذر إرسال الكود') } }); return; }
+      ecSet({ busy: false, step: 'code', code: '', msg: { k: 'ok', t: tx('بعتنا كود التأكيد على {1}. اطلبه من صاحب الإيميل واكتبه هنا.', [em]) } });
+      return;
+    }
     const { error } = await supabase.auth.updateUser({ email: em });
     if (error) { ecSet({ busy: false, msg: { k: 'err', t: /registered|exists|already/i.test(error.message) ? tx('الإيميل ده مستخدم في حساب تاني') : /rate|seconds|too many/i.test(error.message) ? tx('استنى شوية وجرّب تاني (محاولات كتير)') : tx('تعذر إرسال الكود: {1}', [error.message]) } }); return; }
     ecSet({ busy: false, step: 'code', code: '', msg: { k: 'ok', t: tx('بعتنا كود التأكيد على {1}', [em]) } });
@@ -72,6 +78,13 @@ export default function ProfilePage({ uid, mode = 'self' }) {
     const token = ec.code.replace(/\D/g, '');
     if (token.length < 6) { ecSet({ msg: { k: 'err', t: tx('اكتب الكود كامل') } }); return; }
     ecSet({ busy: true, msg: null });
+    if (mode === 'admin') {
+      const r = await api('/api/dashboard/profile', { action: 'email_confirm', uid, code: token });
+      if (!r.ok) { ecSet({ busy: false, msg: { k: 'err', t: r.error || tx('الكود غلط أو انتهت صلاحيته') } }); return; }
+      setOrig(em); setF((p) => ({ ...p, email: em }));
+      setEc({ step: '', val: '', code: '', busy: false, msg: { k: 'ok', t: tx('✅ تم تغيير الإيميل') } });
+      return;
+    }
     const target = ec.step === 'old' ? orig.toLowerCase() : em;
     const { error } = await supabase.auth.verifyOtp({ email: target, token, type: 'email_change' });
     if (error) { ecSet({ busy: false, msg: { k: 'err', t: tx('الكود غلط أو انتهت صلاحيته') } }); return; }
@@ -121,7 +134,6 @@ export default function ProfilePage({ uid, mode = 'self' }) {
     setBusy(true);
     const payload = { action: 'save', uid, store_name: f.store, owner_name: f.name, phone: f.phone };
     payload.photo = f.photo;
-    if (mode === 'admin') payload.email = f.email;
     const r = await api('/api/dashboard/profile', payload);
     if (!r.ok) { setBusy(false); setMsg({ k: 'err', t: r.error || tx('تعذر الحفظ') }); return; }
     let note = tx('تم حفظ البيانات');
@@ -161,7 +173,7 @@ export default function ProfilePage({ uid, mode = 'self' }) {
               <label className="pfp-l">{tx('اسم صاحب الحساب')}<input className="pfp-in" value={f.name} maxLength={80} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
               <label className="pfp-l">{tx('رقم الموبايل')}<input className="pfp-in" dir="ltr" inputMode="tel" value={f.phone} placeholder="01xxxxxxxxx" onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
             </div>
-            {mode === 'self' ? (
+            {(
               <div className="pfp-l">
                 {tx('الإيميل')}
                 <input className="pfp-in" dir="ltr" type="email" value={f.email} readOnly />
@@ -186,8 +198,6 @@ export default function ProfilePage({ uid, mode = 'self' }) {
                 )}
                 {ec.msg ? <div className={'pfp-m ' + ec.msg.k} role="alert">{ec.msg.t}</div> : null}
               </div>
-            ) : (
-              <label className="pfp-l">{tx('الإيميل')}<input className="pfp-in" dir="ltr" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
             )}
             <div className="pfp-meta">
               {tx('الباقة:')} {meta.plan || '—'}
