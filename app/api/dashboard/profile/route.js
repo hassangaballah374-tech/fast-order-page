@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { adminClient, userFromRequest, isAdminUser } from '../../../../lib/supabaseAdmin';
 import { rateLimit } from '../../../../lib/storeServer';
+import { createHash, randomInt } from 'node:crypto';
+import { sendMail, mailReady, layout } from '../../../../lib/mail';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -9,6 +11,7 @@ const bad = (error, status = 400) => NextResponse.json({ ok: false, error }, { s
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const digits = (v) => String(v || '').replace(/[٠-٩]/g, (d) => String(AR.indexOf(d))).replace(/[^\d]/g, '');
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const codeHash = (uid, email, code) => createHash('sha256').update(`${uid}|${email}|${code}|${process.env.SUPABASE_SERVICE_ROLE_KEY || ''}`).digest('hex');
 
 /* صفحة التاجر الشخصية: التاجر بيقرأ ويعدّل بياناته هو، والأدمن يقدر يعدّل بيانات أي تاجر (uid).
    get  → الاسم، الموبايل، الإيميل، الصورة، بيانات المتجر
@@ -41,6 +44,45 @@ export async function POST(req) {
     });
   }
 
+  /* تغيير إيميل تاجر بواسطة الأدمن بكود تأكيد: الكود بيتبعت للإيميل الجديد، والأدمن يكتبه (بياخده من صاحب الإيميل).
+     الحالة المعلّقة بتتخزّن في user_metadata.pending_email_change (هاش الكود + انتهاء + عدد المحاولات). */
+  if (body.action === 'email_start' || body.action === 'email_confirm') {
+    if (!asAdmin) return bad('غير مصرح', 403);
+    const { data: au } = await sb.auth.admin.getUserById(target);
+    const tu = au?.user;
+    if (!tu) return bad('الحساب غير موجود', 404);
+    const meta = tu.user_metadata || {};
+    if (body.action === 'email_start') {
+      const email = String(body.email || '').trim().toLowerCase();
+      if (!EMAIL.test(email)) return bad('إيميل غير صالح');
+      if (email === String(tu.email || '').toLowerCase()) return bad('ده نفس الإيميل الحالي');
+      if (!mailReady()) return bad('إرسال الإيميل غير مفعّل على السيرفر (متغيرات SMTP)', 503);
+      const prev = meta.pending_email_change;
+      if (prev && Date.now() - Number(prev.sent || 0) < 60_000) return bad('استنى دقيقة قبل إعادة الإرسال', 429);
+      const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+      const r = await sendMail({
+        to: email, subject: 'كود تأكيد الإيميل الجديد في سبايك',
+        html: layout({ rtl: true, title: 'كود تأكيد الإيميل الجديد', lines: ['تم طلب ربط هذا الإيميل بحسابك في سبايك. الكود:', `<span style="font-size:32px;font-weight:bold;letter-spacing:6px;direction:ltr;display:inline-block">${code}</span>`, 'الكود صالح لمدة 15 دقيقة. لو ماتعرفش الطلب ده تجاهل الرسالة.'], foot: 'SPIKE' }),
+        text: `كود تأكيد الإيميل الجديد في سبايك: ${code} (صالح 15 دقيقة)`,
+      });
+      if (!r.ok) return bad('تعذر إرسال الإيميل، راجع إعدادات SMTP', 502);
+      await sb.auth.admin.updateUserById(target, { user_metadata: { ...meta, pending_email_change: { email, h: codeHash(target, email, code), exp: Date.now() + 15 * 60_000, tries: 0, sent: Date.now() } } });
+      return NextResponse.json({ ok: true, sent: true });
+    }
+    const pend = meta.pending_email_change;
+    const code = String(body.code || '').replace(/\D/g, '');
+    if (!pend || !pend.email) return bad('مفيش طلب تغيير إيميل معلّق. ابعت كود جديد.');
+    if (Date.now() > Number(pend.exp || 0)) return bad('انتهت صلاحية الكود. ابعت كود جديد.');
+    if (Number(pend.tries || 0) >= 5) return bad('محاولات كتيرة غلط. ابعت كود جديد.', 429);
+    if (code.length < 6 || codeHash(target, pend.email, code) !== pend.h) {
+      await sb.auth.admin.updateUserById(target, { user_metadata: { ...meta, pending_email_change: { ...pend, tries: Number(pend.tries || 0) + 1 } } });
+      return bad('الكود غلط');
+    }
+    const { error: e3 } = await sb.auth.admin.updateUserById(target, { email: pend.email, email_confirm: true, user_metadata: { ...meta, pending_email_change: null } });
+    if (e3) return bad(/already|registered|exists/i.test(e3.message) ? 'الإيميل ده مستخدم في حساب تاني' : 'تعذر تغيير الإيميل', 400);
+    return NextResponse.json({ ok: true, emailChanged: true, email: pend.email });
+  }
+
   if (body.action !== 'save') return bad('طلب غير معروف');
 
   const name = String(body.owner_name ?? '').trim().slice(0, 80);
@@ -65,17 +107,7 @@ export async function POST(req) {
     if (e2) return bad('تعذر حفظ الصورة', 500);
   }
 
-  /* الإيميل: الأدمن يغيّره مباشرة. التاجر لازم يمر على تأكيد الإيميل الجديد (بيتعمل من المتصفح) */
-  let emailChanged = false;
-  if (asAdmin && typeof body.email === 'string') {
-    const email = body.email.trim().toLowerCase();
-    const { data: au } = await sb.auth.admin.getUserById(target);
-    if (email && email !== (au?.user?.email || '').toLowerCase()) {
-      if (!EMAIL.test(email)) return bad('إيميل غير صالح');
-      const { error: e3 } = await sb.auth.admin.updateUserById(target, { email, email_confirm: true });
-      if (e3) return bad(/already|registered|exists/i.test(e3.message) ? 'الإيميل ده مستخدم في حساب تاني' : 'تعذر تغيير الإيميل', 400);
-      emailChanged = true;
-    }
-  }
+  /* الإيميل بيتغيّر بكود تأكيد (email_start / email_confirm) مش من هنا. */
+  const emailChanged = false;
   return NextResponse.json({ ok: true, emailChanged });
 }
