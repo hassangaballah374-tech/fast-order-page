@@ -27,6 +27,7 @@ const CSS = `
 .pfp-in:focus{border-color:#0E8FC0}
 .pfp-btn{border:1px solid rgba(148,163,184,.55);background:transparent;color:inherit;border-radius:12px;padding:10px 16px;cursor:pointer;font:inherit;font-size:13px;font-weight:700}
 .pfp-hero .pfp-btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.55);color:#fff}
+.pfp-ec{display:grid;gap:10px;padding:12px;border-radius:14px;border:1px dashed rgba(148,163,184,.6)}
 .pfp-btn.p{background:#014D6F;border-color:#014D6F;color:#fff}
 .pfp-btn[disabled]{opacity:.55;cursor:default}
 .pfp-m{font-size:13px;line-height:1.7;padding:11px 13px;border-radius:12px}
@@ -53,6 +54,37 @@ export default function ProfilePage({ uid, mode = 'self' }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const fileRef = useRef(null);
+  /* تغيير الإيميل بكود تأكيد: new → (كود الإيميل الجديد) → code → (لو Supabase طلب تأكيد القديم كمان) → old */
+  const [ec, setEc] = useState({ step: '', val: '', code: '', msg: null, busy: false });
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const ecSet = (p) => setEc((x) => ({ ...x, ...p }));
+  const ecSend = async () => {
+    const em = ec.val.trim().toLowerCase();
+    if (!EMAIL_RE.test(em)) { ecSet({ msg: { k: 'err', t: tx('اكتب إيميل صحيح') } }); return; }
+    if (em === orig.toLowerCase()) { ecSet({ msg: { k: 'err', t: tx('ده نفس إيميلك الحالي') } }); return; }
+    ecSet({ busy: true, msg: null });
+    const { error } = await supabase.auth.updateUser({ email: em });
+    if (error) { ecSet({ busy: false, msg: { k: 'err', t: /registered|exists|already/i.test(error.message) ? tx('الإيميل ده مستخدم في حساب تاني') : /rate|seconds|too many/i.test(error.message) ? tx('استنى شوية وجرّب تاني (محاولات كتير)') : tx('تعذر إرسال الكود: {1}', [error.message]) } }); return; }
+    ecSet({ busy: false, step: 'code', code: '', msg: { k: 'ok', t: tx('بعتنا كود التأكيد على {1}', [em]) } });
+  };
+  const ecVerify = async () => {
+    const em = ec.val.trim().toLowerCase();
+    const token = ec.code.replace(/\D/g, '');
+    if (token.length < 6) { ecSet({ msg: { k: 'err', t: tx('اكتب الكود كامل') } }); return; }
+    ecSet({ busy: true, msg: null });
+    const target = ec.step === 'old' ? orig.toLowerCase() : em;
+    const { error } = await supabase.auth.verifyOtp({ email: target, token, type: 'email_change' });
+    if (error) { ecSet({ busy: false, msg: { k: 'err', t: tx('الكود غلط أو انتهت صلاحيته') } }); return; }
+    try { await supabase.auth.refreshSession(); } catch { /* تجاهل */ }
+    const { data: u } = await supabase.auth.getUser();
+    const now = (u?.user?.email || '').toLowerCase();
+    if (now === em) {
+      setOrig(em); setF((p) => ({ ...p, email: em }));
+      setEc({ step: '', val: '', code: '', busy: false, msg: { k: 'ok', t: tx('✅ تم تغيير الإيميل. سجّل دخولك بالإيميل الجديد من الآن.') } });
+    } else {
+      ecSet({ busy: false, step: 'old', code: '', msg: { k: 'ok', t: tx('محتاج تأكيد أخير: اكتب الكود اللي وصل على إيميلك الحالي {1}', [orig]) } });
+    }
+  };
 
   useEffect(() => {
     let off = false;
@@ -94,12 +126,6 @@ export default function ProfilePage({ uid, mode = 'self' }) {
     if (!r.ok) { setBusy(false); setMsg({ k: 'err', t: r.error || tx('تعذر الحفظ') }); return; }
     let note = tx('تم حفظ البيانات');
     if (mode === 'self') {
-      const em = f.email.trim().toLowerCase();
-      if (em && em !== orig.toLowerCase()) {
-        const { error } = await supabase.auth.updateUser({ email: em });
-        note = error ? tx('اتحفظت باقي البيانات، لكن تغيير الإيميل فشل: {1}', [error.message]) : tx('اتحفظت البيانات. بعتنا رابط تأكيد على الإيميل الجديد، وهيتغيّر بعد ما تضغط عليه.');
-        if (error) { setBusy(false); setMsg({ k: 'err', t: note }); return; }
-      }
     } else if (r.emailChanged) { setOrig(f.email.trim().toLowerCase()); note = tx('تم حفظ البيانات وتغيير الإيميل'); }
     setBusy(false);
     setMsg({ k: 'ok', t: note });
@@ -135,8 +161,34 @@ export default function ProfilePage({ uid, mode = 'self' }) {
               <label className="pfp-l">{tx('اسم صاحب الحساب')}<input className="pfp-in" value={f.name} maxLength={80} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
               <label className="pfp-l">{tx('رقم الموبايل')}<input className="pfp-in" dir="ltr" inputMode="tel" value={f.phone} placeholder="01xxxxxxxxx" onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
             </div>
-            <label className="pfp-l">{tx('الإيميل')}<input className="pfp-in" dir="ltr" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
-            {mode === 'self' && <div className="pfp-meta">{tx('تغيير الإيميل بيحتاج تأكيد: هنبعت رابط على الإيميل الجديد، وبيفضل القديم شغّال لحد ما تأكد.')}</div>}
+            {mode === 'self' ? (
+              <div className="pfp-l">
+                {tx('الإيميل')}
+                <input className="pfp-in" dir="ltr" type="email" value={f.email} readOnly />
+                {ec.step === '' ? (
+                  <button type="button" className="pfp-btn" style={{ justifySelf: 'start' }} onClick={() => setEc({ step: 'new', val: '', code: '', msg: null, busy: false })}>{tx('تغيير الإيميل')}</button>
+                ) : (
+                  <div className="pfp-ec">
+                    {ec.step === 'new' ? (
+                      <>
+                        <input className="pfp-in" dir="ltr" type="email" autoComplete="email" placeholder={tx('الإيميل الجديد')} value={ec.val} onChange={(e) => ecSet({ val: e.target.value, msg: null })} />
+                        <div className="pfp-meta">{tx('هنبعت كود تأكيد على الإيميل الجديد، وبيفضل القديم شغّال لحد ما تكتب الكود.')}</div>
+                      </>
+                    ) : (
+                      <input className="pfp-in" dir="ltr" inputMode="numeric" autoComplete="one-time-code" placeholder={tx('كود التأكيد')} value={ec.code} onChange={(e) => ecSet({ code: e.target.value.replace(/\D/g, '').slice(0, 8), msg: null })} style={{ letterSpacing: 4, textAlign: 'center' }} />
+                    )}
+                    <div className="pfp-bar" style={{ justifyContent: 'flex-start' }}>
+                      <button type="button" className="pfp-btn p" disabled={ec.busy} onClick={ec.step === 'new' ? ecSend : ecVerify}>{ec.busy ? tx('جاري...') : ec.step === 'new' ? tx('أرسل كود التأكيد') : tx('تأكيد')}</button>
+                      {ec.step !== 'new' && ec.step !== 'old' ? <button type="button" className="pfp-btn" disabled={ec.busy} onClick={ecSend}>{tx('إعادة إرسال الكود')}</button> : null}
+                      <button type="button" className="pfp-btn" disabled={ec.busy} onClick={() => setEc({ step: '', val: '', code: '', msg: null, busy: false })}>{tx('إلغاء')}</button>
+                    </div>
+                  </div>
+                )}
+                {ec.msg ? <div className={'pfp-m ' + ec.msg.k} role="alert">{ec.msg.t}</div> : null}
+              </div>
+            ) : (
+              <label className="pfp-l">{tx('الإيميل')}<input className="pfp-in" dir="ltr" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+            )}
             <div className="pfp-meta">
               {tx('الباقة:')} {meta.plan || '—'}
               {meta.since ? <> {tx('· تاريخ الانضمام: {1}', [new Date(meta.since).toLocaleDateString('ar-EG')])}</> : null}
