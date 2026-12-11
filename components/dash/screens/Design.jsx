@@ -16,7 +16,9 @@ const sizeText = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Mat
 function ThemePreview({ d }) {
   const tx = useT();
   const { store, cfg } = useDash();
-  const th = themeById(d.theme);
+  const th0 = themeById(d.theme);
+  const okc = (h) => /^#[0-9a-fA-F]{6}$/.test(h || '');
+  const th = { ...th0, bg: okc(d.bg) ? d.bg : th0.bg, ink: okc(d.ink) ? d.ink : th0.ink };
   const color = d.color || th.color;
   const r = Number(d.radius) || th.radius;
   return (
@@ -48,7 +50,7 @@ function ThemeGrid({ draft, set }) {
   const ind = THEMES.filter((t) => t.industry);
   const rest = THEMES.filter((t) => !t.industry);
   const shown = all ? rest : rest.slice(0, 12).concat(rest.slice(12).filter((t) => t.id === draft.theme));
-  const pickTheme = (t) => { set('theme', t.id); set('color', t.color); set('radius', t.radius); };
+  const pickTheme = (t) => { set('theme', t.id); set('color', t.color); set('bg', ''); set('ink', ''); set('radius', t.radius); };
   return (
     <div style={{ marginTop: 16 }}>
       <h3>{tx('🏷️ ثيمات مقترحة حسب المجال')} <small>({ind.length})</small></h3>
@@ -106,7 +108,9 @@ export function ThemesScreen() {
       section="brand" title={tx('الثيمات والهوية')} desc={tx('اختر شكل متجرك. التغيير يظهر للعملاء فور الحفظ.')}
       preview={(d) => <ThemePreview d={d} />}
       fields={[
-        { k: 'color', l: tx('اللون الأساسي'), type: 'color' },
+        { k: 'color', l: tx('اللون الأساسي (الأزرار والتمييز)'), type: 'color' },
+        { k: 'bg', l: tx('لون الخلفية (اتركه فارغاً للون الثيم)'), type: 'color' },
+        { k: 'ink', l: tx('لون النص (اتركه فارغاً للون الثيم)'), type: 'color' },
         { k: 'font', l: tx('الخط'), type: 'select', options: FONTS },
         { k: 'radius', l: tx('استدارة الزوايا (px)'), type: 'number', min: 0, max: 30 },
         { k: 'columns', l: tx('عدد أعمدة المنتجات (موبايل: عمودان دائماً)'), type: 'select', options: [['2', '2'], ['3', '3'], ['4', '4']] },
