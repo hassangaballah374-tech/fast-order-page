@@ -54,6 +54,22 @@ export default async function ShopLayout({ children, params }) {
   /* ثيمات هوية سبايك (pal) بتاخد لونها الأساسي من الثيم؛ اللون القديم الافتراضي (التركواز) يتعامل كأنه غير محدد */
   const customColor = /^#[0-9a-fA-F]{3,8}$/.test(b.color || '') && !(th.pal && /^#0a7f86$/i.test(b.color)) ? b.color : '';
   const color = customColor || th.color;
+  /* ألوان مخصصة من التاجر: خلفية ونص (اختياري). الكارت والخط الفاصل والنص الخافت بيتحسبوا منهم */
+  const HEX = /^#[0-9a-fA-F]{6}$/;
+  const hx = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mixc = (a, c, t) => { const x = hx(a); const y = hx(c); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const cBg = HEX.test(b.bg || '') ? b.bg : '';
+  const cInk = HEX.test(b.ink || '') ? b.ink : '';
+  const bgC = cBg || th.bg; const inkC = cInk || th.ink;
+  const lumOf = (h) => { const [r, g, bl] = hx(h).map((v) => v / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * bl; };
+  const dk = lumOf(bgC) < 0.35;
+  const themeVars = (cBg || cInk) ? {
+    '--bg': bgC, '--ink': inkC,
+    '--card': cBg ? (dk ? mixc(bgC, '#ffffff', 0.07) : mixc(bgC, '#ffffff', 0.65)) : th.card,
+    '--ln': mixc(bgC, inkC, dk ? 0.22 : 0.13), '--mut': mixc(inkC, bgC, 0.42),
+  } : {};
+  /* ثيمات سبايك (pal) بتستخدم درجات ثابتة للهيرو والفوتر؛ لو اللون مخصص نشتق الدرجات منه */
+  const palVars = th.pal && customColor && HEX.test(customColor) ? { '--deep': customColor, '--tint': mixc(customColor, '#ffffff', 0.86), '--tint2': mixc(customColor, '#ffffff', 0.92) } : {};
   const font = FONTS.includes(b.font) ? b.font : (th.font || 'Cairo');
   const radius = Math.max(0, Math.min(30, Number(b.radius) || th.radius));
   const cols = Math.max(2, Math.min(4, Number(b.columns) || 4));
@@ -61,6 +77,7 @@ export default async function ShopLayout({ children, params }) {
     '--c': color, '--onc': onColor(color), '--bg': th.bg, '--card': th.card, '--ink': th.ink, '--mut': th.mut, '--ln': th.ln,
     ...(th.pal ? { '--tint': th.tint, '--tint2': th.tint2, '--deep': th.deep } : {}),
     ...(th.pal && th.n ? { '--n-bg': th.n.bg, '--n-card': th.n.card, '--n-ink': th.n.ink, '--n-mut': th.n.mut, '--n-ln': th.n.ln, '--n-tint': th.n.tint, '--n-tint2': th.n.tint2, '--n-deep': th.n.deep, '--n-c': th.n.c, '--n-onc': th.n.onc } : {}),
+    ...themeVars, ...palVars,
     '--r': `${radius}px`, '--cols': cols, '--font': `'${font}'`, colorScheme: th.dark ? 'dark' : 'light',
   };
   const cls = `spk ${b.card_style === 'outline' ? 'outline' : b.card_style === 'flat' ? 'flat' : 'soft'}`;
