@@ -10,7 +10,7 @@ export const SYS_CSS = `
 .spk[data-ob] .sec{padding-block:34px}
 
 /* الشريط العلوي */
-.spk[data-ob] .ann{background:var(--ink);color:var(--bg);font-size:12px;letter-spacing:.04em}
+.spk[data-ob] .ann{background:var(--btn,var(--ink));color:var(--onbtn,var(--bg));font-size:12px;letter-spacing:.04em}
 .spk[data-ob] .hd{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid var(--ln3)}
 .spk[data-ob] .hd-in{height:66px}
 .spk[data-ob] .logo{font-weight:900;font-size:17px}
@@ -23,12 +23,12 @@ export const SYS_CSS = `
 .spk[data-ob] .sbx-dd{border-radius:16px;border:1px solid var(--ln3);box-shadow:0 18px 40px -18px color-mix(in srgb,var(--ink) 40%,transparent)}
 .spk[data-ob] .cartb{background:transparent;border:1.5px solid var(--ln2);font-size:13px}
 .spk[data-ob] .cartb:hover{border-color:var(--ink)}
-.spk[data-ob] .cnt{background:var(--ink);color:var(--bg)}
+.spk[data-ob] .cnt{background:var(--btn,var(--ink));color:var(--onbtn,var(--bg))}
 
 /* الأزرار: كبسولة، الأساسي داكن */
 .spk[data-ob] .b{border-radius:999px;border:1.5px solid var(--ln2);background:transparent;color:var(--ink);min-height:48px;padding:12px 26px;font-weight:800;font-size:14px;letter-spacing:.02em;box-shadow:none;transition:background .15s,color .15s,border-color .15s,transform .12s}
 .spk[data-ob] .b:hover{border-color:var(--ink)}
-.spk[data-ob] .b.p{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:none}
+.spk[data-ob] .b.p{background:var(--btn,var(--ink));color:var(--onbtn,var(--bg));border-color:var(--btn,var(--ink));box-shadow:none}
 .spk[data-ob] .b.p:hover{background:color-mix(in srgb,var(--ink) 86%,var(--bg))}
 .spk[data-ob] .b.p::after{display:none}
 .spk[data-ob] .b.wa{background:#25d366;border-color:#25d366;color:#fff}
@@ -41,7 +41,7 @@ export const SYS_CSS = `
 .spk[data-ob] .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}
 .spk[data-ob] .chip{border:1.5px solid var(--ln2);background:var(--card);color:var(--ink);border-radius:10px;padding:11px 8px;min-height:44px;text-align:center;font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;transition:background .15s,color .15s,border-color .15s}
 .spk[data-ob] .chip:hover{border-color:var(--ink)}
-.spk[data-ob] .chip.act{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.spk[data-ob] .chip.act{background:var(--btn,var(--ink));color:var(--onbtn,var(--bg));border-color:var(--btn,var(--ink))}
 .spk[data-ob] .tabs{display:flex;gap:8px;flex-wrap:wrap}
 .spk[data-ob] .tabs .chip{border-radius:999px;padding:8px 18px;min-height:0;font-size:13px}
 .spk[data-ob] .qty{border:1.5px solid var(--ln2);border-radius:999px;background:transparent}
@@ -70,9 +70,9 @@ export const SYS_CSS = `
 .spk[data-ob] .pc .b,.spk[data-ob] .pc .b.p,.spk[data-ob] .pc .b.blk{width:auto;align-self:flex-start;min-height:0;margin-top:8px;padding:0 0 3px;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:none;color:var(--ink);font-size:12.5px;box-shadow:none}
 .spk[data-ob] .pc .b.p::after{display:inline;content:'←';position:static;width:auto;height:auto;background:none;transform:none;animation:none;margin-inline-start:6px}
 .spk[data-ob] .pc-fav{inset-inline-start:auto;inset-inline-end:10px;width:34px;height:34px;background:color-mix(in srgb,var(--card) 90%,transparent);box-shadow:none}
-.spk[data-ob] .bdg{background:var(--ink);color:var(--bg);font-size:10px;letter-spacing:.05em;padding:3px 10px}
+.spk[data-ob] .bdg{background:var(--btn,var(--ink));color:var(--onbtn,var(--bg));font-size:10px;letter-spacing:.05em;padding:3px 10px}
 .spk[data-ob] .bdg.so{background:color-mix(in srgb,var(--ink) 45%,var(--bg))}
-.spk[data-ob] .save{background:var(--ink);color:var(--bg)}
+.spk[data-ob] .save{background:var(--btn,var(--ink));color:var(--onbtn,var(--bg))}
 .spk[data-ob] .scar{background:transparent;border:1.5px solid #dc2626;color:#dc2626}
 
 /* صفحة المنتج */
@@ -84,7 +84,7 @@ export const SYS_CSS = `
 .spk[data-ob] .gal-th img{object-fit:contain}
 .spk[data-ob] .gal-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;font-size:12px;letter-spacing:.1em}
 .spk[data-ob] .gal-nav button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ln2);background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
-.spk[data-ob] .gal-nav button.dk{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.spk[data-ob] .gal-nav button.dk{background:var(--btn,var(--ink));color:var(--onbtn,var(--bg));border-color:var(--btn,var(--ink))}
 .spk[data-ob] .info h1{font-size:clamp(28px,4.4vw,52px);line-height:1.08}
 .spk[data-ob] .price b{font-size:22px;color:var(--ink);font-weight:800;letter-spacing:0}
 .spk[data-ob] .assure{display:flex;gap:6px 18px;flex-wrap:wrap}
@@ -103,10 +103,10 @@ export const SYS_CSS = `
 .spk[data-ob] .hero{border-radius:24px}
 .spk[data-ob] .hero h1{font-weight:900}
 .spk[data-ob] .hero .b,.spk[data-ob] .hero .b:hover{background:#fff;color:#111;border-color:#fff}
-.spk[data-ob] .cd div{background:var(--ink);color:var(--bg);border-radius:12px}
+.spk[data-ob] .cd div{background:var(--btn,var(--ink));color:var(--onbtn,var(--bg));border-radius:12px}
 .spk[data-ob] .code{border:1.5px dashed var(--ink);color:var(--ink)}
 .spk[data-ob] .mdl-b,.spk[data-ob] .mc{border-radius:20px}
-.spk[data-ob] .welc{background:var(--ink);color:var(--bg)}
+.spk[data-ob] .welc{background:var(--btn,var(--ink));color:var(--onbtn,var(--bg))}
 .spk[data-ob] .prog i{background:var(--ink)}
 .spk[data-ob] .sum .tot{border-top:1px solid var(--ln2)}
 
@@ -143,7 +143,7 @@ export const SYS_CSS = `
 .spk[data-pal="1"] .hero.img .hero-in{background:var(--tint);color:var(--ink);border-radius:14px;margin:clamp(14px,3vw,36px);box-shadow:0 18px 40px -26px rgba(2,52,77,.55)}
 .spk[data-pal="1"] .hero h1{color:var(--ink)}
 .spk[data-pal="1"] .hero p{opacity:1;color:color-mix(in srgb,var(--ink) 78%,var(--bg))}
-.spk[data-ob][data-pal="1"] .hero .b,.spk[data-ob][data-pal="1"] .hero .b:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.spk[data-ob][data-pal="1"] .hero .b,.spk[data-ob][data-pal="1"] .hero .b:hover{background:var(--btn,var(--ink));color:var(--onbtn,var(--bg));border-color:var(--btn,var(--ink))}
 .spk[data-pal="1"] .trust{background:var(--tint2);border-radius:16px;padding:clamp(12px,2vw,20px);gap:10px}
 .spk[data-ob][data-pal="1"] .ti{border:0;background:transparent}
 .spk[data-pal="1"] .ti i{color:var(--ink)}
