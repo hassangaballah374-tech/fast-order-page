@@ -24,12 +24,14 @@ export async function POST(req) {
   try { body = await readJson(req); } catch { return fail(T('بيانات غير صالحة')); }
 
   const ip = clientIp(req);
-  if (!rateLimit(`order:${ip}`, 8, 60_000)) return fail(T('محاولات كثيرة، حاول بعد دقيقة'), 429);
+  if (!rateLimit(`order:${ip}`, 4, 60_000)) return fail(T('محاولات كثيرة، حاول بعد دقيقة'), 429);
 
   let sb;
   try { sb = adminClient(); } catch { return fail(T('المتجر غير مهيأ بعد'), 500); }
 
-  if (!(await rateLimitDb(sb, `order-db:${ip}`, 10, 60_000))) return fail(T('محاولات كثيرة، حاول بعد دقيقة'), 429);
+  if (!(await rateLimitDb(sb, `order-db:${ip}`, 6, 60_000))) return fail(T('محاولات كثيرة، حاول بعد دقيقة'), 429);
+  /* حد ساعي لكل IP: يمنع إغراق متجر بآلاف الأوردرات الوهمية */
+  if (!(await rateLimitDb(sb, `order-h:${ip}`, 30, 3_600_000))) return fail(T('محاولات كثيرة، حاول بعد قليل'), 429);
   const store = await getStoreBySlug(sb, body.slug);
   if (!store) return fail(T('المتجر غير متاح'), 404);
   if (!store.live) return fail(store.reason === 'inactive' ? T('المتجر لم يتم تفعيله بعد، الطلبات متوقفة مؤقتاً.') : T('المتجر متوقف مؤقتاً عن استقبال الطلبات. تواصل مع صاحب المتجر.'), 403);
@@ -40,6 +42,7 @@ export async function POST(req) {
   const c = body.customer || {};
   const name = String(c.name || '').trim().slice(0, 120);
   const phone = normalizePhone(c.phone);
+  if (phone && !(await rateLimitDb(sb, `order-ph:${storeKey(store)}:${phone}`, 5, 3_600_000))) return fail(T('محاولات كثيرة بنفس الرقم، حاول بعد قليل'), 429);
   const governorate = String(c.governorate || '').trim();
   const areaOn = cfg.checkout.areas !== false;
   const centerN = areaOn ? String(c.center || '').trim().slice(0, 80) : '';
