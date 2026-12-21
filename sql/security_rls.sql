@@ -3,20 +3,37 @@
 -- كل كود السيرفر (/api/store/*, الشوب, السيتماب) بيستخدم SERVICE_ROLE_KEY فبيتخطى الـRLS ومش هيتأثر.
 -- المتصفح (لوحة التاجر / الأدمن / الموظف) بيستخدم جلسة المستخدم، والسياسات دي بتسمح له بالمطلوب بس.
 
+-- 0) جدول فريق العمل (لو مش موجود: كان بيطلع 404 في اللوحة). المالك بيدير الدعوات، والموظف بيقرا دعوته هو بس.
+create table if not exists public.store_staff (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  staff_email text not null,
+  perms jsonb not null default '[]'::jsonb,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+alter table public.store_staff enable row level security;
+drop policy if exists "store_staff_own" on public.store_staff;
+drop policy if exists "store_staff_self_read" on public.store_staff;
+create policy "store_staff_own" on public.store_staff for all to authenticated
+  using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+create policy "store_staff_self_read" on public.store_staff for select to authenticated
+  using (lower(coalesce(staff_email, '')) = lower(coalesce(auth.jwt() ->> 'email', '')));
+
 -- 1) دوال مساعدة
 create or replace function public.spike_is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
   select lower(coalesce(auth.jwt() ->> 'email', '')) in ('hassanhosny2007@gmail.com');
 $$;
 
+-- (لو جدول store_staff موجود عندك بأعمدة مختلفة، الدالة بتقرا staff_email أو email)
 create or replace function public.spike_is_staff_of(sid text) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (
     select 1 from public.store_staff s
     where s.owner_id::text = sid
       and coalesce((to_jsonb(s) ->> 'active')::boolean, true)
-      and (to_jsonb(s) ->> 'user_id' = auth.uid()::text
-           or lower(coalesce(to_jsonb(s) ->> 'email', '')) = lower(coalesce(auth.jwt() ->> 'email', '')))
+      and lower(coalesce(to_jsonb(s) ->> 'staff_email', to_jsonb(s) ->> 'email', '')) = lower(coalesce(auth.jwt() ->> 'email', ''))
   );
 $$;
 
