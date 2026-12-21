@@ -347,7 +347,6 @@ export default function SpikeRegisterAndAuthPage() {
   const rememberSession = (user, isAdmin) => {
     try {
       localStorage.setItem('user_email', user.email || '');
-      localStorage.setItem('is_super_admin', isAdmin ? 'true' : 'false');
       if (!isAdmin) localStorage.setItem('merchant_user_id', user.id);
       if (remember) localStorage.setItem('spike_remember_email', user.email || ''); else localStorage.removeItem('spike_remember_email');
     } catch { /* تجاهل */ }
@@ -538,8 +537,8 @@ export default function SpikeRegisterAndAuthPage() {
                 <div className="rg-in space-y-1.5" style={st()}>
                   <label className={lbl}>{t.storeNameLabel}</label>
                   <div className={grp} dir="ltr">
+                    <span className={`${addon} border-r ${isDark ? 'border-slate-700' : 'border-slate-300'}`}>/shop/</span>
                     <input type="text" required placeholder="store-name" value={formData.storeSlug} onChange={(e) => handleChange('storeSlug', e.target.value)} className={`flex-1 p-3 outline-none font-mono text-xs text-left bg-transparent ${isDark ? 'text-white placeholder-slate-500' : 'text-slate-900 placeholder-slate-400'}`} />
-                    <span className={`${addon} border-l ${isDark ? 'border-slate-700' : 'border-slate-300'}`}>.spike.shop</span>
                   </div>
                 </div>
                 <div className="rg-in space-y-1.5" style={st()}>
@@ -663,33 +662,6 @@ export default function SpikeRegisterAndAuthPage() {
               </ul>
             </div>
 
-            <div className="space-y-2">
-              <h4 className="font-black text-xs text-white">{t.devsTitle}</h4>
-              <ul className="space-y-1.5 text-slate-400 text-[11px] font-mono">
-                <li><span className="hover:text-white cursor-pointer">Public API</span></li>
-                <li><span className="hover:text-white cursor-pointer">Webhooks</span></li>
-              </ul>
-            </div>
-
-            <div className="space-y-2">
-              <h4 className="font-black text-xs text-white">{t.appTitle}</h4>
-              <div className="space-y-1.5">
-                <div className="border border-slate-700 bg-black/40 rounded-lg p-1.5 flex items-center gap-2 cursor-pointer">
-                  <span className="text-base">🍏</span>
-                  <div>
-                    <span className="text-[8px] text-slate-400 block leading-none">Download on</span>
-                    <strong className="text-[10px] font-mono">App Store</strong>
-                  </div>
-                </div>
-                <div className="border border-slate-700 bg-black/40 rounded-lg p-1.5 flex items-center gap-2 cursor-pointer">
-                  <span className="text-base">▶️</span>
-                  <div>
-                    <span className="text-[8px] text-slate-400 block leading-none">GET IT ON</span>
-                    <strong className="text-[10px] font-mono">Google Play</strong>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
 
           <div className="border-t border-slate-800/80 pt-4 flex flex-col sm:flex-row justify-between items-center gap-2 text-slate-500 text-[10px]">
@@ -708,15 +680,7 @@ export default function SpikeRegisterAndAuthPage() {
         </div>
       </footer>
 
-      <a
-        href="https://wa.me/201000000000"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-4 left-4 z-50 w-11 h-11 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white flex items-center justify-center text-xl shadow-xl transition-transform active:scale-90 cursor-pointer"
-        title="WhatsApp Support"
-      >
-        💬
-      </a>
+
 
     </div>
   );

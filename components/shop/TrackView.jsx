@@ -36,6 +36,7 @@ export default function TrackView() {
 
   const submit = (e) => {
     e.preventDefault();
+    if (!String(f.order_no || '').replace(/\D/g, '')) { setErr(tx('اكتب رقم الطلب')); return; }
     if (!normalizePhone(f.phone)) { setErr(tx('اكتب رقم الموبايل الذي طلبت به')); return; }
     query({ order_no: f.order_no, phone: f.phone });
   };
@@ -46,10 +47,10 @@ export default function TrackView() {
 
   return (
     <section className="wrap sec" style={{ maxWidth: 640 }}>
-      <div className="sh"><h2>{tx('تتبع طلبك')}</h2><p>{tx('اكتب رقم الموبايل الذي طلبت به (ورقم الطلب لو معاك)')}</p></div>
+      <div className="sh"><h2>{tx('تتبع طلبك')}</h2><p>{tx('اكتب رقم الطلب ورقم الموبايل الذي طلبت به')}</p></div>
       <form className="frm" onSubmit={submit}>
         <div className="r2">
-          <div className="fld"><label>{tx('رقم الطلب (اختياري)')}</label><input className="in num" dir="ltr" inputMode="numeric" value={f.order_no} onChange={(e) => setF({ ...f, order_no: e.target.value })} /></div>
+          <div className="fld"><label>{tx('رقم الطلب')}</label><input className="in num" dir="ltr" inputMode="numeric" value={f.order_no} onChange={(e) => setF({ ...f, order_no: e.target.value })} /></div>
           <div className="fld"><label>{tx('رقم الموبايل')}</label><input className="in num" dir="ltr" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
         </div>
         <button className="b p blk" type="submit" disabled={busy}>{busy ? tx('جاري البحث...') : tx('تتبع')}</button>
