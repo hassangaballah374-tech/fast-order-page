@@ -114,6 +114,18 @@ export default function MerchantDashboard() {
     return data || null;
   }, []);
 
+  /* الجلسة واحدة لكل المتصفح: لو دخلت بحساب تاني من تبويب تاني، التبويب ده لازم يتحدّث (مش يفضل يعرض متجر تاجر قديم) */
+  const authIdRef = useRef('');
+  useEffect(() => { authIdRef.current = authId; }, [authId]);
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') { router.replace('/register'); return; }
+      const id = session?.user?.id || '';
+      if (event === 'SIGNED_IN' && id && authIdRef.current && id !== authIdRef.current) window.location.reload();
+    });
+    return () => sub?.subscription?.unsubscribe();
+  }, []);
+
   useEffect(() => {
     let off = false;
     document.title = tx('لوحة التاجر | {1}', [brandRef.current.name]);
