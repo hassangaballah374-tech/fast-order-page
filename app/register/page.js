@@ -347,7 +347,8 @@ export default function SpikeRegisterAndAuthPage() {
   const rememberSession = (user, isAdmin) => {
     try {
       localStorage.setItem('user_email', user.email || '');
-      if (!isAdmin) localStorage.setItem('merchant_user_id', user.id);
+      /* الأدمن لازم يبدأ من متجره هو، مش من متجر تاجر كان فاتحه قبل كده في نفس المتصفح */
+      if (isAdmin) localStorage.removeItem('merchant_user_id'); else localStorage.setItem('merchant_user_id', user.id);
       if (remember) localStorage.setItem('spike_remember_email', user.email || ''); else localStorage.removeItem('spike_remember_email');
     } catch { /* تجاهل */ }
   };
