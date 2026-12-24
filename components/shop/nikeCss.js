@@ -599,6 +599,9 @@ vercel-live-feedback{display:none!important}
 .spk[data-ob][data-ds] .pc-sz.so{color:var(--mut);opacity:.45;text-decoration:line-through;background:#fff;cursor:not-allowed}
 .spk[data-ob][data-ds] .pc-sz:focus-visible{outline:2px solid var(--navy);outline-offset:-3px}
 .spk[data-ob][data-ds] .pc-ok{display:flex;align-items:center;gap:5px;padding:0 2px 6px;font-size:11.5px;font-weight:600;color:var(--navy)}
+/* سهم بدل السلة لما الدائرة بتفتح صفحة المنتج — بيلف مع اتجاه الصفحة */
+.spk[data-ob][data-ds] .pc-add .pc-go-arw{transform:none}
+.spk[data-ob][data-ds][dir="rtl"] .pc-add .pc-go-arw{transform:scaleX(-1)}
 @media(max-width:640px){
   .spk[data-ob][data-ds] .pc-size{padding:6px}
   .spk[data-ob][data-ds] .pc-szs{grid-template-columns:repeat(4,minmax(38px,1fr))}

@@ -117,7 +117,7 @@ export function ProductCard({ p }) {
       )}
       {isNew ? <span className="pc-bdg">{tx('جديد')}</span> : null}
       {out ? null : goProduct ? (
-        <Link href={`${base}/p/${p.id}`} className="pc-add" aria-label={sizeDead ? tx('اختر المقاس') : tx('اختر الخيارات')} title={sizeDead ? tx('اختر المقاس') : tx('اختر الخيارات')}><Icon name="cart" size={17} /></Link>
+        <Link href={`${base}/p/${p.id}`} className="pc-add" aria-label={sizeDead ? tx('اختر المقاس') : tx('اختر الخيارات')} title={sizeDead ? tx('اختر المقاس') : tx('اختر الخيارات')}><svg className="pc-go-arw" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15" /><path d="m13 6 6 6-6 6" /></svg></Link>
       ) : (
         <button type="button" className={'pc-add' + (added ? ' ok' : '') + (sheet ? ' on' : '')} aria-label={showSize ? tx('اختر المقاس') : tx('أضف للسلة')} title={showSize ? tx('اختر المقاس') : tx('أضف للسلة')} aria-expanded={showSize ? sheet : undefined} onClick={quickAdd}><Icon name={added ? 'check' : 'cart'} size={17} /></button>
       )}
