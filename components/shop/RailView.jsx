@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Ph, PriceEl, QuickPick, FocusSheet, useBrowseCart, pad2 } from './browseKit';
 import { money, effectivePrice } from '../../lib/storeKit';
+import { useShop } from './StoreContext';
 
 /* عرض «الشماعة»: سكة ذهبية منحنية على عرض الشاشة، القطع متعلقة عليها بشماعات وتتأرجح مع سرعة التحريك.
    العجلة/السحب/الأسهم بتحرّك السكة بقصور ذاتي. القطعة اللي تقف عليها بتلف وتواجهك وتكبر، والجيران بيبعدوا،
@@ -17,10 +18,13 @@ const NEIGH = [0, 50, 24, 9, 0];
 export default function RailView({ list = [] }) {
   const tx = useT();
   const cart = useBrowseCart();
+  const shop = useShop();
+  /* صورة القطعة المفرّغة (cutout) لو التاجر رفعها، وإلا صورة المنتج العادية */
+  const cut = (id) => { const m = (shop && shop.cfg && shop.cfg.browse && shop.cfg.browse.cutouts) || {}; return m[String(id)] || ''; };
   const items = list.slice(0, 30);
   const n = items.length;
   const root = useRef(null); const zone = useRef(null); const pathMain = useRef(null); const pathSh = useRef(null); const pathHi = useRef(null);
-  const els = useRef([]); const swayEls = useRef([]); const thumb = useRef(null);
+  const els = useRef([]); const swayEls = useRef([]);
   const S = useRef({ cur: 0, target: 0, vel: 0, last: 0, dragging: false, hover: -1, sway: [], av: [], drag: null, moved: false, cdx: [], layout: { start: 0, gap: 100, w: 0, max: 0 } });
   const [hover, setHover] = useState(-1);
   const [pin, setPin] = useState(-1); /* آخر قطعة وقفت عليها: بتفضل مختارة عشان تقدر توصل لزر «للخلف» */
@@ -93,7 +97,6 @@ export default function RailView({ list = [] }) {
           sw.style.transform = `rotate(${s.sway[i]}deg)`;
         }
       }
-      if (thumb.current) thumb.current.style.insetInlineStart = `${(L.max ? s.cur / L.max : 0) * 42}%`;
       setCenter((c) => (c === best ? c : best));
       raf = requestAnimationFrame(frame);
     };
@@ -150,7 +153,7 @@ export default function RailView({ list = [] }) {
                   </svg>
                 <div className="rl2-lift" style={{ transform: face ? 'translateY(10px) scale(1.18)' : 'none' }}>
                   <div className="rl2-in" style={{ transform: `rotateY(${(face ? 0 : -64) + (back ? 180 : 0)}deg)` }}>
-                    <span className="rl2-f">{it.images[0] ? <img src={it.images[0]} alt="" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" draggable="false" /> : <Ph p={it} />}</span>
+                    <span className="rl2-f">{(cut(it.id) || it.images[0]) ? <img src={cut(it.id) || it.images[0]} alt="" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" draggable="false" /> : <Ph p={it} />}</span>
                     {it.images[1] ? <span className="rl2-b"><img src={it.images[1]} alt="" loading="lazy" decoding="async" draggable="false" /></span> : null}
                   </div>
                   <span className="rl2-tg num" style={{ transform: `translateX(-50%) rotate(${[-5, 4, -3, 6, -4, 3, -6, 4, -3, 5][i % 10]}deg)` }}>{money(effectivePrice(it), cart.cur)}</span>
@@ -164,7 +167,9 @@ export default function RailView({ list = [] }) {
           );
         })}
       </div>
-      <div className="rl2-bar" aria-hidden="true"><span className="rl2-pt"><i ref={thumb} /></span></div>
+      <div className="rl2-bar" aria-hidden="true">{Array.from({ length: Math.min(n, 12) }, (_, d) => (
+        <i key={d} className={Math.round((active * (Math.min(n, 12) - 1)) / Math.max(1, n - 1)) === d ? 'on' : ''} />
+      ))}</div>
       <div className="rl2-info" key={p.id}>
         <div className="ob-cnt num" dir="ltr">{pad2(active + 1)} / {pad2(n)}</div>
         <h3>{p.title}</h3>
