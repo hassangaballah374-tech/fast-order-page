@@ -1,5 +1,5 @@
 'use client';
-import { useT } from '../I18n';
+import { useT, useLang } from '../I18n';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { toggleTry } from './tryonBus';
@@ -57,6 +57,8 @@ function ReviewForm({ productId }) {
 
 export default function ProductView({ product: p, catalog = [], reviews = [], stats = { count: 0, avg: 0 }, blocks = [] }) {
   const tx = useT();
+  const { lang } = useLang();
+  const en = lang === 'en';
   const { slug, cfg, cur, base, add, setBump: saveBump, pages } = useShop();
   const router = useRouter();
   const [img, setImg] = useState(0);
@@ -216,26 +218,53 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
           {stats.count > 0 && <div><Stars value={stats.avg} /> <span className="mut" style={{ fontSize: 13 }}>{tx('({1} تقييم)', [stats.count])}</span></div>}
           <div className="price">
             <b className="num">{money(price, cur)}</b>
-            {onSale && <><span className="old num">{money(p.compare_price, cur)}</span><span className="save">{tx('وفّر {1}%', [Math.round((1 - price / p.compare_price) * 100)])}</span></>}
+            {onSale && <><span className="old num">{money(p.compare_price, cur)}</span><span className="save">{en ? `(${Math.round((1 - price / p.compare_price) * 100)}% off)` : tx('وفّر {1}%', [Math.round((1 - price / p.compare_price) * 100)])}</span></>}
           </div>
           {sold ? <><div className="err">{tx('نفدت الكمية حالياً')}</div><StockAlert slug={slug} pid={p.id} /></> : scarce ? <div className="scar">{String(cfg.scarcity.text || tx('باقي {n} قطع فقط!')).replace('{n}', p.stock_quantity)}</div> : null}
 
-          {groups.map((g) => (
-            <div className={"opt" + (sizeChart && isSizeGroup(g.name) ? ' has-fig' : '')} key={g.name}>
-              <b>{g.name}</b>
-              <div className="chips">{g.values.map((v) => {
-                const sw = g.images && isHttpUrl(g.images[v]) ? g.images[v] : '';
-                return (
-                  <button type="button" key={v} className={'chip' + (sw ? ' sw' : '') + (opts[g.name] === v ? ' act' : '') + (valueSoldOut(g, v) ? ' off' : '')} aria-pressed={opts[g.name] === v} disabled={valueSoldOut(g, v)} title={valueSoldOut(g, v) ? tx('نفد') : undefined}
-                    onClick={() => { setOpts({ ...opts, [g.name]: v }); if (sw) setPinned(true); }}>
-                    {sw ? <img src={sw} alt="" loading="lazy" /> : null}<span>{v}</span>{valueSoldOut(g, v) ? <small style={{ marginInlineStart: 6, opacity: .8 }}>{tx('نفد')}</small> : null}
-                  </button>
-                );
-              })}</div>
-              {sizeChart && isSizeGroup(g.name) ? <SizeFigure chart={sizeChart} values={g.values} size={opts[g.name]} garment={p.fit || (cfg.fitting && cfg.fitting.items && cfg.fitting.items[String(p.id)]) || null} pid={p.id} /> : null}
-              {sizeChart && isSizeGroup(g.name) ? <SizeHelp chart={sizeChart} values={g.values} onPick={(v) => setOpts((o) => ({ ...o, [g.name]: v }))} /> : null}
-            </div>
-          ))}
+          {groups.map((g) => {
+            const isSize = isSizeGroup(g.name);
+            const cur = opts[g.name] || '';
+            const withImg = g.images && g.values.some((v) => isHttpUrl(g.images[v]));
+            return (
+              <div className={"opt" + (isSize ? ' opt-size' : ' opt-pick') + (sizeChart && isSize ? ' has-fig' : '')} key={g.name}>
+                {isSize ? <b>{g.name}</b> : (
+                  <div className="opt-lbl"><span>{tx(g.name)}:</span> <b>{cur || tx('اختر')}</b></div>
+                )}
+                {isSize ? (
+                  <div className="sz-grid" role="group" aria-label={g.name}>
+                    {g.values.map((v) => {
+                      const so = valueSoldOut(g, v);
+                      return (
+                        <button type="button" key={v} className={'sz-box' + (cur === v ? ' on' : '') + (so ? ' so' : '')} disabled={so}
+                          aria-pressed={cur === v} aria-label={so ? `${v} - ${tx('نفد')}` : v} title={so ? tx('نفد') : undefined}
+                          onClick={() => setOpts({ ...opts, [g.name]: v })}>{v}</button>
+                      );
+                    })}
+                  </div>
+                ) : withImg ? (
+                  <div className="sw-row" role="group" aria-label={g.name}>
+                    {g.values.map((v) => (
+                      <button type="button" key={v} className={'sw-dot' + (cur === v ? ' on' : '') + (valueSoldOut(g, v) ? ' so' : '')}
+                        disabled={valueSoldOut(g, v)} aria-pressed={cur === v} aria-label={valueSoldOut(g, v) ? `${v} - ${tx('نفد')}` : v} title={v}
+                        onClick={() => { setOpts({ ...opts, [g.name]: v }); setPinned(true); }}>
+                        <img src={g.images[v]} alt="" loading="lazy" />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="chips">{g.values.map((v) => (
+                    <button type="button" key={v} className={'chip' + (cur === v ? ' act' : '') + (valueSoldOut(g, v) ? ' off' : '')} aria-pressed={cur === v} disabled={valueSoldOut(g, v)} title={valueSoldOut(g, v) ? tx('نفد') : undefined}
+                      onClick={() => setOpts({ ...opts, [g.name]: v })}>
+                      <span>{v}</span>{valueSoldOut(g, v) ? <small style={{ marginInlineStart: 6, opacity: .8 }}>{tx('نفد')}</small> : null}
+                    </button>
+                  ))}</div>
+                )}
+                {sizeChart && isSize ? <SizeFigure chart={sizeChart} values={g.values} size={opts[g.name]} garment={p.fit || (cfg.fitting && cfg.fitting.items && cfg.fitting.items[String(p.id)]) || null} pid={p.id} /> : null}
+                {sizeChart && isSize ? <SizeHelp chart={sizeChart} values={g.values} onPick={(v) => setOpts((o) => ({ ...o, [g.name]: v }))} /> : null}
+              </div>
+            );
+          })}
 
           {(p.offers || []).length > 0 && (
             <div className="offers">

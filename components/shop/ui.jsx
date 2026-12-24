@@ -1,5 +1,5 @@
 'use client';
-import { useT } from '../I18n';
+import { useT, useLang } from '../I18n';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useShop } from './StoreContext';
@@ -27,6 +27,8 @@ export const soldOut = (p) => p.track_stock && p.stock_quantity <= 0;
 
 export function ProductCard({ p }) {
   const tx = useT();
+  const { lang } = useLang();
+  const en = lang === 'en';
   const { base, cur, slug, cfg, add } = useShop();
   const fav = useFavs(slug);
   const [added, setAdded] = useState(false);
@@ -156,7 +158,7 @@ export function ProductCard({ p }) {
         <div className="pc-p">
           <b className="num">{rg.varies ? <small style={{ fontWeight: 600, marginInlineEnd: 4 }}>{tx('من')}</small> : null}{money(rg.min, cur)}</b>
           {onSale && <span className="old num">{money(p.compare_price, cur)}</span>}
-          {onSale && off > 0 ? <span className="pc-save num">{tx('خصم {1}%', [off])}</span> : null}
+          {onSale && off > 0 ? <span className="pc-save num">{en ? `(${off}% off)` : tx('خصم {1}%', [off])}</span> : null}
         </div>
         <Link href={`${base}/p/${p.id}`} className="b p sm blk">{out ? tx('التفاصيل') : tx('عرض التفاصيل')}<Icon name="chevronEnd" size={15} className="ic-rtl" /></Link>
       </div>

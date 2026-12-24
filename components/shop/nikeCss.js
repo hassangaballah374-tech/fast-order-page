@@ -581,7 +581,7 @@ vercel-live-feedback{display:none!important}
    الأهم: الحاوية pointer-events:none والخلايا بس pointer-events:auto،
    عشان لينك الكارت يفضل شغال في كل حتة ما عدا الخلايا نفسها. */
 .spk[data-ob][data-ds] .pc{position:relative}
-.spk[data-ob][data-ds] .pc-size{position:absolute;inset-inline:0;bottom:0;z-index:4;padding:7px;background:rgba(255,255,255,.97);border-top:1px solid var(--ln);opacity:0;pointer-events:none;transition:opacity .15s ease}
+.spk[data-ob][data-ds] .pc-size{position:absolute;inset-inline:0;bottom:0;z-index:4;padding:7px;background:color-mix(in srgb,var(--bg) 97%,transparent);border-top:1px solid var(--ln);opacity:0;pointer-events:none;transition:opacity .15s ease}
 /* مفيش visibility:hidden هنا: الخلية المخفية بالكامل مش بتاخد فوكس، فالكيبورد ما كانش هيفتح الجريد.
    الإخفاء بالشفافية، والقفل بالمؤشر: الخلايا نفسها pointer-events:none لحد ما الجريد يبان. */
 .spk[data-ob][data-ds] .pc-size.on{opacity:1}
@@ -593,10 +593,10 @@ vercel-live-feedback{display:none!important}
 .spk[data-ob][data-ds] .pc.hot .pc-sz{pointer-events:auto}
 .spk[data-ob][data-ds] .pc.hot .pc-add{opacity:0;pointer-events:none}
 .spk[data-ob][data-ds] .pc-szs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln)}
-.spk[data-ob][data-ds] .pc-sz{pointer-events:none;min-height:34px;padding:0 2px;background:#fff;border:0;border-radius:0;color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:500;line-height:1;display:grid;place-items:center;cursor:pointer}
+.spk[data-ob][data-ds] .pc-sz{pointer-events:none;min-height:34px;padding:0 2px;background:var(--bg);border:0;border-radius:0;color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:500;line-height:1;display:grid;place-items:center;cursor:pointer}
 .spk[data-ob][data-ds] .pc-sz:hover{background:var(--s2,var(--tint2,#F4F7FA))}
 .spk[data-ob][data-ds] .pc-sz.on,.spk[data-ob][data-ds] .pc-sz.on:hover{background:var(--navy);color:#fff}
-.spk[data-ob][data-ds] .pc-sz.so{color:var(--mut);opacity:.45;text-decoration:line-through;background:#fff;cursor:not-allowed}
+.spk[data-ob][data-ds] .pc-sz.so{color:var(--mut);opacity:.45;text-decoration:line-through;background:var(--bg);cursor:not-allowed}
 .spk[data-ob][data-ds] .pc-sz:focus-visible{outline:2px solid var(--navy);outline-offset:-3px}
 .spk[data-ob][data-ds] .pc-ok{display:flex;align-items:center;gap:5px;padding:0 2px 6px;font-size:11.5px;font-weight:600;color:var(--navy)}
 /* سهم بدل السلة لما الدائرة بتفتح صفحة المنتج — بيلف مع اتجاه الصفحة */
@@ -607,4 +607,55 @@ vercel-live-feedback{display:none!important}
   .spk[data-ob][data-ds] .pc-szs{grid-template-columns:repeat(4,minmax(38px,1fr))}
   .spk[data-ob][data-ds] .pc-sz{min-height:40px;font-size:12px}
 }
+
+/* ================= 37) الطبقة الإنجليزية: النافيجيشن والسعر =================
+   لازم البادئة الكاملة .spk[data-ob][data-ds] — فيه ريسِت في DS بيفرض font-family:inherit
+   وletter-spacing:0 على كل عنصر بوزن (0,3,0)، وأي قاعدة أخف بتتغلب. */
+.spk[data-ob][data-ds][lang="en"] .nav,
+.spk[data-ob][data-ds][lang="en"] .nav a,
+.spk[data-ob][data-ds][lang="en"] .ann{text-transform:uppercase;letter-spacing:.12em;font-weight:500}
+.spk[data-ob][data-ds][lang="en"] .nav,
+.spk[data-ob][data-ds][lang="en"] .nav a{font-size:11.5px}
+.spk[data-ob][data-ds][lang="en"] .ann{font-size:10.5px;letter-spacing:.14em}
+.spk[data-ob][data-ds][lang="en"] .price b{font-weight:600}
+.spk[data-ob][data-ds][lang="en"] .price .old{color:var(--mut);font-weight:400;text-decoration:line-through}
+.spk[data-ob][data-ds][lang="en"] .price .save{color:var(--acc,var(--c));font-weight:500;font-size:14px;letter-spacing:0}
+.spk[data-ob][data-ds][lang="en"] .pc-save{font-weight:500}
+.spk[data-ob][data-ds][lang="en"] .opt-lbl span{text-transform:uppercase;letter-spacing:.12em;font-size:10.5px;font-weight:600}
+
+/* ================= 38) صفحة المنتج: كتلة اللون وشبكة المقاسات ================= */
+.spk[data-ob][data-ds] .opt-lbl{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;font-size:13px;color:var(--mut)}
+.spk[data-ob][data-ds] .opt-lbl b{color:var(--ink);font-weight:600;font-size:14px}
+.spk[data-ob][data-ds] .sw-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spk[data-ob][data-ds] .sw-dot{position:relative;width:38px;height:38px;padding:0;border:0;border-radius:999px;overflow:hidden;background:var(--s2,var(--card));cursor:pointer}
+.spk[data-ob][data-ds] .sw-dot img{width:100%;height:100%;object-fit:cover;display:block}
+.spk[data-ob][data-ds] .sw-dot.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+.spk[data-ob][data-ds] .sw-dot.so{opacity:.4;cursor:not-allowed}
+.spk[data-ob][data-ds] .sw-dot:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.spk[data-ob][data-ds] .sz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.spk[data-ob][data-ds] .sz-box{min-height:48px;padding:0 6px;background:var(--bg);border:1px solid var(--ln);border-radius:0;color:var(--ink);font-family:inherit;font-size:14px;font-weight:500;display:grid;place-items:center;cursor:pointer}
+.spk[data-ob][data-ds] .sz-box:hover{border-color:var(--ink)}
+.spk[data-ob][data-ds] .sz-box.on{background:var(--navy,var(--ink));border-color:var(--navy,var(--ink));color:#fff;font-weight:600}
+.spk[data-ob][data-ds] .sz-box.so{color:var(--mut);background:var(--s2,#F4F7FA);border-color:var(--ln);text-decoration:line-through;cursor:not-allowed}
+.spk[data-ob][data-ds] .sz-box:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:640px){
+  .spk[data-ob][data-ds] .sz-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .spk[data-ob][data-ds] .sz-box{min-height:46px}
+  .spk[data-ob][data-ds] .sw-dot{width:36px;height:36px}
+}
+
+/* ================= 39) وجه العرض: متغير واحد بس للتبديل =================
+   --spk-disp بيتغيّر في مكان واحد. عربي: Cairo 900 (بيتحمّل 900 بس ووقت ما اللغة عربي).
+   إنجليزي: Fraunces. أي حاجة تانية (نصوص، أسماء منتجات، أسعار، أزرار، فورم، نافيجيشن) IBM Plex. */
+.spk[data-ob][data-ds]{--spk-disp:'IBM Plex Sans Arabic'}
+.spk[data-ob][data-ds][lang="en"]{--spk-disp:'Fraunces'}
+.spk[data-ob][data-ds] .hero2-copy h1,
+.spk[data-ob][data-ds] .pv h1,
+.spk[data-ob][data-ds] .sh h2,
+.spk[data-ob][data-ds] .sec>h2{font-family:var(--spk-disp),'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;font-weight:900;letter-spacing:0}
+.spk[data-ob][data-ds][lang="en"] .hero2-copy h1,
+.spk[data-ob][data-ds][lang="en"] .pv h1,
+.spk[data-ob][data-ds][lang="en"] .sh h2,
+.spk[data-ob][data-ds][lang="en"] .sec>h2{font-weight:500;letter-spacing:-.005em}
+.spk[data-ob][data-ds][lang="en"] .hero2-copy h1{line-height:1.04}
 `;
