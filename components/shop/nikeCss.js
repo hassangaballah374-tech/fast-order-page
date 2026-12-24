@@ -729,6 +729,8 @@ vercel-live-feedback{display:none!important}
 .spk[data-ob][data-ds] .cod-s{display:grid;gap:2px;font-size:12px;color:var(--mut);text-align:end}
 .spk[data-ob][data-ds] .cod-s b{color:var(--ink);font-weight:600}
 .spk[data-ob][data-ds] .cod-tot{margin-top:2px;font-size:14px;font-weight:600;color:var(--ink)}
+.spk[data-ob][data-ds] .cod-hint{margin:0;font-size:12.5px;line-height:1.5;color:var(--mut)}
+.spk[data-ob][data-ds] .cod-est{color:var(--mut);font-weight:500}
 .spk[data-ob][data-ds] .look{margin:14px 0 0;padding:10px 12px;border:1px solid var(--ln);border-radius:12px}
 .spk[data-ob][data-ds] .look-t{display:block;margin-bottom:8px;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--mut)}
 .spk[data-ob][data-ds] .look-r{display:flex;align-items:center;gap:10px}

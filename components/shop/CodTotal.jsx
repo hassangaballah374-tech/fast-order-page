@@ -20,16 +20,19 @@ export default function CodTotal({ price }) {
 
   const freeAt = numVal(cfg, 'free_ship');
   const fallback = numVal(cfg, 'ship_default');
-  const ship = useMemo(() => {
-    if (freeAt && price >= freeAt) return 0;
-    const z = list.find((x) => x.governorate === gov);
-    if (z && Number(z.price) >= 0) return Number(z.price);
-    if (fallback != null) return fallback;
-    return null;
-  }, [freeAt, fallback, gov, list, price]);
+  /* مفيش أي سعر شحن معروف ⇒ البلوك ما بيظهرش أصلاً */
+  if (!list.length && fallback == null) return null;
 
-  if (ship === null) return null;
-  const total = (Number(price) || 0) + ship;
+  /* قبل ما العميل يختار محافظة، مفيش رقم واحد بيتقال: مفيش سعر ولا شحن ولا إجمالي،
+     عشان ما نطبعش رقم يتغير بعد كده في السلة. */
+  const zone = list.find((x) => x.governorate === gov) || null;
+  const isFree = !!(freeAt && price >= freeAt);
+  const ship = !gov ? null : isFree ? 0 : (zone && Number(zone.price) >= 0 ? Number(zone.price) : fallback);
+  /* محافظة من غير سعر خاص بها = رقم تقديري، وبنقولها صريحة */
+  const estimated = !!gov && !isFree && !zone && fallback != null;
+  /* لو المحافظة المختارة مالهاش سعر ومفيش سعر افتراضي، البلوك كله بيتشال بدل ما يطبع صفر */
+  if (gov && ship == null) return null;
+  const total = ship == null ? null : (Number(price) || 0) + ship;
   return (
     <div className="cod">
       <b className="cod-t">{tx('هتدفع كام عند الباب')}</b>
@@ -41,11 +44,18 @@ export default function CodTotal({ price }) {
             {govs.map((g) => <option key={g} value={g}>{tx(g)}</option>)}
           </select>
         </label>
-        <div className="cod-s">
-          <small>{tx('سعر المنتج')} <b className="num">{money(price, cur)}</b></small>
-          <small>{tx('الشحن')} <b className="num">{ship === 0 ? tx('مجاني') : money(ship, cur)}</b></small>
-          <span className="cod-tot">{tx('الإجمالي عند الباب')} <b className="num">{money(total, cur)}</b></span>
-        </div>
+        {total == null ? (
+          <p className="cod-hint">{tx('اختار محافظتك عشان تشوف الإجمالي عند الباب')}</p>
+        ) : (
+          <div className="cod-s">
+            <small>{tx('سعر المنتج')} <b className="num">{money(price, cur)}</b></small>
+            <small>
+              {tx('الشحن')} <b className="num">{ship === 0 ? tx('مجاني') : money(ship, cur)}</b>
+              {estimated ? <span className="cod-est"> · {tx('شحن تقديري')}</span> : null}
+            </small>
+            <span className="cod-tot">{tx('الإجمالي عند الباب')} <b className="num">{money(total, cur)}</b></span>
+          </div>
+        )}
       </div>
     </div>
   );
