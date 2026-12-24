@@ -327,13 +327,12 @@ vercel-live-feedback{display:none!important}
    وletter-spacing صفر في كل حاجة. Nike مبتحطّش 600 ولا 700 في واجهة المتجر.
    الخط: IBM Plex Sans Arabic — عربي ولاتيني من عائلة واحدة، رخصة SIL OFL 1.1 (مجاني تجاريًا).
    اتقرا على 12 و13 و14 و16px على شاشة 390px قبل ما يتقرر: أضيق وأثبت من Cairo في الأحجام الصغيرة. */
-@font-face{font-family:'Karbalaei';src:url('/fonts/karbalaei.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
 .spk[data-ob][data-ds]{
-  --nk-font:'Karbalaei','IBM Plex Sans Arabic','IBM Plex Sans','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --nk-font:'IBM Plex Sans Arabic','IBM Plex Sans','Helvetica Neue',Helvetica,Arial,sans-serif;
   font-family:var(--nk-font);
   font-size:16px;
   font-weight:400;
-  line-height:1.75;
+  line-height:1.5;
   -webkit-font-smoothing:antialiased;
   -moz-osx-font-smoothing:grayscale;
   font-synthesis-weight:none;
