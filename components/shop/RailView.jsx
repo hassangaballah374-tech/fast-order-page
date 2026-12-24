@@ -138,15 +138,16 @@ export default function RailView({ list = [] }) {
           return (
             <div key={it.id} className={'rl2-g' + (i === active ? ' on' : '')} ref={(el) => { els.current[i] = el; }} style={{ zIndex: i === active ? 5 : 1 }}>
               <div className="rl2-sw" ref={(el) => { swayEls.current[i] = el; }}>
-                <div className="rl2-lift" style={{ transform: face ? 'translateY(10px) scale(1.18)' : 'none' }}>
                   <svg className="rl2-hk" viewBox="0 0 88 46" aria-hidden="true">
-                    <ellipse className="rl2-hk-cs" cx="48.5" cy="7.6" rx="8.4" ry="2.6" fill="url(#rl2csh)" />
-                    <path className="rl2-hk-hook" d="M44 18.4 L44 12.4 C44 8.4 47 6.2 50.6 6.7 C54.2 7.2 54.9 11.7 51.5 12.8" fill="none" stroke="url(#rl2brass)" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" />
-                    <rect className="rl2-hk-neck" x="41.5" y="14.6" width="5" height="4.6" rx="2.2" fill="url(#rl2wood)" />
-                    <path className="rl2-hk-body" d="M44 17.4 C37.6 20.8 20.2 28 7.6 31.4 C5.8 31.9 5.1 33 5.6 34.5 C6.1 36 7.7 36.5 9.3 36 L44 24.6 L78.7 36 C80.3 36.5 81.9 36 82.4 34.5 C82.9 33 82.2 31.9 80.4 31.4 C67.8 28 50.4 20.8 44 17.4 Z" fill="url(#rl2wood)" />
-                    <path className="rl2-hk-hi" d="M44 19 C37.8 22.2 21.6 29 9.6 32.4" fill="none" strokeWidth="1.3" strokeLinecap="round" />
-                    <path className="rl2-hk-lo" d="M44 23.4 C30 28.4 18 32.4 9.8 34.8" fill="none" strokeWidth="1.2" strokeLinecap="round" />
+                    <ellipse className="rl2-hk-cs" cx="44" cy="11.5" rx="5.8" ry="1.3" fill="url(#rl2csh)" />
+                    <path className="rl2-hk-tip" d="M48.26 17.04 C48.85 18.4 48.45 20 46.2 20.5" fill="none" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" />
+                    <path className="rl2-hk-hook" d="M44 24 V20.05 A7.4 5 0 1 1 48.26 10.96" fill="none" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" />
+                    <rect className="rl2-hk-neck" x="41.6" y="20.4" width="4.8" height="5" rx="2.2" fill="url(#rl2wood)" />
+                    <path className="rl2-hk-body" d="M44 23.5 C37.6 26.9 20.2 34.1 7.6 37.5 C5.8 38 5.1 39.1 5.6 40.6 C6.1 42.1 7.7 42.6 9.3 42.1 L44 30.7 L78.7 42.1 C80.3 42.6 81.9 42.1 82.4 40.6 C82.9 39.1 82.2 38 80.4 37.5 C67.8 34.1 50.4 26.9 44 23.5 Z" fill="url(#rl2wood)" />
+                    <path className="rl2-hk-hi" d="M44 25.1 C37.8 28.3 21.6 35.1 9.6 38.5" fill="none" strokeWidth="1.3" strokeLinecap="round" />
+                    <path className="rl2-hk-lo" d="M44 29.5 C30 34.5 18 38.5 9.8 40.9" fill="none" strokeWidth="1.2" strokeLinecap="round" />
                   </svg>
+                <div className="rl2-lift" style={{ transform: face ? 'translateY(10px) scale(1.18)' : 'none' }}>
                   <div className="rl2-in" style={{ transform: `rotateY(${(face ? 0 : -64) + (back ? 180 : 0)}deg)` }}>
                     <span className="rl2-f">{it.images[0] ? <img src={it.images[0]} alt="" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" draggable="false" /> : <Ph p={it} />}</span>
                     {it.images[1] ? <span className="rl2-b"><img src={it.images[1]} alt="" loading="lazy" decoding="async" draggable="false" /></span> : null}

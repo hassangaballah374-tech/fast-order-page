@@ -384,8 +384,20 @@ export const DS_CSS = `
 .spk[data-ds] .rl2-hk-hi{stroke:color-mix(in srgb,#fff 62%,var(--rl-w1));opacity:.55}
 .spk[data-ds] .rl2-hk-lo{stroke:color-mix(in srgb,#000 45%,var(--rl-w3));opacity:.42}
 /* الشماعة أكبر وواضحة، والكارت بيبدأ تحت كتفها عشان تبان وهي شايلاه */
-.spk[data-ds] .rl2-hk{width:62%;top:-21px}
+.spk[data-ds] .rl2-hk{width:72%;top:calc(2px - var(--rl-bw,120px)*.1145)}
+/* الخطاف بيدخل في السلك: القوس بيتقفل حوالين السلك، والسلك بيعدّي من الفتحة */
+.spk[data-ds] .rl2-hk .rl2-hk-hook,.spk[data-ds] .rl2-hk .rl2-hk-tip{stroke:url(#rl2brass)}
+.spk[data-ds] .rl2-hk .rl2-hk-neck{stroke:none}
 .spk[data-ds] .rl2-in{inset:17% 6% 0}
+/* ---------- 12.e) كارت الأرك: زجاج من ألوان الثيم مش كريمي ثابت ---------- */
+.spk[data-ds] .arc-card{
+  border-color:color-mix(in srgb,var(--ink) 15%,transparent);
+  background:linear-gradient(155deg,color-mix(in srgb,var(--card) 97%,var(--ink)),color-mix(in srgb,var(--card) 88%,var(--ink)) 48%,color-mix(in srgb,var(--card) 93%,var(--ink)));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 42%,transparent),var(--el-3);
+  color:var(--ink);
+}
+.spk[data-ds] .arc-nav{border-color:color-mix(in srgb,var(--ink) 16%,transparent);background:color-mix(in srgb,var(--card) 90%,transparent);color:var(--ink);box-shadow:var(--el-2)}
+.spk[data-ds] .arc-scan{background:linear-gradient(90deg,transparent,var(--c) 18%,var(--c) 82%,transparent);box-shadow:0 0 18px 4px color-mix(in srgb,var(--c) 55%,transparent),0 0 60px 10px color-mix(in srgb,var(--c) 28%,transparent)}
 @media(max-width:999px){.spk[data-ds] .st{min-height:0}}
 
 /* ---------- 13) التفاصيل الصغيرة ---------- */
