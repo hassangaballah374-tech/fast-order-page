@@ -91,9 +91,9 @@ export default function Mannequin({ size = 2, body = null, garmentSize = null, t
     const W = [cx + s * (g.hip + g.arm * 0.7 + 8), Y(480)];
     return (
       <g>
-        <path d={`M ${S[0]} ${S[1]} Q ${E[0]} ${E[1] - 20} ${E[0]} ${E[1]}`} stroke={tone} strokeWidth={g.arm} strokeLinecap="round" fill="none" />
-        <path d={`M ${E[0]} ${E[1]} Q ${E[0] + s * 4} ${E[1] + 60} ${W[0]} ${W[1]}`} stroke={tone} strokeWidth={g.arm * 0.78} strokeLinecap="round" fill="none" />
-        <ellipse cx={W[0] + s * 2} cy={W[1] + 22} rx={g.arm * 0.38} ry={g.arm * 0.62} fill={tone} />
+        <path d={`M ${S[0]} ${S[1]} Q ${E[0]} ${E[1] - 20} ${E[0]} ${E[1]}`} stroke="url(#mn-sk)" strokeWidth={g.arm} strokeLinecap="round" fill="none" />
+        <path d={`M ${E[0]} ${E[1]} Q ${E[0] + s * 4} ${E[1] + 60} ${W[0]} ${W[1]}`} stroke="url(#mn-sk)" strokeWidth={g.arm * 0.78} strokeLinecap="round" fill="none" />
+        <ellipse cx={W[0] + s * 2} cy={W[1] + 22} rx={g.arm * 0.38} ry={g.arm * 0.62} fill="url(#mn-sk)" />
       </g>
     );
   };
@@ -102,7 +102,7 @@ export default function Mannequin({ size = 2, body = null, garmentSize = null, t
   return (
     <svg className="fr-man" viewBox="0 0 400 900" role="img" aria-label={tx('الموديل')} preserveAspectRatio="xMidYMax meet">
       <defs>
-        <linearGradient id="mn-sk" x1="0" x2="1" y1="0" y2="0">
+        <linearGradient id="mn-sk" gradientUnits="userSpaceOnUse" x1="0" x2="400" y1="0" y2="0">
           <stop offset="0" stopColor={darker} /><stop offset=".28" stopColor={tone} /><stop offset=".6" stopColor={tone} /><stop offset="1" stopColor={dark} />
         </linearGradient>
         <radialGradient id="mn-bl" cx="50%" cy="40%" r="60%"><stop offset="0" stopColor="#fff" stopOpacity=".22" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
@@ -112,7 +112,7 @@ export default function Mannequin({ size = 2, body = null, garmentSize = null, t
       {[-1, 1].map((s) => <g key={s}><path d={leg(s)} fill="url(#mn-sk)" />{foot(s)}</g>)}
       {[-1, 1].map((s) => <g key={`a${s}`}>{arm(s)}</g>)}
       <path d={torso} fill="url(#mn-sk)" />
-      <path d={`M ${L(g.neck)} ${Y(108)} L ${L(g.neck)} ${Y(152)} Q ${cx} ${Y(166)} ${R(g.neck)} ${Y(152)} L ${R(g.neck)} ${Y(108)} Z`} fill={dark} />
+      <path d={`M ${L(g.neck)} ${Y(108)} L ${L(g.neck)} ${Y(152)} Q ${cx} ${Y(166)} ${R(g.neck)} ${Y(152)} L ${R(g.neck)} ${Y(108)} Z`} fill="url(#mn-sk)" />
       <ellipse cx={cx} cy={Y(70)} rx={g.headRx} ry={g.headRy * g.hs} fill="url(#mn-sk)" />
       {g.stomach > 0.05 && <ellipse cx={cx} cy={Y(338)} rx={g.waist * 0.78} ry={34 * g.hs} fill="url(#mn-bl)" />}
       {bySlot.map((w) => <Garment key={w.id} id={String(w.id).replace(/[^a-z0-9]/gi, '')} src={w.image} slot={w.slot} g={gx} />)}
