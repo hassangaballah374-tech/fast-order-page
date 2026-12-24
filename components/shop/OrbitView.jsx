@@ -391,7 +391,7 @@ export default function OrbitView({ list = [] }) {
                 {fAddBusy ? <span className="ob-spin" /> : justAdded ? <><Icon name="check" size={15} /> {tx('تمت الإضافة للسلة')}</> : needed.length ? tx('اختر {1}', [needed[0].name]) : <><Icon name="cart" size={15} /> {tx('أضف للسلة')}</>}
               </button>
               <div className="ob-fl2">
-                {justAdded ? <button type="button" onClick={openCart}>{tx('عرض السلة ←')}</button> : null}
+                {count > 0 ? <button type="button" onClick={openCart}>{tx('عرض السلة ←')}</button> : null}
                 <Link className="ob-lnk" href={`${base}/p/${p.id}`}>{tx('عرض كل التفاصيل ←')}</Link>
               </div>
             </div>

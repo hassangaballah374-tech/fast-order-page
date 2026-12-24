@@ -214,7 +214,7 @@ export const SHOP_CSS = `
 .spk .welc{position:fixed;top:76px;inset-inline:16px;z-index:47;margin:0 auto;max-width:420px;background:var(--c);color:var(--onc);border-radius:14px;padding:12px 40px 12px 16px;font-weight:700;font-size:14px;box-shadow:0 14px 30px -10px rgba(0,0,0,.4);animation:spkin .35s ease}
 .spk .welc button{position:absolute;top:8px;inset-inline-end:10px;border:0;background:none;color:inherit;cursor:pointer;font-size:16px}
 .spk .welc a{text-decoration:underline}
-.spk .mdl{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.spk .mdl{position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .spk .mdl-b{background:var(--card);border-radius:20px;padding:24px;max-width:400px;width:100%;text-align:center;display:grid;gap:12px}
 .spk .code{font-size:22px;font-weight:900;letter-spacing:3px;border:2px dashed var(--c);border-radius:12px;padding:10px;color:var(--c)}
 @keyframes spkin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}

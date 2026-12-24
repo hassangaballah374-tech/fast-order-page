@@ -126,7 +126,7 @@ export default function LooksView({ looks = [], title = '' }) {
             <button type="button" className={'lk-all' + ((done && !done.startsWith('«')) ? ' ok' : '')} disabled={!active.length || !!need || busy} onClick={addAll}>
               {busy ? <span className="ob-spin" /> : need ? tx('اختر {1} لـ «{2}»', [need.missing[0].name, need.p.title]) : !active.length ? tx('لا توجد قطع متاحة') : tx('🛍️ أضف الإطلالة كاملة للسلة')}
             </button>
-            {done ? <div className="ob-added" role="status"><span>{tx('✓ تمت إضافة {1} للسلة', [done])}</span><button type="button" onClick={openCart}>{tx('عرض السلة ←')}</button></div> : null}
+            {done || count > 0 ? <div className="ob-added" role="status">{done ? <span>{tx('✓ تمت إضافة {1} للسلة', [done])}</span> : null}{count > 0 ? <button type="button" onClick={openCart}>{tx('عرض السلة ←')}</button> : null}</div> : null}
           </div>
         </div>
       </div>
