@@ -11,7 +11,7 @@ import { flyToCart } from './fly';
 import SizeHelp from './SizeFinder';
 import SizeFigure from './SizeFigure';
 import { chartFor, isSizeGroup } from '../../lib/sizeFinder';
-import { numVal, numCond } from '../../lib/siteNumbers';
+import { numVal, numCond, numText } from '../../lib/siteNumbers';
 import { useFavs, pushViewed, readViewed } from './favs'; 
 import Checkout from './Checkout';
 import Icon from './Icons';
@@ -19,6 +19,8 @@ import { Stars, ProductCard, Blocks, soldOut } from './ui';
 import FlipPic from './FlipPic';
 import SpinViewer from './SpinViewer';
 import StockAlert from './StockAlert';
+import CodTotal from './CodTotal';
+import LookBlock from './LookBlock';
 import { money, effectivePrice, unitPrice, overridePrice, valueSoldOut, optionAvail, saleActive, applyOffer, optionImage, isHttpUrl, splitImages, waLink, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
 
 /* كلمات القصّة: المفتاح بيتخزن في المنتج، والعرض بيتترجم */
@@ -229,6 +231,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
             {onSale && <><span className="old num">{money(p.compare_price, cur)}</span><span className="save">{en ? `(${Math.round((1 - price / p.compare_price) * 100)}% off)` : tx('وفّر {1}%', [Math.round((1 - price / p.compare_price) * 100)])}</span></>}
           </div>
           {sold ? <><div className="err">{tx('نفدت الكمية حالياً')}</div><StockAlert slug={slug} pid={p.id} /></> : scarce ? <div className="scar">{String(cfg.scarcity.text || tx('باقي {n} قطع فقط!')).replace('{n}', p.stock_quantity)}</div> : null}
+          {!sold ? <CodTotal price={price} /> : null}
 
           {groups.map((g) => {
             const isSize = isSizeGroup(g.name);
@@ -372,6 +375,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
             <button type="button" className="b p blk" onClick={buyNow} disabled={sold}><Icon name="bolt" size={17} /> {tx('اطلب الآن')}</button>
             <button type="button" className="b blk" onClick={addToCart} disabled={sold}><Icon name="cart" size={17} /> {tx('أضف للسلة')}</button>
           </div>
+          <LookBlock product={cross[0]} />
           {(tryAI || tryModel || waOk) ? (
             <div className="pdp-tools">
               {tryAI ? <button type="button" className="pdp-tool" onClick={() => toggleTry({ id: p.id, title: p.title, img: p.images[0], rect: null })}><Icon name="shirt" size={16} /> {tx('جرّبه بالذكاء الاصطناعي')}</button> : null}
@@ -393,6 +397,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
                 {numVal(cfg, 'free_ship') ? <li>{tx('شحن مجاني للطلبات فوق {1}.', [money(numVal(cfg, 'free_ship'), cur)])}</li> : null}
                 {numVal(cfg, 'delivery_days') ? <li>{tx('التوصيل خلال {1} أيام عمل', [numVal(cfg, 'delivery_days')])}{numCond(cfg, 'delivery_days') ? ` · ${numCond(cfg, 'delivery_days')}` : ''}.</li> : null}
                 {numVal(cfg, 'returns_days') ? <li>{tx('استرجاع أو استبدال خلال {1} يوم', [numVal(cfg, 'returns_days')])}{numCond(cfg, 'returns_days') ? ` · ${numCond(cfg, 'returns_days')}` : ''}.</li> : null}
+                {numText(cfg, 'size_exchange') ? <li>{tx('استبدال المقاس')}: {numText(cfg, 'size_exchange')}{Number(numCond(cfg, 'size_exchange')) > 0 ? ` (${tx('خلال {1} يوم', [Number(numCond(cfg, 'size_exchange'))])})` : ''}.</li> : null}
                 <li>{tx('مصاريف الشحن بتظهر لك قبل التأكيد حسب المحافظة.')}</li>
                 <li>{tx('بتقدر تتابع حالة طلبك من صفحة «تتبع الطلب».')}</li>
               </ul>

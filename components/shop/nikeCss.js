@@ -717,6 +717,33 @@ vercel-live-feedback{display:none!important}
 }
 
 
+.spk[data-ob][data-ds] .ann.promo{background:var(--c);color:#fff}
+.spk[data-ob][data-ds] .ann.promo b{font-weight:700;letter-spacing:.06em}
+
+/* ================= 44) هتدفع كام عند الباب + كمّل اللوك ================= */
+.spk[data-ob][data-ds] .cod{margin:14px 0 0;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--card)}
+.spk[data-ob][data-ds] .cod-t{display:block;margin-bottom:8px;font-size:13px;font-weight:600}
+.spk[data-ob][data-ds] .cod-r{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.spk[data-ob][data-ds] .cod-g{display:grid;gap:4px;font-size:11.5px;color:var(--mut)}
+.spk[data-ob][data-ds] .cod-g .in{min-height:38px;font-size:13px}
+.spk[data-ob][data-ds] .cod-s{display:grid;gap:2px;font-size:12px;color:var(--mut);text-align:end}
+.spk[data-ob][data-ds] .cod-s b{color:var(--ink);font-weight:600}
+.spk[data-ob][data-ds] .cod-tot{margin-top:2px;font-size:14px;font-weight:600;color:var(--ink)}
+.spk[data-ob][data-ds] .look{margin:14px 0 0;padding:10px 12px;border:1px solid var(--ln);border-radius:12px}
+.spk[data-ob][data-ds] .look-t{display:block;margin-bottom:8px;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--mut)}
+.spk[data-ob][data-ds] .look-r{display:flex;align-items:center;gap:10px}
+.spk[data-ob][data-ds] .look-im{flex:none;width:52px;height:64px;border-radius:8px;overflow:hidden;background:var(--card)}
+.spk[data-ob][data-ds] .look-im img{display:block;width:100%;height:100%;object-fit:cover}
+.spk[data-ob][data-ds] .look-b{flex:1;min-width:0;display:grid;gap:2px}
+.spk[data-ob][data-ds] .look-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:500;color:var(--ink);text-decoration:none}
+.spk[data-ob][data-ds] .look-p{font-size:12.5px;color:var(--mut)}
+.spk[data-ob][data-ds] .look-a{flex:none;white-space:nowrap;text-decoration:none}
+.spk[data-ob][data-ds] .look-so{flex:none;font-size:11.5px;color:var(--mut)}
+@media(max-width:640px){
+  .spk[data-ob][data-ds] .cod-r{grid-template-columns:1fr}
+  .spk[data-ob][data-ds] .cod-s{text-align:start}
+}
+
 /* ================= 43) المقاس النافد: «بلّغني» + دليل المقاسات ================= */
 .spk[data-ob][data-ds] .sz-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
 .spk[data-ob][data-ds] .sz-head b{font-weight:600}

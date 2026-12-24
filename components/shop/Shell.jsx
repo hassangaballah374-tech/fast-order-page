@@ -18,7 +18,7 @@ import { useBrand } from '../BrandContext';
 import MobileMenu, { useNightMode } from './MobileMenu';
 import Icon from './Icons';
 import { fillTemplate, ago, safeUrl, waLink, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
-import { numText, currencyCode } from '../../lib/siteNumbers';
+import { numText, numCond, currencyCode } from '../../lib/siteNumbers';
 
 const sget = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
 const sset = (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* تجاهل */ } };
@@ -237,6 +237,13 @@ export default function Shell({ children, footerExtra }) {
         const txt = lang === 'en' && en ? en : b.announcement;
         if (!txt) return null;
         return <div className="ann">{annLink ? <a href={annLink}>{txt}</a> : txt}</div>;
+      })()}
+      {(() => {
+        /* كود أول طلب: شريط رفيع تحت الإعلان. مفيش كود ⇒ مفيش شريط ولا أي ذكر */
+        const code = numText(cfg, 'first_code');
+        if (!code) return null;
+        const line = numCond(cfg, 'first_code');
+        return <div className="ann promo">{line ? <span>{line} </span> : null}<b className="num" dir="ltr">{code}</b></div>;
       })()}
       <header className="hd">
         <div className="wrap hd-in">

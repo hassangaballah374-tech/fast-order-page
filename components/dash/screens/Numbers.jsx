@@ -10,6 +10,7 @@ import { NUM_DEFS } from '../../../lib/siteNumbers';
 const GROUPS = [
   ['shipping', 'الشحن والتوصيل'],
   ['policies', 'الاسترجاع والاستبدال'],
+  ['offer', 'عرض أول طلب'],
   ['protection', 'حماية الطلبات'],
   ['timing', 'توقيت النوافذ المنبثقة'],
   ['money', 'العملة'],
@@ -21,6 +22,8 @@ const LABEL = {
   ship_default: 'سعر الشحن الافتراضي',
   delivery_days: 'مدة التوصيل (أيام)',
   returns_days: 'مدة الاسترجاع (أيام)',
+  size_exchange: 'استبدال المقاس',
+  first_code: 'كود أول طلب',
   protect_dup_hours: 'منع تكرار الطلب لنفس الرقم (ساعات)',
   protect_max_orders: 'أقصى عدد طلبات من نفس الرقم في اليوم',
   protect_min_fill: 'أقل مدة لملء الطلب (ثواني)',
@@ -35,6 +38,8 @@ const LABEL = {
 const COND_LABEL = {
   delivery_days: 'شرط يظهر مع المدة (مثال: القاهرة والجيزة)',
   returns_days: 'شرط يظهر مع المدة (اختياري)',
+  size_exchange: 'عدد الأيام (اختياري)',
+  first_code: 'الجملة اللي تظهر مع الكود',
 };
 
 const HINT = {
@@ -88,8 +93,9 @@ export function NumbersScreen() {
                       value={b.v !== undefined ? b.v : (d.v === '' ? '' : d.v)}
                       placeholder={d.v === '' ? '—' : String(d.v)}
                       onChange={(e) => set(d.k, { v: e.target.value })} />
-                    {d.cond ? (
-                      <input className="in" type="text" value={b.c || ''} placeholder={tx(COND_LABEL[d.k] || 'شرط (اختياري)')}
+                    {d.cond || d.days ? (
+                      <input className={'in' + (d.days ? ' num' : '')} type={d.days ? 'number' : 'text'} min={d.days ? 0 : undefined}
+                        value={b.c || ''} placeholder={tx(COND_LABEL[d.k] || 'شرط (اختياري)')}
                         onChange={(e) => set(d.k, { c: e.target.value })} />
                     ) : null}
                   </div>
