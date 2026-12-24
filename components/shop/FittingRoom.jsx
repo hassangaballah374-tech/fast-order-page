@@ -8,7 +8,7 @@ import { track } from './tracker';
 import { soldOut } from './ui';
 import { flyToCart } from './fly';
 import SizeHelp from './SizeFinder';
-import { chartFor, isSizeGroup, recommend, matchValue, chartFromTemplate } from '../../lib/sizeFinder';
+import { chartFor, isSizeGroup, recommend, matchValue } from '../../lib/sizeFinder';
 import { money, effectivePrice, unitPrice } from '../../lib/storeKit';
 import { SLOTS } from '../../lib/fitting';
 import Mannequin from './Mannequin';
@@ -101,7 +101,13 @@ export default function FittingRoom({ data }) {
   const touch = (p) => setBodyC((c) => ({ ...(c || bodyFor(msz)), ...p }));
   const toggleZone = (k) => { if (!bodyC) setBodyC(bodyFor(msz)); setZones((z) => (k === 'none' ? { chest: false, stomach: false, hips: false } : { ...z, [k]: !z[k] })); };
   const resetBody = () => { setBodyC(null); setZones({ chest: false, stomach: false, hips: false }); setFitPref(0); };
-  const recChart = useMemo(() => { for (const p of wornP) { const c = chartFor(cfg.sizing, p); if (c && c.kind !== 'shoes') return c; } return chartFromTemplate('men_top'); }, [wornP, cfg.sizing]);
+  /* نفس الجدول اللي صفحة المنتج بتقرأه: المنتج الملبوس، وإلا الجدول الافتراضي للمتجر.
+     القالب الجاهز (men_top) كان بيخلي الغرفة تختلف عن صفحة المنتج لنفس الجسم. */
+  const recChart = useMemo(() => {
+    for (const p of wornP) { const c = chartFor(cfg.sizing, p); if (c && c.kind !== 'shoes') return c; }
+    const sz = cfg.sizing || {};
+    return (sz.charts || []).find((c) => c.id === sz.default_chart && c.kind !== 'shoes') || null;
+  }, [wornP, cfg.sizing]);
   const rec = useMemo(() => recommend(recChart, { h: bd.h, w: bd.w, chest: zones.chest ? 1 : 0, stomach: zones.stomach ? 1 : 0, hips: zones.hips ? 1 : 0, fit: fitPref }), [recChart, bd.h, bd.w, zones, fitPref]);
   const applyRec = () => {
     if (!rec) return;
