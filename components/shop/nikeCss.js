@@ -320,4 +320,145 @@ vercel-live-feedback{display:none!important}
   /* الفوتر ما يختفيش تحت شريط الطلب الثابت */
   .spk[data-ob][data-ds]:has(.stk) .ft{padding-bottom:96px}
 }
+
+/* ================= 22) الطباعة: مقياس Nike الحقيقي =================
+   المقاسات دي مقروءة من nike.com نفسه (computed styles) على الديسكتوب والموبايل:
+   12/18 · 14/21 · 16/24 · 20/24 · 24/28.8 · 32/38.4، والوزن 400 و500 بس،
+   وletter-spacing صفر في كل حاجة. Nike مبتحطّش 600 ولا 700 في واجهة المتجر.
+   الخط: IBM Plex Sans Arabic — عربي ولاتيني من عائلة واحدة، رخصة SIL OFL 1.1 (مجاني تجاريًا).
+   اتقرا على 12 و13 و14 و16px على شاشة 390px قبل ما يتقرر: أضيق وأثبت من Cairo في الأحجام الصغيرة. */
+.spk[data-ob][data-ds]{
+  --nk-font:'IBM Plex Sans Arabic','IBM Plex Sans','Helvetica Neue',Helvetica,Arial,sans-serif;
+  font-family:var(--nk-font);
+  font-size:16px;
+  font-weight:400;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  font-synthesis-weight:none;
+}
+.spk[data-ob][data-ds] :where(h1,h2,h3,h4,h5,h6,p,span,a,b,strong,em,i,small,label,button,input,select,textarea,li,dt,dd,summary,td,th,div,figcaption){font-family:inherit;letter-spacing:0}
+
+/* الشريط العلوي والقائمة */
+.spk[data-ob][data-ds] .ann{font-size:12px;line-height:1.5;font-weight:500}
+.spk[data-ob][data-ds] .hd-in{height:60px}
+.spk[data-ob][data-ds] .hd .logo span{font-size:16px;font-weight:500}
+.spk[data-ob][data-ds] .nav a{font-size:16px;font-weight:500;line-height:1.75;border-bottom-width:1px}
+.spk[data-ob][data-ds] .sbx-in{height:36px;border-radius:24px;font-size:16px;padding:0 14px}
+.spk[data-ob][data-ds] .cartb{font-size:14px;font-weight:500}
+.spk[data-ob][data-ds] .cnt{font-size:11px;font-weight:500}
+
+/* الأزرار: 16/500، كبسولة 30px، الأساسي بيتغيّر فورًا زي Nike */
+.spk[data-ob][data-ds] .b{min-height:56px;font-size:16px;font-weight:500;border-radius:30px}
+.spk[data-ob][data-ds] .b.sm{min-height:44px;font-size:14px;padding:0 20px}
+.spk[data-ob][data-ds] .pdp-cta .b{min-height:60px;font-size:16px}
+.spk[data-ob][data-ds] .co-side .b.blk{min-height:60px;font-size:16px;font-weight:500}
+.spk[data-ob][data-ds] .hero .b,.spk[data-ob][data-ds] .hero .b:hover{font-size:16px;font-weight:500;min-height:56px}
+
+/* العناوين */
+.spk[data-ob][data-ds] :where(h1,h2,h3,h4){font-weight:500}
+.spk[data-ob][data-ds] .sh h2{font-size:24px;font-weight:500;line-height:1.2}
+.spk[data-ob][data-ds] .sh p{font-size:14px;font-weight:400;line-height:1.5}
+.spk[data-ob][data-ds] .hero h1{font-weight:500;line-height:1.05}
+.spk[data-ob][data-ds] .hero p{font-size:16px;font-weight:400;line-height:1.5}
+.spk[data-ob][data-ds] .cart-hd h2{font-size:24px;font-weight:500}
+.spk[data-ob][data-ds] .cart-hd p{font-size:14px}
+
+/* كارت المنتج: عنوان 16/500، سطر ثانوي 16/400، سعر 16/400 — زي Nike بالحرف */
+.spk[data-ob][data-ds] .pc-t{font-size:16px;font-weight:500;line-height:1.5}
+.spk[data-ob][data-ds] .pc-r{font-size:16px;font-weight:400;line-height:1.5;margin:0}
+.spk[data-ob][data-ds] .pc-p b{font-size:16px;font-weight:400}
+.spk[data-ob][data-ds] .pc-p .old{font-size:14px}
+.spk[data-ob][data-ds] .pc-save{font-size:14px;font-weight:500}
+.spk[data-ob][data-ds] .pc .b,.spk[data-ob][data-ds] .pc .b.p,.spk[data-ob][data-ds] .pc .b.blk{font-size:14px;font-weight:500}
+
+/* الشبكة */
+.spk[data-ob][data-ds] .sg-b .sg-n{font-size:16px;font-weight:500;line-height:1.5}
+.spk[data-ob][data-ds] .sg-c{font-size:14px;font-weight:400}
+.spk[data-ob][data-ds] .sg-p{font-size:16px;font-weight:400}
+.spk[data-ob][data-ds] .sg-p s{font-size:14px}
+.spk[data-ob][data-ds] .sg-bd span{font-size:14px;font-weight:500}
+
+/* صفحة المنتج */
+.spk[data-ob][data-ds] .info h1{font-size:20px;font-weight:500;line-height:1.2}
+.spk[data-ob][data-ds] .price b{font-size:16px;font-weight:500}
+.spk[data-ob][data-ds] .price .old{font-size:14px}
+.spk[data-ob][data-ds] .save{font-size:14px;font-weight:500}
+.spk[data-ob][data-ds] .opt>b{font-size:16px;font-weight:500;line-height:1.5;margin-bottom:12px}
+.spk[data-ob][data-ds] .chip{font-size:16px;font-weight:400;min-height:46px;border-radius:0}
+.spk[data-ob][data-ds] .chip.act,.spk[data-ob][data-ds] .chip.act:hover{border:1px solid var(--ink);font-weight:500}
+.spk[data-ob][data-ds] .qty{min-height:46px;border-radius:0}
+.spk[data-ob][data-ds] .qty button{height:46px;font-size:18px;font-weight:400}
+.spk[data-ob][data-ds] .qty span{font-size:16px;font-weight:500}
+.spk[data-ob][data-ds] .assure>div{font-size:16px;font-weight:500;padding:15px 0}
+.spk[data-ob][data-ds] .assure>div small{font-size:14px;font-weight:400;color:var(--mut)}
+.spk[data-ob][data-ds] .acc summary{font-size:20px;font-weight:500;padding:26px 0}
+.spk[data-ob][data-ds] .acc summary::after{font-size:20px;font-weight:400}
+.spk[data-ob][data-ds] .acc ul{font-size:16px;font-weight:400;line-height:1.5}
+.spk[data-ob][data-ds] .desc{font-size:16px;font-weight:400;line-height:1.5}
+.spk[data-ob][data-ds] .pdp-tool{font-size:14px;font-weight:500}
+.spk[data-ob][data-ds] .stk b{font-size:16px;font-weight:500}
+.spk[data-ob][data-ds] .opt.has-fig>.opt-fig .opt-fig-c{font-size:14px}
+.spk[data-ob][data-ds] .opt.has-fig>.opt-fig .opt-fig-c b{font-size:14px;font-weight:500}
+.spk[data-ob][data-ds] .opt.has-fig>.opt-fig .opt-fig-l{font-size:14px;font-weight:500}
+
+/* السلة */
+.spk[data-ob][data-ds] .ci .ci-b b{font-size:16px;font-weight:500}
+.spk[data-ob][data-ds] .ci>.num{font-size:16px;font-weight:500}
+.spk[data-ob][data-ds] .ci .b.sm{font-size:14px;font-weight:500}
+.spk[data-ob][data-ds] .sum{font-size:16px;line-height:1.5;gap:12px}
+.spk[data-ob][data-ds] .sum div b{font-weight:500}
+.spk[data-ob][data-ds] .sum .tot{font-size:16px;font-weight:500}
+.spk[data-ob][data-ds] .sum .tot span,.spk[data-ob][data-ds] .sum .tot b{font-weight:500}
+.spk[data-ob][data-ds] .mc-hd b{font-size:16px;font-weight:500}
+.spk[data-ob][data-ds] .mc-b b{font-size:16px;font-weight:500}
+.spk[data-ob][data-ds] .mc-sub{font-size:16px}
+.spk[data-ob][data-ds] .mc-sub b{font-weight:500}
+
+/* الطلب والدفع */
+.spk[data-ob][data-ds] .co-h{font-size:20px;font-weight:500;line-height:1.2}
+.spk[data-ob][data-ds] .co-note{font-size:14px;line-height:1.5}
+.spk[data-ob][data-ds] .fld label{font-size:14px;font-weight:500}
+.spk[data-ob][data-ds] .in{font-size:16px;min-height:52px}
+.spk[data-ob][data-ds] .cpn .b{font-size:14px;font-weight:500}
+.spk[data-ob][data-ds] .paym label{font-size:16px;font-weight:400}
+.spk[data-ob][data-ds] .paym label.on{font-weight:500}
+.spk[data-ob][data-ds] .co-fine{font-size:12px;line-height:1.5}
+.spk[data-ob][data-ds] .okm{font-size:14px;font-weight:400}
+.spk[data-ob][data-ds] .err{font-size:14px;font-weight:400}
+
+/* الفوتر وشريط الثقة */
+.spk[data-ob][data-ds] .ft h4{font-size:16px;font-weight:500;letter-spacing:0;margin-bottom:10px}
+.spk[data-ob][data-ds] .ft a{font-size:14px;font-weight:400;line-height:1.5}
+.spk[data-ob][data-ds] .trust .ti b{font-size:16px;font-weight:500}
+.spk[data-ob][data-ds] .trust .ti small{font-size:14px;font-weight:400}
+
+/* ================= 23) الحركة: Nike بتحرك حاجات قليلة، وببطء =================
+   المقروء من nike.com: صورة الكارت opacity .28s ease · قوائم التنقل transform+opacity .1s ease ·
+   الأكورديون max-height .25s ease · أزرار الأيقونات background .25s cubic-bezier(.25,.1,.25,1) ·
+   زر «Add to Bag» الأساسي 0s (بيتغيّر فورًا) · مفيش أي scale أو lift أو parallax في الصفحة كلها. */
+.spk[data-ob][data-ds] :where(.pc,.sg-i,.sg-b,.card,.ti,.cat,.hero,.sec,.sum,.ci,.co-sec,.ft,.pv,.cl){animation:none!important}
+.spk[data-ob][data-ds] :where(.pc,.sg-i,.card,.cat,.ti,.ci){transition:none}
+.spk[data-ob][data-ds] .pc-img img{transition:opacity .28s ease;transform:none!important}
+.spk[data-ob][data-ds] .pc:hover .pc-img img{transform:none;opacity:1}
+.spk[data-ob][data-ds] .gal-th button{transition:border-color .1s ease}
+.spk[data-ob][data-ds] .nav a{transition:border-color .1s ease}
+.spk[data-ob][data-ds] .sbx-in{transition:background-color .2s ease,border-color .2s ease}
+.spk[data-ob][data-ds] .in{transition:border-color .15s ease,box-shadow .15s ease}
+.spk[data-ob][data-ds] .b{transition:background-color .25s cubic-bezier(.25,.1,.25,1),border-color .25s cubic-bezier(.25,.1,.25,1),color .25s cubic-bezier(.25,.1,.25,1),opacity .25s cubic-bezier(.25,.1,.25,1)}
+/* الأساسي: تغيير فوري للرمادي، زي Nike بالظبط */
+.spk[data-ob][data-ds] .b.p,.spk[data-ob][data-ds] .b.p:hover{transition:none}
+.spk[data-ob][data-ds] .b.p:hover{background:color-mix(in srgb,var(--btn,var(--ink)) 62%,var(--bg));border-color:color-mix(in srgb,var(--btn,var(--ink)) 62%,var(--bg));color:var(--onbtn,var(--bg));opacity:1}
+.spk[data-ob][data-ds] .b:not(.p):hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.spk[data-ob][data-ds] .cartb,.spk[data-ob][data-ds] .pc-fav,.spk[data-ob][data-ds] .pc-hg,.spk[data-ob][data-ds] .sg-fav,.spk[data-ob][data-ds] .icb{transition:background-color .25s cubic-bezier(.25,.1,.25,1),opacity .25s cubic-bezier(.25,.1,.25,1)}
+.spk[data-ob][data-ds] .cartb:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);opacity:1}
+.spk[data-ob][data-ds] .acc details{transition:none}
+.spk[data-ob][data-ds] .acc ul{transition:max-height .25s ease}
+.spk[data-ob][data-ds] :where(.mdl-b,.pop,.sbx-dd,.mc,.mm){animation-duration:.2s!important;animation-timing-function:ease!important}
+.spk[data-ob][data-ds] .pdp-tool:hover,.spk[data-ob][data-ds] .lnk-u:hover{opacity:1;text-decoration-thickness:2px;transition:opacity .1s ease}
+
+/* ================= 24) احترام تقليل الحركة ================= */
+@media(prefers-reduced-motion:reduce){
+  .spk[data-ob][data-ds] :where(*){animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 `;
