@@ -19,7 +19,7 @@ function abTag() {
   try { const v = new URLSearchParams(window.location.search).get('ab'); return /^[0-9a-f-]{36}\.[a-d]$/.test(v || '') ? v : ''; } catch { return ''; }
 }
 
-export default function Checkout({ items, bump, buttonText, onSuccess, funnel, title = 'بيانات الشحن', next, flow, emptyMsg }) {
+export default function Checkout({ items, bump, buttonText, onSuccess, funnel, title = 'بيانات الشحن', next, flow, emptyMsg, wide = false }) {
   const tx = useT();
   const { slug, cfg, cur, zones, base, live } = useShop();
   const router = useRouter();
@@ -160,113 +160,138 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
   const pct = q && q.free_over > 0 ? Math.min(100, Math.round(((q.subtotal - q.discount) / q.free_over) * 100)) : 0;
 
   return (
-    <form className="frm" onSubmit={submit} onFocus={onFocus} id="checkout">
-      <h3>{tx(title)}</h3>
-      {co.show_images !== false && items.length > 0 && (
-        <div>{items.map((i) => (
-          <div className="ci" key={i.key || i.product_id} style={{ marginBottom: 6 }}>
-            {i.image ? <img src={i.image} alt="" /> : null}
-            <div className="ci-b"><b>{i.title}</b><span className="mut">{Object.values(i.options || {}).join(' / ')} × <span className="num">{i.qty}</span></span></div>
+    <form className={'frm co' + (wide ? ' wide' : '')} onSubmit={submit} onFocus={onFocus} id="checkout">
+      <div className="co-main">
+        {co.show_images !== false && items.length > 0 && (
+          <div className="co-items">
+            {items.map((i) => (
+              <div className="ci" key={i.key || i.product_id}>
+                {i.image ? <img src={i.image} alt="" /> : <div className="ci-ph" />}
+                <div className="ci-b">
+                  <b>{i.title}</b>
+                  <span className="mut">{Object.values(i.options || {}).join(' / ')}{Object.keys(i.options || {}).length ? ' · ' : ''}{tx('الكمية')} <span className="num">{i.qty}</span></span>
+                </div>
+                <b className="num">{money(i.price * i.qty, cur)}</b>
+              </div>
+            ))}
           </div>
-        ))}</div>
-      )}
-      <div className="fld"><label htmlFor="co-name">{tx('الاسم بالكامل')}</label><input id="co-name" name="name" className="in" autoComplete="name" aria-required="true" aria-invalid={!!fe.name} value={f.name} onChange={set('name')} /><FE k="name" /></div>
-      <div className="r2">
-        <div className="fld"><label htmlFor="co-phone">{tx('رقم الموبايل')}</label><input id="co-phone" name="phone" type="tel" aria-required="true" aria-invalid={!!fe.phone} className="in num" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" value={f.phone} onChange={set('phone')} onBlur={saveAbandoned} /><FE k="phone" /></div>
-        {co.phone2 !== false ? <div className="fld"><label htmlFor="co-phone2">{tx('موبايل آخر (اختياري)')}</label><input id="co-phone2" className="in num" dir="ltr" inputMode="tel" autoComplete="tel-national" placeholder="01XXXXXXXXX" aria-invalid={!!fe.phone2} value={f.phone2} onChange={set('phone2')} /><FE k="phone2" /></div> : null}
-      </div>
-      {co.email ? <div className="fld"><label>{tx('البريد الإلكتروني (اختياري)')}</label><input className="in" dir="ltr" type="email" value={f.email} onChange={set('email')} /></div> : null}
-      <div className="fld"><label htmlFor="co-gov">{tx('المحافظة')}</label>
-        <select id="co-gov" name="governorate" autoComplete="address-level1" aria-invalid={!!fe.governorate} className="in" value={f.governorate} onChange={(e) => { setGov(e); setFe({}); }}>
-          <option value="">{tx('اختر المحافظة')}</option>
-        {govs.map((g) => <option key={g} value={g}>{tx(g)}</option>)}
-        </select>
-        <FE k="governorate" />
-        {(() => {
-          const z = (zones || []).find((x) => x.governorate === f.governorate);
-          const ship = f.governorate && q ? (q.shipping > 0 ? money(q.shipping, cur) : tx('مجاني')) : '';
-          if (!(z && z.eta) && !ship) return null;
-          return (
-            <p className="mut" style={{ fontSize: 13, marginTop: 6 }}>
-              {ship ? <><Icon name="truck" size={15} /> {tx('تكلفة الشحن:')} <b className="num">{ship}</b></> : null}
-              {ship && z && z.eta ? ' · ' : null}
-              {z && z.eta ? <>{tx('مدة التوصيل المتوقعة:')} <b>{z.eta}</b></> : null}
-            </p>
-          );
-        })()}
-      </div>
-      {useAreas && f.governorate && centers.length ? (
-        <>
-          <div className="fld"><label htmlFor="co-center">{tx('المركز / القسم')} <span className="mut">{tx('(اختياري)')}</span></label>
-            <select id="co-center" name="center" aria-invalid={!!fe.center} className="in" value={f.center} onChange={(e) => { setCenter(e); setFe({}); }}>
-              <option value="">{tx('اختر المركز / القسم')}</option>
-              {centers.map((c) => <option key={c[0]} value={c[0]}>{c[0]}</option>)}
+        )}
+
+        <section className="co-sec">
+          <h3 className="co-h">{tx(title)}</h3>
+          <div className="fld"><label htmlFor="co-name">{tx('الاسم بالكامل')}</label><input id="co-name" name="name" className="in" autoComplete="name" aria-required="true" aria-invalid={!!fe.name} value={f.name} onChange={set('name')} /><FE k="name" /></div>
+          <div className="r2">
+            <div className="fld"><label htmlFor="co-phone">{tx('رقم الموبايل')}</label><input id="co-phone" name="phone" type="tel" aria-required="true" aria-invalid={!!fe.phone} className="in num" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" value={f.phone} onChange={set('phone')} onBlur={saveAbandoned} /><FE k="phone" /></div>
+            {co.phone2 !== false ? <div className="fld"><label htmlFor="co-phone2">{tx('موبايل آخر (اختياري)')}</label><input id="co-phone2" className="in num" dir="ltr" inputMode="tel" autoComplete="tel-national" placeholder="01XXXXXXXXX" aria-invalid={!!fe.phone2} value={f.phone2} onChange={set('phone2')} /><FE k="phone2" /></div> : null}
+          </div>
+          {co.email ? <div className="fld"><label>{tx('البريد الإلكتروني (اختياري)')}</label><input className="in" dir="ltr" type="email" value={f.email} onChange={set('email')} /></div> : null}
+        </section>
+
+        <section className="co-sec">
+          <h3 className="co-h">{tx('عنوان التوصيل')}</h3>
+          <div className="fld"><label htmlFor="co-gov">{tx('المحافظة')}</label>
+            <select id="co-gov" name="governorate" autoComplete="address-level1" aria-invalid={!!fe.governorate} className="in" value={f.governorate} onChange={(e) => { setGov(e); setFe({}); }}>
+              <option value="">{tx('اختر المحافظة')}</option>
+            {govs.map((g) => <option key={g} value={g}>{tx(g)}</option>)}
             </select>
-            <FE k="center" />
+            <FE k="governorate" />
+            {(() => {
+              const z = (zones || []).find((x) => x.governorate === f.governorate);
+              const ship = f.governorate && q ? (q.shipping > 0 ? money(q.shipping, cur) : tx('مجاني')) : '';
+              if (!(z && z.eta) && !ship) return null;
+              return (
+                <p className="mut" style={{ fontSize: 12.5, marginTop: 8 }}>
+                  {ship ? <><Icon name="truck" size={14} /> {tx('تكلفة الشحن:')} <b className="num">{ship}</b></> : null}
+                  {ship && z && z.eta ? ' · ' : null}
+                  {z && z.eta ? <>{tx('مدة التوصيل المتوقعة:')} <b>{z.eta}</b></> : null}
+                </p>
+              );
+            })()}
           </div>
-          {f.center && villages.length ? (
-            <div className="fld"><label htmlFor="co-village">{tx('القرية / العزبة / الحي')} <span className="mut">{tx('(اختياري)')}</span></label>
-              <select id="co-village" name="village" aria-invalid={!!fe.village} className="in" value={f.village} onChange={(e) => { setF((s) => ({ ...s, village: e.target.value, villageOther: '' })); setFe({}); }}>
-                <option value="">{tx('— بدون تحديد —')}</option>
-                {villages.map((v, i) => <option key={v + i} value={v}>{v}</option>)}
-                <option value={OTHER_VILLAGE}>{tx('أخرى (مش لاقي قريتي / عزبتي)')}</option>
-              </select>
-              {f.village === OTHER_VILLAGE ? <input className="in" style={{ marginTop: 8 }} placeholder={tx('اكتب اسم القرية / العزبة')} value={f.villageOther} onChange={set('villageOther')} /> : null}
-              <FE k="village" />
+          {useAreas && f.governorate && centers.length ? (
+            <>
+              <div className="fld"><label htmlFor="co-center">{tx('المركز / القسم')} <span className="mut">{tx('(اختياري)')}</span></label>
+                <select id="co-center" name="center" aria-invalid={!!fe.center} className="in" value={f.center} onChange={(e) => { setCenter(e); setFe({}); }}>
+                  <option value="">{tx('اختر المركز / القسم')}</option>
+                  {centers.map((c) => <option key={c[0]} value={c[0]}>{c[0]}</option>)}
+                </select>
+                <FE k="center" />
+              </div>
+              {f.center && villages.length ? (
+                <div className="fld"><label htmlFor="co-village">{tx('القرية / العزبة / الحي')} <span className="mut">{tx('(اختياري)')}</span></label>
+                  <select id="co-village" name="village" aria-invalid={!!fe.village} className="in" value={f.village} onChange={(e) => { setF((s) => ({ ...s, village: e.target.value, villageOther: '' })); setFe({}); }}>
+                    <option value="">{tx('— بدون تحديد —')}</option>
+                    {villages.map((v, i) => <option key={v + i} value={v}>{v}</option>)}
+                    <option value={OTHER_VILLAGE}>{tx('أخرى (مش لاقي قريتي / عزبتي)')}</option>
+                  </select>
+                  {f.village === OTHER_VILLAGE ? <input className="in" style={{ marginTop: 8 }} placeholder={tx('اكتب اسم القرية / العزبة')} value={f.villageOther} onChange={set('villageOther')} /> : null}
+                  <FE k="village" />
+                </div>
+              ) : null}
+            </>
+          ) : null}
+          <div className="fld"><label htmlFor="co-address">{tx('العنوان بالتفصيل')}</label><input id="co-address" name="address" aria-required="true" aria-invalid={!!fe.address} className="in" autoComplete="street-address" placeholder={useAreas && f.governorate ? tx('الشارع، رقم المبنى/المنزل، أقرب علامة مميزة') : ''} value={f.address} onChange={set('address')} /><FE k="address" /></div>
+          {co.address2 ? <div className="fld"><label>{tx('علامة مميزة / عنوان إضافي')}</label><input className="in" value={f.address2} onChange={set('address2')} /></div> : null}
+          {co.note !== false ? <div className="fld"><label>{tx('ملاحظات (اختياري)')}</label><input className="in" value={f.notes} onChange={set('notes')} /></div> : null}
+        </section>
+
+        <section className="co-sec">
+          <h3 className="co-h">{tx('كود الخصم')}</h3>
+          <div className="fld">
+            <div className="cpn">
+              <input className="in" dir="ltr" aria-label={tx('كود الخصم')} value={coupon} onChange={(e) => setCoupon(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } }} />
+              <button type="button" className="b" onClick={applyCoupon}>{tx('تطبيق')}</button>
+            </div>
+            {qMsg ? <div className={q?.coupon ? 'okm' : 'err'} style={{ marginTop: 8 }}>{qMsg}</div> : null}
+          </div>
+        </section>
+      </div>
+
+      <aside className="co-side">
+        <section className="co-sec">
+          <h3 className="co-h">{tx('ملخص الطلب')}</h3>
+          {cfg.shipping?.show_progress !== false && q && q.free_over > 0 ? (
+            <div style={{ marginBottom: 14 }}>
+              <div className="prog"><i style={{ width: `${pct}%` }} /></div>
+              <p className="mut" style={{ fontSize: 12.5, marginTop: 6 }}>{remain > 0 ? <><Icon name="truck" size={14} /> {tx('أضف {1} للحصول على شحن مجاني', [money(remain, cur)])}</> : <><Icon name="sparkle" size={14} /> {tx('مبروك! الشحن مجاني')}</>}</p>
             </div>
           ) : null}
-        </>
-      ) : null}
-      <div className="fld"><label htmlFor="co-address">{tx('العنوان بالتفصيل')}</label><input id="co-address" name="address" aria-required="true" aria-invalid={!!fe.address} className="in" autoComplete="street-address" placeholder={useAreas && f.governorate ? tx('الشارع، رقم المبنى/المنزل، أقرب علامة مميزة') : ''} value={f.address} onChange={set('address')} /><FE k="address" /></div>
-      {co.address2 ? <div className="fld"><label>{tx('علامة مميزة / عنوان إضافي')}</label><input className="in" value={f.address2} onChange={set('address2')} /></div> : null}
-      {co.note !== false ? <div className="fld"><label>{tx('ملاحظات (اختياري)')}</label><input className="in" value={f.notes} onChange={set('notes')} /></div> : null}
+          {q ? (
+            <div className="sum">
+              <div><span>{tx('المنتجات')}</span><b className="num">{money(q.subtotal, cur)}</b></div>
+              {q.discount > 0 ? <div><span>{tx('الخصم')}</span><b className="num">- {money(q.discount, cur)}</b></div> : null}
+              <div><span>{tx('الشحن')}</span><b className="num">{q.shipping > 0 ? money(q.shipping, cur) : (f.governorate ? tx('مجاني') : tx('يظهر بعد اختيار المحافظة'))}</b></div>
+              {q.cod_fee > 0 && method === 'cod' ? <div><span>{tx('رسوم الدفع عند الاستلام')}</span><b className="num">{money(q.cod_fee, cur)}</b></div> : null}
+              <div className="tot"><span>{tx('الإجمالي')}</span><b className="num">{money(method === 'cod' ? q.total : Math.max(0, q.total - (q.cod_fee || 0)), cur)}</b></div>
+            </div>
+          ) : <div className="sum"><div><span>{tx('الإجمالي')}</span><b>—</b></div></div>}
+        </section>
+
+        {gateways.length ? (
+          <section className="co-sec">
+            <h3 className="co-h">{tx('طريقة الدفع')}</h3>
+            <div className="paym" role="radiogroup" aria-label={tx('طريقة الدفع')}>
+              {[['cod', tx('الدفع عند الاستلام')], ...gateways.map((g) => [g, g === 'paymob' ? tx('كارت أو محفظة إلكترونية') : g === 'instapay' ? tx('تحويل عبر انستا باي') : tx('🏪 كود دفع فوري')])].map(([k, label]) => (
+                <label key={k} className={method === k ? 'on' : ''}>
+                  <input type="radio" name="pay-method" value={k} checked={method === k} onChange={() => setMethod(k)} />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <section className="co-sec">
+          {err ? <div className="err">{err}</div> : null}
+          {err ? <WaContact label={tx('تواصل معنا على واتساب')} text={tx('مرحباً، حصلت لي مشكلة وأنا بعمل طلب: {1}', [err])} style={{ marginBottom: 10 }} /> : null}
+          {tsKey ? <div ref={tsBox} style={{ marginBottom: 10 }} /> : null}
+          <button className="b p blk" type="submit" disabled={busy || !live}>{busy ? tx('جاري إرسال الطلب...') : method === 'paymob' ? tx('ادفع الآن') : tx(buttonText || co.button_text || 'اطلب الآن')}</button>
+          {co.trust_text ? <p className="co-fine"><Icon name="lock" size={12} /> {tx(co.trust_text)}</p> : null}
+          {co.terms_text ? <p className="co-fine">{co.terms_text}</p> : null}
+          <WaContact label={tx('عندك سؤال؟ كلّم صاحب المتجر على واتساب')} text={tx('مرحباً، عندي سؤال قبل ما أكمل طلبي{1}', [items.length ? ` (${items.slice(0, 3).map((i) => i.title).join(tx('، '))})` : ''])} style={{ marginTop: 10 }} />
+        </section>
+      </aside>
       <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={hp} onChange={(e) => setHp(e.target.value)} />
-
-      <div className="fld">
-        <label>{tx('كود الخصم')}</label>
-        <div className="cpn">
-          <input className="in" dir="ltr" value={coupon} onChange={(e) => setCoupon(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } }} />
-          <button type="button" className="b" onClick={applyCoupon}>{tx('تطبيق')}</button>
-        </div>
-        {qMsg ? <div className={q?.coupon ? 'okm' : 'err'} style={{ marginTop: 6 }}>{qMsg}</div> : null}
-      </div>
-
-      {cfg.shipping?.show_progress !== false && q && q.free_over > 0 ? (
-        <div>
-          <div className="prog"><i style={{ width: `${pct}%` }} /></div>
-          <p className="mut" style={{ fontSize: 13, marginTop: 4 }}>{remain > 0 ? <><Icon name="truck" size={14} /> {tx('أضف {1} للحصول على شحن مجاني', [money(remain, cur)])}</> : <><Icon name="sparkle" size={14} /> {tx('مبروك! الشحن مجاني')}</>}</p>
-        </div>
-      ) : null}
-
-      {q ? (
-        <div className="sum">
-          <div><span>{tx('المنتجات')}</span><b className="num">{money(q.subtotal, cur)}</b></div>
-          {q.discount > 0 ? <div><span>{tx('الخصم')}</span><b className="num">- {money(q.discount, cur)}</b></div> : null}
-          <div><span>{tx('الشحن')}</span><b className="num">{q.shipping > 0 ? money(q.shipping, cur) : (f.governorate ? tx('مجاني') : tx('يظهر بعد اختيار المحافظة'))}</b></div>
-          {q.cod_fee > 0 && method === 'cod' ? <div><span>{tx('رسوم الدفع عند الاستلام')}</span><b className="num">{money(q.cod_fee, cur)}</b></div> : null}
-          <div className="tot"><span>{tx('الإجمالي')}</span><b className="num">{money(method === 'cod' ? q.total : Math.max(0, q.total - (q.cod_fee || 0)), cur)}</b></div>
-        </div>
-      ) : null}
-
-      {gateways.length ? (
-        <div className="fld" role="radiogroup" aria-label={tx('طريقة الدفع')}>
-          <label>{tx('طريقة الدفع')}</label>
-          {[['cod', tx('الدفع عند الاستلام')], ...gateways.map((g) => [g, g === 'paymob' ? tx('كارت أو محفظة إلكترونية') : g === 'instapay' ? tx('تحويل عبر انستا باي') : tx('🏪 كود دفع فوري')])].map(([k, label]) => (
-            <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', border: `1.5px solid ${method === k ? 'var(--c, #0E8FC0)' : 'rgba(128,128,128,.3)'}`, borderRadius: 12, marginTop: 6, cursor: 'pointer', fontWeight: 700, fontSize: 14 }}>
-              <input type="radio" name="pay-method" value={k} checked={method === k} onChange={() => setMethod(k)} />
-              <span>{label}</span>
-            </label>
-          ))}
-        </div>
-      ) : null}
-
-      {err ? <div className="err">{err}</div> : null}
-      {err ? <WaContact label={tx('تواصل معنا على واتساب')} text={tx('مرحباً، حصلت لي مشكلة وأنا بعمل طلب: {1}', [err])} style={{ marginBottom: 10 }} /> : null}
-      {tsKey ? <div ref={tsBox} style={{ marginBottom: 10 }} /> : null}
-      <button className="b p blk" type="submit" disabled={busy || !live}>{busy ? tx('جاري إرسال الطلب...') : method === 'paymob' ? tx('ادفع الآن') : tx(buttonText || co.button_text || 'اطلب الآن')}</button>
-      <WaContact label={tx('عندك سؤال؟ كلّم صاحب المتجر على واتساب')} text={tx('مرحباً، عندي سؤال قبل ما أكمل طلبي{1}', [items.length ? ` (${items.slice(0, 3).map((i) => i.title).join(tx('، '))})` : ''])} style={{ marginTop: 6 }} />
-      {co.trust_text ? <p className="mut center" style={{ fontSize: 13 }}><Icon name="lock" size={13} /> {tx(co.trust_text)}</p> : null}
-      {co.terms_text ? <p className="mut center" style={{ fontSize: 12 }}>{co.terms_text}</p> : null}
     </form>
   );
 }
