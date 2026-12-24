@@ -162,8 +162,6 @@ function ModeToggle() {
 export default function Shell({ children, footerExtra }) {
   const tx = useT();
   const { lang } = useLang();
-  /* العملة في البكسلات بتيجي من إعدادات المتجر مش من ثابت في الكود */
-  useEffect(() => { setTrackCurrency(currencyCode(cfg)); }, [cfg]);
   /* وجه العرض: Fraunces للإنجليزي، Cairo 900 للعربي. اللينك بيتحط من السيرفر في app/shop/[slug]/layout.js
      فبيوصل مع أول بايت (مفيش فلاش لخط بديل). الـeffect ده بس بيمشي الخط مع زرار اللغة،
      لأن التبديل بيحصل في المتصفح من غير reload؛ أول تحميل بيلاقي اللينك الصح موجود فمش بيعمل حاجة. */
@@ -183,6 +181,8 @@ export default function Shell({ children, footerExtra }) {
   }, [lang]);
 
   const { name, cfg, base, count, pages, live, reason } = useShop();
+  /* العملة في البكسلات بتيجي من إعدادات المتجر مش من ثابت في الكود */
+  useEffect(() => { setTrackCurrency(currencyCode(cfg)); }, [cfg]);
   const { brand } = useBrand();
   const path = usePathname();
   const b = cfg.brand || {};
