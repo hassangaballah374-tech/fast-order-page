@@ -22,12 +22,12 @@ export async function POST(req) {
     const { data: sp } = await sb.from('store_profiles').select('store_name, store_slug, is_active').eq('user_id', user.id).maybeSingle();
     const name = esc(meta.full_name || sp?.owner_name || '');
     const store = esc(sp?.store_name || sp?.store_slug || '');
-    const waiting = sp && sp.is_active === false;
+    /* المتجر بقى شغّال من أول لحظة: مفيش رسالة «في انتظار التفعيل» بعد كده */
     const lines = en
       ? [`Hi ${name},`, `Welcome to SPIKE! Your email is confirmed${store ? ` and your store <b>${store}</b> is created` : ''}.`,
-        waiting ? '<b>Your store is waiting for activation.</b> Our team reviews new stores, and we will email you as soon as it is active. You can already sign in and set up your products.' : 'You can sign in now and start adding products.']
+        'Your store is live and can take orders now. The first 25 orders are free - sign in and start adding your products.']
       : [`أهلاً ${name}،`, `مرحباً بيك في سبايك! تم تأكيد بريدك${store ? ` وإنشاء متجرك <b>${store}</b>` : ''}.`,
-        waiting ? '<b>متجرك في انتظار التفعيل.</b> فريقنا بيراجع المتاجر الجديدة وهنبعتلك إيميل أول ما يتفعّل. تقدر تسجّل دخولك من دلوقتي وتجهّز منتجاتك.' : 'تقدر تسجّل دخولك دلوقتي وتبدأ تضيف منتجاتك.'];
+        'متجرك شغّال وبيستقبل طلبات من دلوقتي، وأول 25 طلب مجاني. سجّل دخولك وابدأ تضيف منتجاتك.'];
     const r = await sendMail({
       to: user.email,
       subject: en ? 'Welcome to SPIKE' : 'مرحباً بيك في سبايك',

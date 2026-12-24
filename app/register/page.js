@@ -349,6 +349,12 @@ export default function SpikeRegisterAndAuthPage() {
       is_active: true, free_orders_total: freeAllowance, free_orders_left: freeAllowance, subscription_status: 'active', plan_type: 'starter',
     }]);
     if (spErr) throw new Error(spErr.message);
+    /* التفعيل بيتم من السيرفر: بعض سياسات القاعدة بتحتفظ بـ is_active = false على الإدخال من المتصفح */
+    try {
+      const { data: sess } = await supabase.auth.getSession();
+      const tk = sess?.session?.access_token || '';
+      if (tk) await fetch('/api/dashboard/activation', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` }, body: '{}' });
+    } catch { /* اللوحة بتعيد المحاولة أول ما تفتح */ }
     if (meta.promo_code) { try { await supabase.rpc('redeem_promo', { p_code: String(meta.promo_code) }); } catch { /* الكود اختياري */ } }
   };
 
@@ -417,11 +423,11 @@ export default function SpikeRegisterAndAuthPage() {
       if (!autoLogin) {
         await supabase.auth.signOut();
         try { localStorage.removeItem('merchant_user_id'); } catch { /* تجاهل */ }
-        say(isAr ? `🎉 تم إنشاء متجرك (${cleanSlug}). سجّل الدخول للمتابعة. ملحوظة: متجرك سيتم تفعيله من الإدارة.` : `🎉 Store (${cleanSlug}) created. Please sign in to continue. Your store will be activated by the admin.`, 'ok', 'login');
+        say(isAr ? `🎉 تم إنشاء متجرك (${cleanSlug}). سجّل الدخول للمتابعة — متجرك جاهز للبيع وأول 25 طلب مجاني.` : `🎉 Store (${cleanSlug}) created. Please sign in to continue - your store is ready to sell and the first 25 orders are free.`, 'ok', 'login');
         setMode('login'); setLoading(false); return;
       }
       rememberSession(data.user, false);
-      say(isAr ? `🎉 تم إنشاء متجرك (${cleanSlug}) بنجاح! سيتم تفعيله من الإدارة، وفي الأثناء تقدر تبني متجرك.` : `🎉 Store (${cleanSlug}) created! The admin will activate it. Meanwhile you can build your store.`, 'ok');
+      say(isAr ? `🎉 تم إنشاء متجرك (${cleanSlug}) بنجاح! متجرك شغّال وبيستقبل طلبات من دلوقتي، وأول 25 طلب مجاني.` : `🎉 Store (${cleanSlug}) created! It is live and taking orders now, and the first 25 orders are free.`, 'ok');
       router.replace('/dashboard');
       return;
     } catch (err) {
