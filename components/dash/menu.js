@@ -71,6 +71,7 @@ export const MENU = [
       { id: 'popup', t: 'Sales Popup' },
       { id: 'referrals', t: 'إنشاء روابط الإحالة' },
       { id: 'freeship', t: 'الحد الأدنى للشحن المجاني' },
+      { id: 'numbers', t: 'الأرقام والشروط', badge: 'جديد' },,
       { id: 'downsell', t: 'Downsell' },
       { id: 'scarcity', t: 'عدّاد الندرة', spike: true },
       { id: 'reports', t: 'تقارير الربح', spike: true },

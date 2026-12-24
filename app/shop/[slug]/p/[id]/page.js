@@ -2,6 +2,7 @@ import React from 'react';
 import { notFound } from 'next/navigation';
 import { loadStore, getProduct, getProducts, getReviews, getRatingStats, getBlocks } from '../../../../../lib/storeData';
 import ProductView from '../../../../../components/shop/ProductView';
+import { currencyCode } from '../../../../../lib/siteNumbers';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }) {
 export default async function ProductPage({ params }) {
   const ctx = await loadStore(params.slug);
   if (!ctx) notFound();
-  const { sb, sid } = ctx;
+  const { sb, sid, cfg } = ctx;
   const p = await getProduct(sb, sid, params.id);
   if (!p) notFound();
   const wanted = [...(p.cross_sell || []), p.upsell ? p.upsell.product_id : null].filter(Boolean).map(String);
@@ -32,7 +33,7 @@ export default async function ProductPage({ params }) {
     '@context': 'https://schema.org', '@type': 'Product', name: p.title,
     description: (p.description || '').replace(/\s+/g, ' ').slice(0, 300) || undefined,
     image: p.images && p.images.length ? p.images.slice(0, 5) : undefined,
-    offers: { '@type': 'Offer', price: String(p.price), priceCurrency: 'EGP', availability: out ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock' },
+    offers: { '@type': 'Offer', price: String(p.price), priceCurrency: currencyCode(cfg), availability: out ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock' },
   };
   if (stats && stats.count > 0 && stats.avg) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: String(stats.avg), reviewCount: String(stats.count) };
   return (

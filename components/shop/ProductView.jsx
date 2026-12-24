@@ -11,6 +11,7 @@ import { flyToCart } from './fly';
 import SizeHelp from './SizeFinder';
 import SizeFigure from './SizeFigure';
 import { chartFor, isSizeGroup } from '../../lib/sizeFinder';
+import { numVal, numCond } from '../../lib/siteNumbers';
 import { useFavs, pushViewed, readViewed } from './favs'; 
 import Checkout from './Checkout';
 import Icon from './Icons';
@@ -345,7 +346,9 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
             <details><summary>{tx('الدفع والشحن')}</summary>
               <ul>
                 <li>{tx('الدفع نقداً عند الاستلام')}{Number(cfg.payment?.cod_fee) > 0 ? tx(' (رسوم {1})', [money(Number(cfg.payment.cod_fee), cur)]) : ''}{tx('، وتقدر تعاين الطلب قبل ما تدفع.')}</li>
-                {Number(cfg.shipping?.free_over) > 0 ? <li>{tx('شحن مجاني للطلبات فوق {1}.', [money(Number(cfg.shipping.free_over), cur)])}</li> : null}
+                {numVal(cfg, 'free_ship') ? <li>{tx('شحن مجاني للطلبات فوق {1}.', [money(numVal(cfg, 'free_ship'), cur)])}</li> : null}
+                {numVal(cfg, 'delivery_days') ? <li>{tx('التوصيل خلال {1} أيام عمل', [numVal(cfg, 'delivery_days')])}{numCond(cfg, 'delivery_days') ? ` · ${numCond(cfg, 'delivery_days')}` : ''}.</li> : null}
+                {numVal(cfg, 'returns_days') ? <li>{tx('استرجاع أو استبدال خلال {1} يوم', [numVal(cfg, 'returns_days')])}{numCond(cfg, 'returns_days') ? ` · ${numCond(cfg, 'returns_days')}` : ''}.</li> : null}
                 <li>{tx('مصاريف الشحن بتظهر لك قبل التأكيد حسب المحافظة.')}</li>
                 <li>{tx('بتقدر تتابع حالة طلبك من صفحة «تتبع الطلب».')}</li>
               </ul>

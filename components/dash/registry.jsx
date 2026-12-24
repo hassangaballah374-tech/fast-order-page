@@ -86,6 +86,7 @@ const base = {
   merchant: L(M, 'MerchantScreen'),
   popup: L(M, 'PopupScreen'),
   freeship: L(M, 'FreeShipScreen'),
+  numbers: L(() => import('./screens/Numbers'), 'NumbersScreen'),
   downsell: L(M, 'DownsellScreen'),
   scarcity: L(M, 'ScarcityScreen'),
 

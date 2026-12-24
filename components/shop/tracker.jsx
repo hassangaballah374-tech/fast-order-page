@@ -6,7 +6,9 @@ import { usePathname } from 'next/navigation';
    الاستخدام من أي صفحة: track('AddToCart', { value, items:[{id,title,price,qty}] }, eventId) */
 
 const STD = ['PageView', 'ViewContent', 'AddToCart', 'InitiateCheckout', 'Purchase', 'Lead'];
-const CUR = 'EGP';
+/* كود العملة بييجي من إعدادات المتجر (Shell بينده setTrackCurrency) */
+let CUR = 'EGP';
+export const setTrackCurrency = (code) => { const c = String(code || '').trim().toUpperCase().slice(0, 3); if (c) CUR = c; };
 
 let state = null;
 const pending = [];

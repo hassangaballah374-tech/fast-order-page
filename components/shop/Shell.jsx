@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useShop, captureUtm, hit } from './StoreContext';
+import { setTrackCurrency } from './tracker';
 import { track } from './tracker';
 import SearchBox from './SearchBox';
 import MegaMenu from './MegaMenu';
@@ -17,6 +18,7 @@ import { useBrand } from '../BrandContext';
 import MobileMenu, { useNightMode } from './MobileMenu';
 import Icon from './Icons';
 import { fillTemplate, ago, safeUrl, waLink, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
+import { numText, currencyCode } from '../../lib/siteNumbers';
 
 const sget = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
 const sset = (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* تجاهل */ } };
@@ -160,6 +162,8 @@ function ModeToggle() {
 export default function Shell({ children, footerExtra }) {
   const tx = useT();
   const { lang } = useLang();
+  /* العملة في البكسلات بتيجي من إعدادات المتجر مش من ثابت في الكود */
+  useEffect(() => { setTrackCurrency(currencyCode(cfg)); }, [cfg]);
   /* وجه العرض: Fraunces للإنجليزي، Cairo 900 للعربي. اللينك بيتحط من السيرفر في app/shop/[slug]/layout.js
      فبيوصل مع أول بايت (مفيش فلاش لخط بديل). الـeffect ده بس بيمشي الخط مع زرار اللغة،
      لأن التبديل بيحصل في المتصفح من غير reload؛ أول تحميل بيلاقي اللينك الصح موجود فمش بيعمل حاجة. */
@@ -227,7 +231,13 @@ export default function Shell({ children, footerExtra }) {
     <>
       <HitAndUtm />
       {!live ? <div className="ann" style={{ background: '#b45309', color: '#fff' }}>{tx('المتجر متوقف مؤقتاً عن استقبال الطلبات حالياً. تقدر تتصفح المنتجات وتتواصل مع صاحب المتجر.')}</div> : null}
-      {b.announcement ? <div className="ann">{annLink ? <a href={annLink}>{b.announcement}</a> : b.announcement}</div> : null}
+      {(() => {
+        /* شريط الإعلان: نص التاجر، ولو حطّ نص إنجليزي بيظهر في النسخة الإنجليزية بس */
+        const en = numText(cfg, 'announcement_en');
+        const txt = lang === 'en' && en ? en : b.announcement;
+        if (!txt) return null;
+        return <div className="ann">{annLink ? <a href={annLink}>{txt}</a> : txt}</div>;
+      })()}
       <header className="hd">
         <div className="wrap hd-in">
           <MobileMenu nightToggle={b.night_toggle !== false} />
