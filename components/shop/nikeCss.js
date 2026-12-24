@@ -1,0 +1,302 @@
+/* ===== طبقة «المرجع» (Nike-style) =====
+   بتتحقن بعد DS_CSS، فبتكسب بالتساوي وبالترتيب. الألوان والخط لسه من متغيرات الثيم،
+   والشكل من هنا: أسطح محايدة، خطوط شعرية بدل الحدود، أسعار بخط المتن مش بلون الماركة،
+   بلاطات مقاسات مربعة، أزرار كبسولة، مسافات أوسع، وشيل كل الزيادة (شارات ملوّنة، ظلال، كروت).
+   القواعد كلها .spk[data-ob][data-ds] عشان تكسب على SYS_CSS و DS_CSS وعلى استثناءات الثيمات (pal). */
+export const NK_CSS = `
+.spk[data-ob][data-ds]{
+  --nk-rd:2px;             /* بلاطة الصورة وبلاطة المقاس */
+  --nk-in:8px;             /* الحقول */
+  --nk-line:1px solid var(--ln3);
+  --nk-line2:1px solid color-mix(in srgb,var(--ink) 18%,transparent);
+  --nk-ink2:color-mix(in srgb,var(--ink) 64%,transparent);
+  --nk-gap:clamp(24px,4vw,64px);
+}
+
+/* ---------- 1) الأسطح: مفيش كروت ملوّنة ولا ظلال ---------- */
+.spk[data-ob][data-ds] :where(.pc,.ci,.sum,.frm,.card,.ti,.banner,.cat,.bl-cd,.nxt div,.lk-card,.rw-card){
+  background:transparent;border:0;box-shadow:none;border-radius:0;
+}
+.spk[data-ob][data-ds] :where(.mdl-b,.pop,.sbx-dd){box-shadow:0 18px 40px -24px color-mix(in srgb,var(--ink) 55%,transparent)}
+
+/* ---------- 2) الشريط العلوي ---------- */
+.spk[data-ob][data-ds] .ann{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--ln3);font-size:12px;font-weight:500;letter-spacing:0;padding:8px 14px}
+.spk[data-ob][data-ds] .hd{background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln3);box-shadow:none}
+.spk[data-ob][data-ds] .hd-in{height:64px;gap:14px;padding-top:0;padding-bottom:0}
+.spk[data-ob][data-ds] .hd .logo span{font-size:15px;font-weight:600;letter-spacing:0}
+.spk[data-ob][data-ds] .hd .logo img{max-height:32px;border-radius:0}
+.spk[data-ob][data-ds] .nav{gap:22px;margin:0}
+.spk[data-ob][data-ds] .nav a{font-size:13.5px;font-weight:500;color:var(--ink);padding:3px 0;border-bottom:1.5px solid transparent}
+.spk[data-ob][data-ds] .nav a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+.spk[data-ob][data-ds] .sbx-in{background:color-mix(in srgb,var(--ink) 6%,var(--bg));border:1px solid transparent;border-radius:999px;height:40px;font-size:13.5px;padding:0 16px}
+.spk[data-ob][data-ds] .sbx-in:focus{background:var(--bg);border-color:var(--ink)}
+.spk[data-ob][data-ds] .cartb{border:0;background:transparent;padding:8px 4px;font-size:13px;font-weight:500;gap:6px}
+.spk[data-ob][data-ds] .cartb:hover{border:0;opacity:.7}
+.spk[data-ob][data-ds] .cnt{background:var(--ink);color:var(--bg);font-size:10.5px;min-width:18px;height:18px}
+.spk[data-ob][data-ds] .icb{border:0;background:transparent}
+
+/* ---------- 3) الأزرار: كبسولة، أساسي داكن، ثانوي محدد ---------- */
+.spk[data-ob][data-ds] .b{min-height:52px;padding:0 28px;border-radius:999px;border:1px solid var(--ln2);background:transparent;color:var(--ink);font-size:14.5px;font-weight:600;letter-spacing:0;box-shadow:none;transition:background .16s,color .16s,border-color .16s,opacity .16s}
+.spk[data-ob][data-ds] .b:hover{border-color:var(--ink);background:transparent;color:var(--ink)}
+.spk[data-ob][data-ds] .b.p,.spk[data-ob][data-ds] .b.p:hover{background:var(--btn,var(--ink));border-color:var(--btn,var(--ink));color:var(--onbtn,var(--bg))}
+.spk[data-ob][data-ds] .b.p:hover{opacity:.88}
+.spk[data-ob][data-ds] .b.blk{width:100%}
+.spk[data-ob][data-ds] .b.sm{min-height:44px;padding:0 20px;font-size:13.5px}
+.spk[data-ob][data-ds] .b.wa{background:transparent;border-color:var(--ln2);color:var(--ink)}
+.spk[data-ob][data-ds] .b:disabled,.spk[data-ob][data-ds] .b[disabled]{opacity:.4}
+
+/* ---------- 4) الهيرو: صورة كاملة والنص عليها ---------- */
+.spk[data-ob][data-ds] .hero{border-radius:0;overflow:hidden;display:flex;align-items:flex-end;min-height:clamp(360px,46vw,560px);margin-top:0;background:var(--ink)}
+.spk[data-ob][data-ds] .hero.img{background-size:cover;background-position:center}
+.spk[data-ob][data-ds] .hero.img::before{background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.58))}
+.spk[data-ob][data-ds] .hero-in{position:relative;padding:clamp(22px,3.6vw,52px);max-width:660px;color:#fff;background:none;box-shadow:none;border-radius:0}
+.spk[data-ob][data-ds] .hero h1{font-size:clamp(28px,4.4vw,54px);font-weight:600;line-height:1.08;color:#fff}
+.spk[data-ob][data-ds] .hero p{font-size:clamp(14px,1.4vw,17px);opacity:.95;margin:12px 0 22px;color:#fff}
+.spk[data-ob][data-ds] .hero .b,.spk[data-ob][data-ds] .hero .b:hover{background:#fff;color:#111;border-color:#fff;min-height:48px;padding:0 26px;font-size:14px}
+.spk[data-ob][data-pal="1"][data-ds] .hero{border-radius:0;min-height:clamp(360px,46vw,560px)}
+.spk[data-ob][data-pal="1"][data-ds] .hero.img{display:flex;align-items:flex-end}
+.spk[data-ob][data-pal="1"][data-ds] .hero.img .hero-in{background:none;box-shadow:none;border-radius:0;margin:0;color:#fff;max-width:660px}
+.spk[data-ob][data-pal="1"][data-ds] .hero h1{color:#fff}
+.spk[data-ob][data-pal="1"][data-ds] .hero p{color:#fff}
+.spk[data-ob][data-pal="1"][data-ds] .hero.img::before{display:block;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.58))}
+
+/* ---------- 5) العناوين: وزن هادي ومسافات واسعة ---------- */
+.spk[data-ob][data-ds] :where(h1,h2,h3,h4){font-weight:600;letter-spacing:0}
+.spk[data-ob][data-ds] .sh{margin-bottom:18px}
+.spk[data-ob][data-ds] .sh h2{font-size:clamp(20px,2.5vw,28px);font-weight:600}
+.spk[data-ob][data-ds] .sh p{font-size:12.5px;font-weight:500;color:var(--mut);letter-spacing:0}
+.spk[data-ob][data-ds] .sec{padding-block:clamp(28px,4vw,48px)}
+
+/* ---------- 6) كارت المنتج: صورة، اسم، سطر ثانوي، سعر ---------- */
+.spk[data-ob][data-ds] .pc{background:transparent;border:0;border-radius:0;box-shadow:none!important;transform:none!important}
+.spk[data-ob][data-ds] .pc:hover{transform:none;box-shadow:none}
+.spk[data-ob][data-ds] .pc-img{border:0;border-radius:var(--nk-rd);background:var(--plate);aspect-ratio:1/1;overflow:hidden}
+.spk[data-ob][data-ds] .pc-img img{object-fit:cover;padding:0;transform:none!important}
+.spk[data-ob][data-ds] .pc:hover .pc-img img{transform:none}
+.spk[data-ob][data-ds] .pc-b{padding:12px 0 0;gap:2px}
+.spk[data-ob][data-ds] .pc-t{font-size:14px;font-weight:600;color:var(--ink);min-height:0;line-height:1.5}
+.spk[data-ob][data-ds] .pc-r{font-size:11.5px;color:var(--mut);margin:2px 0}
+.spk[data-ob][data-ds] .pc-p{margin-top:2px}
+.spk[data-ob][data-ds] .pc-p b{font-size:14.5px;font-weight:600;color:var(--ink)}
+.spk[data-ob][data-ds] .pc-p .old{font-size:12.5px;color:var(--mut)}
+.spk[data-ob][data-ds] .pc-save{background:none;color:var(--danger);font-size:11.5px;font-weight:600;padding:0;border-radius:0}
+.spk[data-ob][data-ds] .pc-sws{padding:10px 0 0;gap:6px}
+.spk[data-ob][data-ds] .pc-sw{width:22px;height:22px;border:1px solid var(--ln2);border-radius:0}
+.spk[data-ob][data-ds] .pc-sw.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.spk[data-ob][data-ds] .pc-fav,.spk[data-ob][data-ds] .pc-hg{width:32px;height:32px;border:0;background:transparent;box-shadow:none;color:var(--ink)}
+.spk[data-ob][data-ds] .pc-fav{top:6px;inset-inline-end:6px}
+.spk[data-ob][data-ds] .pc-hg{top:42px;inset-inline-end:6px}
+.spk[data-ob][data-ds] .pc-fav.on{color:var(--ink)}
+.spk[data-ob][data-ds] .pc .b,.spk[data-ob][data-ds] .pc .b.p,.spk[data-ob][data-ds] .pc .b.blk{
+  width:auto;align-self:flex-start;min-height:0;margin-top:8px;padding:0 0 2px;border:0;border-bottom:1px solid var(--ink);border-radius:0;
+  background:none;color:var(--ink);font-size:12.5px;font-weight:600;justify-content:flex-start;
+}
+.spk[data-ob][data-ds] .pc .b:hover{background:none;color:var(--ink);opacity:.65}
+.spk[data-ob][data-ds] .pc .b.p::after{display:none}
+
+/* ---------- 7) شبكة المتجر ---------- */
+.spk[data-ob][data-ds] .sg-g{gap:clamp(6px,1.4vw,22px) clamp(6px,1.2vw,18px);padding-inline:var(--s4)}
+.spk[data-ob][data-ds] .sg-i{aspect-ratio:1/1;border:0;border-radius:var(--nk-rd);background:var(--plate)}
+.spk[data-ob][data-ds] .sg-b{padding:12px 0 20px;gap:2px}
+.spk[data-ob][data-ds] .sg-b .sg-n{font-size:13.5px;font-weight:600;color:var(--ink);min-height:0;line-height:1.5}
+.spk[data-ob][data-ds] .sg-c{font-size:12px;color:var(--mut)}
+.spk[data-ob][data-ds] .sg-p{font-size:13.5px;font-weight:600;color:var(--ink)}
+.spk[data-ob][data-ds] .sg-p s{font-size:12.5px;color:var(--mut)}
+.spk[data-ob][data-ds] .sg-bd{top:12px;inset-inline-start:12px}
+.spk[data-ob][data-ds] .sg-bd span{background:none;color:var(--ink);font-size:11.5px;font-weight:600;padding:0;border-radius:0;letter-spacing:0}
+.spk[data-ob][data-ds] .sg-bd .sale{background:none;color:var(--danger)}
+.spk[data-ob][data-ds] .sg-bd .so{background:none;color:var(--mut)}
+.spk[data-ob][data-ds] .sg-fav,.spk[data-ob][data-ds] .sg-plus{width:34px;height:34px;border:0;background:transparent;box-shadow:none;color:var(--ink)}
+.spk[data-ob][data-ds] .sg-plus{border:1px solid var(--ln2);border-radius:999px;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.spk[data-ob][data-ds] .sg-sz button{border:1px solid var(--ln2);border-radius:var(--nk-rd);background:transparent;font-weight:500;min-height:40px}
+.spk[data-ob][data-ds] .sg-q{background:var(--bg);border-top:1px solid var(--ln3)}
+.spk[data-ob][data-ds] .sg-bar{padding-block:14px;border-bottom:1px solid var(--ln3);margin-bottom:clamp(12px,2vw,24px)}
+.spk[data-ob][data-ds] .sg-d{border:0;background:transparent;color:var(--mut)}
+.spk[data-ob][data-ds] .sg-d.on{background:transparent;color:var(--ink);border-bottom:1.5px solid var(--ink)}
+
+/* ---------- 8) صفحة المنتج ---------- */
+.spk[data-ob][data-ds] .pv{gap:clamp(20px,3.4vw,56px);padding-block:clamp(16px,2.4vw,36px)}
+.spk[data-ob][data-ds] .gal-main{border-radius:0;background:var(--plate)}
+.spk[data-ob][data-ds] .gal-th button{border-radius:0;border:1px solid transparent}
+.spk[data-ob][data-ds] .gal-th button.act{border-color:var(--ink)}
+.spk[data-ob][data-ds] .info h1{font-size:clamp(19px,2.2vw,25px);font-weight:600;line-height:1.35;letter-spacing:0}
+.spk[data-ob][data-ds] .info h1 .pc-fav.big{width:30px;height:30px;background:transparent}
+.spk[data-ob][data-ds] .price{margin:12px 0 4px;gap:10px}
+.spk[data-ob][data-ds] .price b{font-size:clamp(18px,2vw,21px);font-weight:600;color:var(--ink);letter-spacing:0}
+.spk[data-ob][data-ds] .price .old{font-size:13.5px;color:var(--mut)}
+.spk[data-ob][data-ds] .save{background:none;color:var(--danger);font-size:12px;font-weight:600;padding:0;border-radius:0}
+.spk[data-ob][data-ds] .scar{background:none;border:0;padding:8px 0 0;font-size:12.5px;color:var(--danger);font-weight:600}
+.spk[data-ob][data-ds] .opt{margin:22px 0 0}
+.spk[data-ob][data-ds] .opt>b{font-size:12.5px;font-weight:600;color:var(--ink);letter-spacing:0;margin-bottom:10px}
+.spk[data-ob][data-ds] .chips{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.spk[data-ob][data-ds] .chip{border:1px solid var(--ln2);border-radius:var(--nk-rd);background:transparent;color:var(--ink);min-height:48px;font-size:13.5px;font-weight:500;padding:10px 8px}
+.spk[data-ob][data-ds] .chip:hover{border-color:var(--ink);background:transparent}
+.spk[data-ob][data-ds] .chip.act,.spk[data-ob][data-ds] .chip.act:hover{background:transparent;color:var(--ink);border:1.5px solid var(--ink);font-weight:600}
+.spk[data-ob][data-ds] .chip.sw img{border-radius:0;width:30px;height:30px}
+.spk[data-ob][data-ds] .opt-fig{border-radius:0;border:1px solid var(--ln3);background:transparent}
+.spk[data-ob][data-ds] .opt.has-fig{grid-template-columns:minmax(0,1fr) 92px;column-gap:12px}
+.spk[data-ob][data-ds] .opt.has-fig>.chips{grid-column:1}
+.spk[data-ob][data-ds] .opt.has-fig>.opt-fig{grid-column:2;grid-row:2/span 2}
+.spk[data-ob][data-ds] .opt.has-fig>.sf-link{grid-column:1;grid-row:3}
+.spk[data-ob][data-ds] .offers{gap:8px}
+.spk[data-ob][data-ds] .offer{border:1px solid var(--ln2);border-radius:var(--nk-rd);background:transparent;padding:12px 14px}
+.spk[data-ob][data-ds] .offer.act{border:1.5px solid var(--ink);background:transparent}
+.spk[data-ob][data-ds] .qty{border:1px solid var(--ln2);border-radius:999px;background:transparent;min-height:48px}
+.spk[data-ob][data-ds] .qty button{width:42px;height:48px;font-size:17px;font-weight:400}
+.spk[data-ob][data-ds] .qty span{font-weight:600;font-size:14px}
+.spk[data-ob][data-ds] .bump{border:1px solid var(--ln3);border-radius:0;background:transparent;padding:14px}
+.spk[data-ob][data-ds] .assure{display:grid;grid-template-columns:1fr;gap:0;margin-top:20px;border-top:1px solid var(--ln3)}
+.spk[data-ob][data-ds] .assure>div{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--ln3);font-size:13px;font-weight:500;color:var(--ink);background:none;border-radius:0}
+.spk[data-ob][data-ds] .assure>div .ic{color:var(--ink)}
+.spk[data-ob][data-ds] .acc{margin-top:6px;border-top:0}
+.spk[data-ob][data-ds] .acc details{border-bottom:1px solid var(--ln3)}
+.spk[data-ob][data-ds] .acc summary{padding:16px 0;font-size:14px;font-weight:600}
+.spk[data-ob][data-ds] .acc summary::after{content:'+';font-size:18px;font-weight:300;color:var(--ink)}
+.spk[data-ob][data-ds] .acc details[open] summary::after{content:'–'}
+.spk[data-ob][data-ds] .acc ul{font-size:13.5px;color:var(--mut)}
+.spk[data-ob][data-ds] .desc{font-size:14px;line-height:1.8;color:var(--mut)}
+.spk[data-ob][data-ds] .rev{border-bottom:1px solid var(--ln3);padding:16px 0}
+.spk[data-ob][data-ds] .stk{border-top:1px solid var(--ln3);padding:10px 16px;background:color-mix(in srgb,var(--bg) 92%,transparent)}
+.spk[data-ob][data-ds] .stk b{font-size:16px;font-weight:600;color:var(--ink)}
+.spk[data-ob][data-ds] .stk .b{min-height:48px;padding:0 24px}
+
+/* ---------- 9) السلة ---------- */
+.spk[data-ob][data-ds] .cl{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--nk-gap)}
+.spk[data-ob][data-ds] .ci{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:start;padding:20px 0;margin:0;border-bottom:1px solid var(--ln3);background:transparent;border-radius:0}
+.spk[data-ob][data-ds] .ci img{width:96px;height:120px;border-radius:var(--nk-rd);object-fit:cover;background:var(--plate)}
+.spk[data-ob][data-ds] .ci .ci-b b{font-size:14px;font-weight:600;line-height:1.5}
+.spk[data-ob][data-ds] .ci>.num{font-size:14px;font-weight:600}
+.spk[data-ob][data-ds] .ci .b.sm{min-height:36px;padding:0 14px;font-size:12.5px;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+.spk[data-ob][data-ds] .sum{border:0;border-top:1px solid var(--ln3);border-bottom:1px solid var(--ln3);border-radius:0;background:transparent;padding:16px 0;gap:11px;font-size:14px}
+.spk[data-ob][data-ds] .sum div span{color:var(--mut);font-weight:400}
+.spk[data-ob][data-ds] .sum div b{color:var(--ink);font-weight:500}
+.spk[data-ob][data-ds] .sum .tot{border-top:1px solid var(--ln2);padding-top:14px;margin-top:6px;font-size:16px;font-weight:600}
+.spk[data-ob][data-ds] .sum .tot span{color:var(--ink);font-weight:600}
+.spk[data-ob][data-ds] .sum .tot b{font-weight:600}
+.spk[data-ob][data-ds] .prog{background:color-mix(in srgb,var(--ink) 10%,transparent);border-radius:999px;height:4px}
+.spk[data-ob][data-ds] .prog i{background:var(--ink);border-radius:999px}
+
+/* ---------- 10) الطلب والدفع: أقسام، حقول هادية، ملخص جانبي ---------- */
+.spk[data-ob][data-ds] .frm{background:transparent;border:0;border-radius:0;padding:0;display:block}
+.spk[data-ob][data-ds] .frm.co{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+@media(min-width:940px){
+  .spk[data-ob][data-ds] .frm.co.wide{grid-template-columns:minmax(0,1fr) 340px;column-gap:56px;align-items:start}
+  .spk[data-ob][data-ds] .frm.co.wide .co-side{position:sticky;top:84px;border-inline-start:1px solid var(--ln3);padding-inline-start:32px}
+}
+.spk[data-ob][data-ds] .co-h{font-size:19px;font-weight:600;margin:0 0 4px;color:var(--ink)}
+.spk[data-ob][data-ds] .co-note{font-size:12.5px;color:var(--mut);margin:0 0 18px}
+.spk[data-ob][data-ds] .co-sec{padding:24px 0;border-top:1px solid var(--ln3)}
+.spk[data-ob][data-ds] .co-sec:first-child{border-top:0;padding-top:0}
+.spk[data-ob][data-ds] .co-sec>.co-h{margin-bottom:16px}
+.spk[data-ob][data-ds] .co-side .co-sec{padding:20px 0}
+.spk[data-ob][data-ds] .fld{margin-bottom:14px}
+.spk[data-ob][data-ds] .fld label{font-size:12.5px;font-weight:500;color:var(--mut);margin-bottom:6px;letter-spacing:0}
+.spk[data-ob][data-ds] .r2{gap:14px}
+.spk[data-ob][data-ds] .in{border:1px solid var(--ln2);border-radius:var(--nk-in);min-height:50px;background:transparent;font-size:15px;padding:12px 14px}
+.spk[data-ob][data-ds] .in:hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+.spk[data-ob][data-ds] .in:focus{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.spk[data-ob][data-ds] .cpn{gap:8px}
+.spk[data-ob][data-ds] .cpn .b{min-height:50px;padding:0 20px;border-radius:var(--nk-in);font-size:13.5px}
+.spk[data-ob][data-ds] .paym{display:grid;gap:8px}
+.spk[data-ob][data-ds] .paym label{display:flex;align-items:center;gap:12px;padding:15px 16px;border:1px solid var(--ln2);border-radius:var(--nk-in);margin:0;font-size:14px;font-weight:500;cursor:pointer;background:transparent}
+.spk[data-ob][data-ds] .paym label.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
+.spk[data-ob][data-ds] .paym input{accent-color:var(--ink);width:17px;height:17px}
+.spk[data-ob][data-ds] .co-side .b.blk{min-height:56px;font-size:15px;font-weight:600;margin-top:16px}
+.spk[data-ob][data-ds] .co-fine{font-size:11.5px;line-height:1.7;color:var(--mut);margin-top:14px;text-align:center}
+.spk[data-ob][data-ds] .co-fine a,.spk[data-ob][data-ds] .lnk-u{color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.spk[data-ob][data-ds] .okm{font-size:12.5px;color:var(--ok);font-weight:500}
+.spk[data-ob][data-ds] .err{background:transparent;border:0;border-inline-start:2px solid var(--danger);border-radius:0;padding:6px 10px;font-size:12.5px;color:var(--danger);font-weight:500}
+
+/* ---------- 11) السلة الجانبية ---------- */
+.spk[data-ob][data-ds] .mc{background:var(--bg);box-shadow:-20px 0 60px -40px rgba(0,0,0,.5)}
+.spk[data-ob][data-ds] .mc-hd{border-bottom:1px solid var(--ln3);padding:18px 20px}
+.spk[data-ob][data-ds] .mc-hd b{font-size:14px;font-weight:600;letter-spacing:0}
+.spk[data-ob][data-ds] .mc-it{border-bottom:1px solid var(--ln3);padding:16px 0;gap:14px}
+.spk[data-ob][data-ds] .mc-it img{width:76px;height:96px;border-radius:var(--nk-rd);object-fit:cover;background:var(--plate)}
+.spk[data-ob][data-ds] .mc-b b{font-size:13px;font-weight:600}
+.spk[data-ob][data-ds] .mc-ft{border-top:1px solid var(--ln3);padding-top:16px;gap:10px}
+.spk[data-ob][data-ds] .mc-sub{font-size:14px}
+.spk[data-ob][data-ds] .mc-sub b{font-weight:600}
+.spk[data-ob][data-ds] .mc-bar{height:4px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.spk[data-ob][data-ds] .mc-bar i{background:var(--ink);border-radius:999px}
+
+/* ---------- 12) الفوتر والتنقل السفلي ---------- */
+.spk[data-ob][data-ds] .ft h4{font-size:12px;font-weight:600;letter-spacing:.04em;margin-bottom:12px}
+.spk[data-ob][data-ds] .ft a{font-size:13px;font-weight:400;padding:5px 0}
+.spk[data-ob][data-ds] .ft-bot{margin-top:28px;padding-top:18px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.spk[data-ob][data-ds] .bn,.spk[data-ob][data-ds] .bottom-nav{border-top:1px solid var(--ln3);box-shadow:none}
+
+/* ---------- 13) الموبايل ---------- */
+@media(max-width:899px){
+  .spk[data-ob][data-ds] .hd-in{height:56px}
+  .spk[data-ob][data-ds] .cb-t{display:none}
+  .spk[data-ob][data-ds] .nav{gap:16px}
+  .spk[data-ob][data-ds] .cl{grid-template-columns:minmax(0,1fr)}
+  .spk[data-ob][data-ds] .ci{grid-template-columns:80px minmax(0,1fr);row-gap:10px}
+  .spk[data-ob][data-ds] .ci img{width:80px;height:100px}
+  .spk[data-ob][data-ds] .ci>.num{grid-column:2}
+  .spk[data-ob][data-ds] .hero{min-height:clamp(320px,72vw,460px)}
+  .spk[data-ob][data-ds] .pv{gap:18px}
+  .spk[data-ob][data-ds] .frm.co.wide .co-side{border-inline-start:0;padding-inline-start:0}
+}
+
+/* ---------- 14) رأس صفحة السلة ---------- */
+.spk[data-ob][data-ds] .cart-hd{padding:clamp(18px,2.6vw,34px) 0 14px;border-bottom:1px solid var(--ln3);margin-bottom:8px}
+.spk[data-ob][data-ds] .cart-hd h2{font-size:clamp(20px,2.4vw,26px);font-weight:600;margin:0}
+.spk[data-ob][data-ds] .cart-hd p{font-size:13px;color:var(--mut);margin:4px 0 0}
+/* ---------- 15) صفوف المنتجات جوه نموذج الطلب ---------- */
+.spk[data-ob][data-ds] .co-items{margin-bottom:8px}
+.spk[data-ob][data-ds] .co-items .ci:last-child{border-bottom:0}
+.spk[data-ob][data-ds] .ci-ph{width:96px;height:120px;background:var(--plate);border-radius:var(--nk-rd)}
+.spk[data-ob][data-ds] .co-wrap{border-top:1px solid var(--ln3);padding-top:clamp(20px,3vw,40px);margin-top:clamp(20px,3vw,40px)!important}
+
+/* ---------- 16) إصلاحات: الشريط العلوي، شريط الثقة، أدوات المنتج ---------- */
+/* غطاء الهيدر الممتد لفوق كان بيطمس شريط الإعلان: نرفع الشريط فوقه */
+.spk[data-ob][data-ds] .ann{position:relative;z-index:41}
+/* شريط الثقة: صف شعري واحد بدل بلاطة ملوّنة */
+.spk[data-ob][data-ds] .trust{background:none;border:0;border-top:1px solid var(--ln3);border-bottom:1px solid var(--ln3);border-radius:0;padding:0;gap:0;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.spk[data-ob][data-ds] .trust .ti{background:none;border:0;border-radius:0;padding:18px 16px;border-inline-end:1px solid var(--ln3);display:flex;gap:12px;align-items:center}
+.spk[data-ob][data-ds] .trust .ti:last-child{border-inline-end:0}
+.spk[data-ob][data-ds] .trust .ti b{font-size:13px;font-weight:600}
+.spk[data-ob][data-ds] .trust .ti small{font-size:12px;color:var(--mut);line-height:1.5}
+.spk[data-ob][data-ds] .ti-ic{background:none;color:var(--ink);display:grid;place-items:center}
+/* المانيكان: شريط أفقي تحت المقاسات مش بلاطة جنبها */
+.spk[data-ob][data-ds] .opt.has-fig{display:block}
+.spk[data-ob][data-ds] .opt.has-fig>.opt-fig{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px 12px;border:1px solid var(--ln3);border-radius:0;background:transparent;grid-column:auto;grid-row:auto;justify-items:start}
+.spk[data-ob][data-ds] .opt.has-fig>.opt-fig .opt-fig-b{width:34px;height:52px;flex:none}
+.spk[data-ob][data-ds] .opt.has-fig>.opt-fig .opt-fig-c{display:flex;gap:6px;align-items:baseline;font-size:12px;color:var(--mut)}
+.spk[data-ob][data-ds] .opt.has-fig>.opt-fig .opt-fig-c b{font-size:13px;font-weight:600;color:var(--ink)}
+.spk[data-ob][data-ds] .opt.has-fig>.opt-fig .opt-fig-l{margin-inline-start:auto;font-size:12px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.spk[data-ob][data-ds] .opt.has-fig>.sf-link{grid-column:auto;grid-row:auto}
+/* أزرار المنتج: أساسي ثم ثانوي، والأدوات صف روابط هادي تحتها */
+.spk[data-ob][data-ds] .pdp-cta{display:grid;grid-template-columns:1fr;gap:8px;margin-top:4px}
+.spk[data-ob][data-ds] .pdp-cta .b{width:100%;min-height:56px;font-size:15px}
+.spk[data-ob][data-ds] .pdp-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:14px 0 4px}
+.spk[data-ob][data-ds] .pdp-tool{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:2px 0;font:inherit;font-size:12.5px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.spk[data-ob][data-ds] .pdp-tool:hover{opacity:.65}
+.spk[data-ob][data-ds] .pdp-tool .ic{color:var(--ink)}
+
+/* ---------- 17) ضبط نهائي ---------- */
+/* خلايا شريط الثقة: الأيقونة تبدأ من جهة البداية والنص تحتها محاذاة بداية */
+.spk[data-ob][data-ds] .trust .ti{justify-content:flex-start;text-align:start}
+.spk[data-ob][data-ds] .trust .ti>span:last-child{text-align:start;flex:1}
+/* المقاسات: ٤ في السطر زي مرجع المتاجر الرياضية */
+.spk[data-ob][data-ds] .opt .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:420px){.spk[data-ob][data-ds] .opt .chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.spk[data-ob][data-ds] .chips .chip{min-width:0}
+.spk[data-ob][data-ds] .chip.sw{justify-content:flex-start}
+/* ملخص الطلب على الموبايل: يبدأ بخط شعري فوقه وبمسافة مضبوطة */
+@media(max-width:939px){
+  .spk[data-ob][data-ds] .frm.co .co-side{border-top:1px solid var(--ln3);margin-top:8px}
+  .spk[data-ob][data-ds] .frm.co .co-side>.co-sec:first-child{padding-top:22px}
+}
+
+/* ---------- 18) صورة المنتج: تملأ الإطار (زي صفحات المرجع) ---------- */
+.spk[data-ob][data-ds] .gal-main{background:var(--plate)}
+.spk[data-ob][data-ds] .gal-main img{object-fit:cover;padding:0;width:100%;height:100%}
+.spk[data-ob][data-ds] .gal-stack .gs-i img{object-fit:cover}
+.spk[data-ob][data-ds] .gal-th button{background:var(--plate)}
+.spk[data-ob][data-ds] .gal-th button img{object-fit:cover;padding:0}
+.spk[data-ob][data-ds] .gal-main{aspect-ratio:1/1;overflow:hidden}
+@media(min-width:940px){.spk[data-ob][data-ds] .gal-main{aspect-ratio:auto;height:620px}}
+`;
