@@ -95,7 +95,7 @@ export function FieldInput({ f, value, onChange, draft }) {
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', maxHeight: 190, overflow: 'auto' }}>
             {GOVERNORATES.map(([g]) => (
               <button key={g} type="button" onClick={() => flip(g)} aria-pressed={sel.includes(g)}
-                style={{ minHeight: 38, padding: '0 12px', borderRadius: 99, border: '1px solid ' + (sel.includes(g) ? 'var(--b)' : 'var(--ln)'), background: sel.includes(g) ? 'color-mix(in srgb,var(--b) 12%,var(--s))' : 'var(--s)', color: sel.includes(g) ? 'var(--b)' : 'var(--ink)', font: '700 12.5px Tajawal,sans-serif', cursor: 'pointer' }}>{sel.includes(g) ? '✓ ' : ''}{g}</button>
+                style={{ minHeight: 38, padding: '0 12px', borderRadius: 99, border: '1px solid ' + (sel.includes(g) ? 'var(--b)' : 'var(--ln)'), background: sel.includes(g) ? 'color-mix(in srgb,var(--b) 12%,var(--s))' : 'var(--s)', color: sel.includes(g) ? 'var(--b)' : 'var(--ink)', font: '700 12.5px "IBM Plex Sans","IBM Plex Sans Arabic",sans-serif', cursor: 'pointer' }}>{sel.includes(g) ? '✓ ' : ''}{g}</button>
             ))}
           </div>
           <small className="mut" style={{ display: 'block', marginTop: 6 }}>{sel.length ? tx('{1} محافظة محددة', [sel.length]) : tx('بدون تحديد = كل المحافظات')}</small>

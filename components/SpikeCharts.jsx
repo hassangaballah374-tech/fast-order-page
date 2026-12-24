@@ -133,7 +133,7 @@ export function AreaChart({ labels = [], values = [], color = 'var(--teal)', hei
         {ticks.map((tv, i) => (
           <g key={i}>
             <line x1={pad.l} x2={W - pad.r} y1={y(tv)} y2={y(tv)} stroke="var(--line)" strokeDasharray={i === 0 ? '0' : '4 5'} />
-            <text x={pad.l - 8} y={y(tv) + 4} textAnchor="end" fontSize="11" fill="var(--muted)" fontFamily="Inter, sans-serif">
+            <text x={pad.l - 8} y={y(tv) + 4} textAnchor="end" fontSize="11" fill="var(--muted)" fontFamily="IBM Plex Sans, sans-serif">
               {fmtK(tv)}
             </text>
           </g>
@@ -142,7 +142,7 @@ export function AreaChart({ labels = [], values = [], color = 'var(--teal)', hei
         {line && <path d={line} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" />}
         {labels.map((l, i) =>
           i % step === 0 ? (
-            <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--muted)" fontFamily="Inter, sans-serif">
+            <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--muted)" fontFamily="IBM Plex Sans, sans-serif">
               {l}
             </text>
           ) : null
@@ -158,10 +158,10 @@ export function AreaChart({ labels = [], values = [], color = 'var(--teal)', hei
               return (
                 <g>
                   <rect x={bx} y={by} width={bw} height="42" rx="10" fill="var(--teal-deep, #013A55)" />
-                  <text x={bx + bw / 2} y={by + 17} textAnchor="middle" fontSize="11" fill="#d9ecec" fontFamily="Inter, sans-serif">
+                  <text x={bx + bw / 2} y={by + 17} textAnchor="middle" fontSize="11" fill="#d9ecec" fontFamily="IBM Plex Sans, sans-serif">
                     {labels[hover]}
                   </text>
-                  <text x={bx + bw / 2} y={by + 34} textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff" fontFamily="Inter, sans-serif">
+                  <text x={bx + bw / 2} y={by + 34} textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff" fontFamily="IBM Plex Sans, sans-serif">
                     {fmt(values[hover], 0)} {unit}
                   </text>
                 </g>
@@ -210,7 +210,7 @@ export function BarChart({ labels = [], values = [], color = 'var(--teal)', heig
         {ticks.map((tv, i) => (
           <g key={i}>
             <line x1={pad.l} x2={W - pad.r} y1={y(tv)} y2={y(tv)} stroke="var(--line)" strokeDasharray={i === 0 ? '0' : '4 5'} />
-            <text x={pad.l - 8} y={y(tv) + 4} textAnchor="end" fontSize="11" fill="var(--muted)" fontFamily="Inter, sans-serif">
+            <text x={pad.l - 8} y={y(tv) + 4} textAnchor="end" fontSize="11" fill="var(--muted)" fontFamily="IBM Plex Sans, sans-serif">
               {fmtK(tv)}
             </text>
           </g>
@@ -231,12 +231,12 @@ export function BarChart({ labels = [], values = [], color = 'var(--teal)', heig
                 style={{ transition: 'fill .15s' }}
               />
               {hover === i && (
-                <text x={cx} y={H - pad.b - h - 7} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ink)" fontFamily="Inter, sans-serif">
+                <text x={cx} y={H - pad.b - h - 7} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ink)" fontFamily="IBM Plex Sans, sans-serif">
                   {fmt(v)} {unit}
                 </text>
               )}
               {i % step === 0 && (
-                <text x={cx} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--muted)" fontFamily="Inter, sans-serif">
+                <text x={cx} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--muted)" fontFamily="IBM Plex Sans, sans-serif">
                   {labels[i]}
                 </text>
               )}

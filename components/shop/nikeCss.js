@@ -328,7 +328,7 @@ vercel-live-feedback{display:none!important}
    الخط: IBM Plex Sans Arabic — عربي ولاتيني من عائلة واحدة، رخصة SIL OFL 1.1 (مجاني تجاريًا).
    اتقرا على 12 و13 و14 و16px على شاشة 390px قبل ما يتقرر: أضيق وأثبت من Cairo في الأحجام الصغيرة. */
 .spk[data-ob][data-ds]{
-  --nk-font:'IBM Plex Sans Arabic','IBM Plex Sans','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --nk-font:'IBM Plex Sans','IBM Plex Sans Arabic','Helvetica Neue',Helvetica,Arial,sans-serif;
   font-family:var(--nk-font);
   font-size:16px;
   font-weight:400;
