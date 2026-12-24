@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ProductCard, Blocks, NewsletterForm, Stars } from './ui';
+import Icon, { Glyph } from './Icons';
 import { safeUrl, HOME_SECTION_TYPES } from '../../lib/storeKit';
 import { orderByIds } from '../../lib/storeData';
 import BrowseView from './BrowseView';
@@ -35,7 +36,7 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
   let anchored = false;
 
   if (!products.length && !sections.some((s) => s.type === 'hero')) {
-    return <div className="wrap empty"><div style={{ fontSize: 48 }}>🛍️</div><h2>{T('المنتجات قادمة قريباً')}</h2></div>;
+    return <div className="wrap empty"><Icon name="bag" size={44} /><h2>{T('المنتجات قادمة قريباً')}</h2></div>;
   }
 
   const byNew = [...products].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
@@ -91,7 +92,7 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
             <section className="wrap sec" key={key}>
               <Head s={s} />
               <div className="trust">
-                {(items.length ? items : DEFAULT_TRUST).map((l, i) => { const [ic, t0, d0] = l.split('|'); const t = items.length ? t0 : T(t0); const d = items.length ? d0 : T(d0); return <div className="ti" key={i}><i>{ic}</i><span><b>{t}</b><small>{d}</small></span></div>; })}
+                {(items.length ? items : DEFAULT_TRUST).map((l, i) => { const [ic, t0, d0] = l.split('|'); const t = items.length ? t0 : T(t0); const d = items.length ? d0 : T(d0); return <div className="ti" key={i}><span className="ti-ic"><Glyph glyph={ic} size={20} /></span><span><b>{t}</b><small>{d}</small></span></div>; })}
               </div>
             </section>
           );
@@ -104,7 +105,7 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
               <div className="cats">
                 {categories.map((c) => (
                   <Link key={c.id} href={`${base}/products?cat=${c.id}`} className="cat">
-                    {c.image ? <img src={c.image} alt={c.name} loading="lazy" /> : <div className="ph">🏷️</div>}
+                    {c.image ? <img src={c.image} alt={c.name} loading="lazy" /> : <div className="ph"><Icon name="tag" size={26} /></div>}
                     {c.name}
                   </Link>
                 ))}

@@ -12,6 +12,7 @@ import SizeHelp from './SizeFinder';
 import { chartFor, isSizeGroup } from '../../lib/sizeFinder';
 import { useFavs, pushViewed, readViewed } from './favs'; 
 import Checkout from './Checkout';
+import Icon from './Icons';
 import { Stars, ProductCard, Blocks, soldOut } from './ui';
 import FlipPic from './FlipPic';
 import SpinViewer from './SpinViewer';
@@ -246,14 +247,14 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
 
           {msg ? <div className="err" style={{ marginBottom: 10 }}>{msg}</div> : null}
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <button type="button" className="b blk" onClick={addToCart} disabled={sold}>{tx('🛒 أضف للسلة')}</button>
-            <button type="button" className="b p blk" onClick={buyNow} disabled={sold}>{tx('⚡ اطلب الآن')}</button>
+            <button type="button" className="b blk" onClick={addToCart} disabled={sold}><Icon name="cart" size={17} /> {tx('أضف للسلة')}</button>
+            <button type="button" className="b p blk" onClick={buyNow} disabled={sold}><Icon name="bolt" size={17} /> {tx('اطلب الآن')}</button>
             {waOk ? <a className="b wa blk" target="_blank" rel="noopener noreferrer" href={waLink(wa, tx('استفسار عن: {1}', [p.title]))} onClick={() => track('Contact', {})}>{tx('💬 اسأل على واتساب')}</a> : null}
           </div>
 
           <div className="assure">
-            <div><i>💵</i>{tx('الدفع عند الاستلام')}</div>
-            <div><i>🚚</i>{tx('توصيل لباب البيت')}</div>
+            <div><Icon name="cash" size={16} />{tx('الدفع عند الاستلام')}</div>
+            <div><Icon name="truck" size={16} />{tx('توصيل لباب البيت')}</div>
             {waOk ? <div><i>💬</i>{tx('دعم على واتساب')}</div> : null}
           </div>
           <div className="acc">

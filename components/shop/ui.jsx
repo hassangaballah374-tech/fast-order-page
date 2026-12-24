@@ -7,6 +7,7 @@ import { track } from './tracker';
 import { useFavs } from './favs';
 import { toggleTry, useTryIds } from './tryonBus';
 import { money, effectivePrice, priceRange, overridePrice, saleActive, safeUrl, youtubeId, swatchGroup, isHttpUrl } from '../../lib/storeKit';
+import Icon, { Glyph } from './Icons';
 
 const HEX = /^#[0-9a-fA-F]{3,8}$/;
 const lines = (v) => (Array.isArray(v) ? v : String(v || '').split('\n')).map((x) => String(x).trim()).filter(Boolean);
@@ -14,7 +15,11 @@ const lines = (v) => (Array.isArray(v) ? v : String(v || '').split('\n')).map((x
 export function Stars({ value = 5 }) {
   const tx = useT();
   const n = Math.max(0, Math.min(5, Math.round(Number(value) || 0)));
-  return <span className="stars" aria-label={tx('{1} من 5', [n])}>{'★'.repeat(n)}{'☆'.repeat(5 - n)}</span>;
+  return (
+    <span className="stars" aria-label={tx('{1} من 5', [n])}>
+      {[0, 1, 2, 3, 4].map((i) => <Icon key={i} name="star" size={13} className={i < n ? 'st-on' : 'st-off'} />)}
+    </span>
+  );
 }
 
 export const soldOut = (p) => p.track_stock && p.stock_quantity <= 0;
@@ -59,22 +64,23 @@ export function ProductCard({ p }) {
           ))}
         </div>
       ) : null}
-      <button type="button" className={'pc-fav' + (fav.has(p.id) ? ' on' : '')} aria-label={tx('المفضلة')} onClick={() => fav.toggle(p.id)}>{fav.has(p.id) ? '♥' : '♡'}</button>
+      <button type="button" className={'pc-fav' + (fav.has(p.id) ? ' on' : '')} aria-label={tx('المفضلة')} onClick={() => fav.toggle(p.id)}><Icon name={fav.has(p.id) ? 'heartFilled' : 'heart'} size={17} /></button>
       {tryOn && (p.images || [])[0] ? (
         <button type="button" className={'pc-hg' + (worn ? ' on' : '')} aria-pressed={worn} aria-label={worn ? tx('شيل من غرفة القياس') : tx('جرّبه على الموديل')} title={worn ? tx('شيل من الموديل') : tx('جرّبه على الموديل')}
           onClick={(e) => { const card = e.currentTarget.closest('.pc'); const im = card && card.querySelector('.pc-img img'); toggleTry({ id: p.id, title: p.title, img: p.images[0], rect: im ? im.getBoundingClientRect().toJSON() : null }); }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 8a2.5 2.5 0 1 0-2.5-2.5" /><path d="M12 8v2l9 6.2a1.3 1.3 0 0 1-.7 2.3H3.7a1.3 1.3 0 0 1-.7-2.3L12 10" /></svg>
         </button>
       ) : null}
-      {out ? <span className="bdg so">{tx('نفدت الكمية')}</span> : off > 0 ? <span className="bdg">{tx('خصم {1}%', [off])}</span> : null}
+      {out ? <span className="bdg so">{tx('نفدت الكمية')}</span> : null}
       <div className="pc-b">
         <Link href={`${base}/p/${p.id}`} className="pc-t">{p.title}</Link>
         {p.rating_count > 0 ? <div className="pc-r"><Stars value={p.rating_avg} /> <span className="mut num">{p.rating_avg} ({p.rating_count})</span></div> : null}
         <div className="pc-p">
           <b className="num">{rg.varies ? <small style={{ fontWeight: 600, marginInlineEnd: 4 }}>{tx('من')}</small> : null}{money(rg.min, cur)}</b>
           {onSale && <span className="old num">{money(p.compare_price, cur)}</span>}
+          {onSale && off > 0 ? <span className="pc-save num">{tx('خصم {1}%', [off])}</span> : null}
         </div>
-        <Link href={`${base}/p/${p.id}`} className="b p sm blk">{out ? tx('التفاصيل') : tx('عرض التفاصيل')}</Link>
+        <Link href={`${base}/p/${p.id}`} className="b p sm blk">{out ? tx('التفاصيل') : tx('عرض التفاصيل')}<Icon name="chevronEnd" size={15} className="ic-rtl" /></Link>
       </div>
     </div>
   );
@@ -138,7 +144,7 @@ export function Blocks({ list }) {
               <div className="trust">
                 {lines(c.items).map((l, i) => {
                   const [ic, t, d] = l.split('|');
-                  return <div className="ti" key={i}><i>{ic}</i><span><b>{t}</b><small>{d}</small></span></div>;
+                  return <div className="ti" key={i}><span className="ti-ic"><Glyph glyph={ic} size={20} /></span><span><b>{t}</b><small>{d}</small></span></div>;
                 })}
               </div>
             </div>

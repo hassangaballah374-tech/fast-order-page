@@ -3,10 +3,12 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { loadStore, publicCfg, getPages, getCategories, getPixels, getZonesPublic, getBlocks, onColor } from '../../../lib/storeData';
 import { themeById, FONTS, GTM_RE } from '../../../lib/storeKit';
-import { fontHref } from '../../../lib/themes100';
+import { packCss, patternCss } from '../../../lib/themes100';
 import { SHOP_CSS } from '../../../components/shop/style';
 import { SYS_CSS } from '../../../components/shop/systemCss';
+import { DS_CSS } from '../../../components/shop/designSystem';
 import { SHOP_BASE } from '../../../lib/themeModern';
+import { fontPairHref, nightPalette, bodyFontFor } from '../../../lib/designTokens';
 import { StoreProvider } from '../../../components/shop/StoreContext';
 import Tracker from '../../../components/shop/tracker';
 import { getT } from '../../../lib/i18n/server';
@@ -71,15 +73,18 @@ export default async function ShopLayout({ children, params }) {
   /* ثيمات سبايك (pal) بتستخدم درجات ثابتة للهيرو والفوتر؛ لو اللون مخصص نشتق الدرجات منه */
   const palVars = th.pal && customColor && HEX.test(customColor) ? { '--deep': customColor, '--tint': mixc(customColor, '#ffffff', 0.86), '--tint2': mixc(customColor, '#ffffff', 0.92) } : {};
   const font = FONTS.includes(b.font) ? b.font : (th.font || 'Cairo');
+  const bodyFont = bodyFontFor(font);
+  /* لوحة ليلية لكل ثيم (مش لهوية سبايك بس): الوضع الليلي كان بيقلب كل الثيمات على نفس الكحلي */
+  const night = th.dark ? null : (th.n || nightPalette(th));
   const radius = Math.max(0, Math.min(30, Number(b.radius) || th.radius));
   const cols = Math.max(2, Math.min(4, Number(b.columns) || 4));
   const style = {
     '--c': color, '--onc': onColor(color), '--bg': th.bg, '--card': th.card, '--ink': th.ink, '--mut': th.mut, '--ln': th.ln,
     ...(th.pal ? { '--tint': th.tint, '--tint2': th.tint2, '--deep': th.deep } : {}),
-    ...(th.pal && th.n ? { '--n-bg': th.n.bg, '--n-card': th.n.card, '--n-ink': th.n.ink, '--n-mut': th.n.mut, '--n-ln': th.n.ln, '--n-tint': th.n.tint, '--n-tint2': th.n.tint2, '--n-deep': th.n.deep, '--n-c': th.n.c, '--n-onc': th.n.onc } : {}),
+    ...(night ? { '--n-bg': night.bg, '--n-card': night.card, '--n-ink': night.ink, '--n-mut': night.mut, '--n-ln': night.ln, '--n-tint': night.tint, '--n-tint2': night.tint2, '--n-deep': night.deep, '--n-c': night.c, '--n-onc': night.onc, '--n-btn': night.c, '--n-onbtn': night.onc } : {}),
     ...themeVars, ...palVars,
     ...(customColor ? { '--btn': color, '--onbtn': onColor(color) } : {}),
-    '--r': `${radius}px`, '--cols': cols, '--font': `'${font}'`, colorScheme: th.dark ? 'dark' : 'light',
+    '--r': `${radius}px`, '--cols': cols, '--font': `'${font}'`, '--font-display': `'${font}'`, '--font-body': `'${bodyFont}'`, colorScheme: th.dark ? 'dark' : 'light',
   };
   const cls = `spk ${b.card_style === 'outline' ? 'outline' : b.card_style === 'flat' ? 'flat' : 'soft'}`;
   const inFrame = headers().get('sec-fetch-dest') === 'iframe';
@@ -93,12 +98,13 @@ export default async function ShopLayout({ children, params }) {
   const footerPages = pages.filter((p) => p.in_footer).map((p) => ({ title: p.title, slug: p.slug }));
 
   return (
-    <div className={cls} style={style} data-p={th.p || 'clean'} data-ob="1" data-dk={th.dark ? '1' : '0'} data-pal={th.pal ? '1' : '0'} data-dk0={th.dark ? '1' : '0'} dir={L.dir} lang={L.lang} suppressHydrationWarning>
+    <div className={cls} style={style} data-p={th.p || 'clean'} data-pat={th.pat || 'none'} data-ob="1" data-ds="2" data-dk={th.dark ? '1' : '0'} data-pal={th.pal ? '1' : '0'} data-dk0={th.dark ? '1' : '0'} dir={L.dir} lang={L.lang} suppressHydrationWarning>
       {b.night_toggle !== false ? <script dangerouslySetInnerHTML={{ __html: `try{var r=document.currentScript.parentNode;if(localStorage.getItem('spike_mode_'+${JSON.stringify(String(store.store_slug)).replace(/</g, '\\u003c')})==='night'){r.setAttribute('data-mode','night');r.setAttribute('data-dk','1')}}catch(e){}` }} /> : null}
-      <style dangerouslySetInnerHTML={{ __html: SHOP_CSS + SHOP_BASE + SYS_CSS }} />
+      {/* الترتيب مقصود: الأساس ← النظام ← شخصية الثيم ونقشه ← طبقة نظام التصميم v2 (بترقّي كل الثيمات) */}
+      <style dangerouslySetInnerHTML={{ __html: SHOP_CSS + SHOP_BASE + SYS_CSS + (th.p ? packCss(th.p) : '') + (th.pat && th.pat !== 'none' ? patternCss(th.pat) : '') + DS_CSS }} />
        <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-      <link rel="stylesheet" href={fontHref(font)} />
+      <link rel="stylesheet" href={fontPairHref(font)} />
       <StoreProvider slug={store.store_slug} name={store.store_name || ''} cfg={pubCfg} pages={footerPages} categories={categories} zones={zones} live={store.live} reason={store.reason}>
         <Tracker pixels={store.live && !inFrame ? pixels : []} gtm={gtm} />
         <Shell footerExtra={<Blocks list={blocks.filter((x) => x.placement === 'footer')} />}>{children}</Shell>
