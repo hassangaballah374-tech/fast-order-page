@@ -15,6 +15,7 @@ import WaIcon from './WaIcon';
 import SpikeLogo from '../SpikeLogo';
 import { useBrand } from '../BrandContext';
 import MobileMenu, { useNightMode } from './MobileMenu';
+import Icon from './Icons';
 import { fillTemplate, ago, safeUrl, waLink, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
 
 const sget = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
@@ -153,7 +154,7 @@ function ModeToggle() {
   const { slug } = useShop();
   const { show, night, flip } = useNightMode(slug);
   if (!show) return null;
-  return <button type="button" className="mode" onClick={flip} aria-label={night ? tx('الوضع النهاري') : tx('الوضع الليلي')} title={night ? tx('الوضع النهاري') : tx('الوضع الليلي')}>{night ? '☀️' : '🌙'}</button>;
+  return <button type="button" className="mode icb" onClick={flip} aria-label={night ? tx('الوضع النهاري') : tx('الوضع الليلي')} title={night ? tx('الوضع النهاري') : tx('الوضع الليلي')}><Icon name={night ? 'sun' : 'moon'} size={18} /></button>;
 }
 
 export default function Shell({ children, footerExtra }) {
@@ -183,14 +184,14 @@ export default function Shell({ children, footerExtra }) {
             <MegaMenu />
             {(cfg.looks?.enabled !== false && (cfg.looks?.items || []).length) ? <Link href={`${base}/looks`}>{tx('الإطلالات')}</Link> : null}
             {(cfg.fitting?.enabled && ((cfg.fitting?.models || []).length || cfg.fitting?.builtin !== false) && Object.keys(cfg.fitting?.items || {}).length) ? <Link href={`${base}/fitting`}>{tx('غرفة القياس')}</Link> : null}
-            <Link href={`${base}/favorites`}>{tx('♥ المفضلة')}</Link>
+            <Link href={`${base}/favorites`}><Icon name="heart" size={15} /> {tx('المفضلة')}</Link>
             <Link href={`${base}/track`}>{tx('تتبع طلبك')}</Link>
           </nav>
           <span className="hd-sp" />
           <SearchBox />
           {b.night_toggle !== false ? <ModeToggle /> : null}
           <LangToggle />
-          <Link href={`${base}/cart`} className="cartb" aria-label={tx('السلة')} onClick={(e) => { if (cfg.cart?.drawer === false || /\/(cart|checkout)/.test(path || '')) return; e.preventDefault(); window.dispatchEvent(new Event('spike:cart-open')); }}><span aria-hidden="true">🛒</span><span className="cb-t">{tx('السلة')}</span>{count > 0 ? <span className="cnt num">{count}</span> : null}</Link>
+          <Link href={`${base}/cart`} className="cartb" aria-label={tx('السلة')} onClick={(e) => { if (cfg.cart?.drawer === false || /\/(cart|checkout)/.test(path || '')) return; e.preventDefault(); window.dispatchEvent(new Event('spike:cart-open')); }}><Icon name="cart" size={17} /><span className="cb-t">{tx('السلة')}</span>{count > 0 ? <span className="cnt num">{count}</span> : null}</Link>
         </div>
       </header>
 
@@ -200,30 +201,45 @@ export default function Shell({ children, footerExtra }) {
       {footerExtra}
       <footer className="ft">
         <div className="wrap ft-in">
-          <div>
-            <h4>{name}</h4>
-            {b.tagline ? <p className="mut">{b.tagline}</p> : null}
-            {c.address ? <p className="mut">📍 {c.address}</p> : null}
-            {c.phone ? <p className="mut num" dir="ltr" style={{ textAlign: 'start' }}>📞 {c.phone}</p> : null}
-            {c.email ? <p className="mut num" dir="ltr" style={{ textAlign: 'start' }}>✉️ {c.email}</p> : null}
+          <div className="ft-brand">
+            <Link href={base} className="logo">{(b.logo || c.owner_photo) ? <img src={b.logo || c.owner_photo} alt={name} decoding="async" /> : null}<span>{name}</span></Link>
+            {b.tagline ? <p>{b.tagline}</p> : null}
+            {c.address ? <p className="ft-c"><Icon name="pin" size={15} /><span>{c.address}</span></p> : null}
+            {c.phone ? <p className="ft-c"><Icon name="phone" size={15} /><a className="num" dir="ltr" href={`tel:${String(c.phone).replace(/[^0-9+]/g, '')}`}>{c.phone}</a></p> : null}
+            {c.email ? <p className="ft-c"><Icon name="mail" size={15} /><a className="num" dir="ltr" href={`mailto:${c.email}`}>{c.email}</a></p> : null}
           </div>
           <div>
-            <h4>{tx('روابط')}</h4>
+            <h4>{tx('تسوّق')}</h4>
+            <Link href={base}>{tx('الرئيسية')}</Link>
             <Link href={`${base}/products`}>{tx('كل المنتجات')}</Link>
-            <Link href={`${base}/track`}>{tx('تتبع طلبك')}</Link>
             <Link href={`${base}/catalog`}>{tx('الكتالوج')}</Link>
+            {(cfg.looks?.enabled !== false && (cfg.looks?.items || []).length) ? <Link href={`${base}/looks`}>{tx('الإطلالات')}</Link> : null}
+            <Link href={`${base}/favorites`}>{tx('المفضلة')}</Link>
+          </div>
+          <div>
+            <h4>{tx('المساعدة')}</h4>
+            <Link href={`${base}/track`}>{tx('تتبع طلبك')}</Link>
+            <Link href={`${base}/cart`}>{tx('سلة المشتريات')}</Link>
             {(pages || []).map((p) => <Link key={p.slug} href={`${base}/page/${p.slug}`}>{p.title}</Link>)}
+            {waOk ? <a href={waLink(wa, cfg.whatsapp.message)} target="_blank" rel="noopener noreferrer">{tx('تواصل على واتساب')}</a> : null}
           </div>
           {(['instagram', 'facebook', 'tiktok', 'youtube'].some((k) => safeUrl(social[k])) || waOk) ? <div>
-            {['instagram', 'facebook', 'tiktok', 'youtube'].some((k) => safeUrl(social[k])) ? <h4>{tx('تابعنا')}</h4> : null}
+            <h4>{tx('تابعنا')}</h4>
             <div className="soc">
-              {[['instagram', tx('إنستجرام')], ['facebook', tx('فيسبوك')], ['tiktok', tx('تيك توك')], ['youtube', tx('يوتيوب')]].map(([k, l]) => (safeUrl(social[k]) ? <a key={k} href={safeUrl(social[k])} target="_blank" rel="noopener noreferrer">{l}</a> : null))}
+              {[['instagram', tx('إنستجرام')], ['facebook', tx('فيسبوك')], ['tiktok', tx('تيك توك')], ['youtube', tx('يوتيوب')]].map(([k, l]) => (safeUrl(social[k]) ? <a key={k} href={safeUrl(social[k])} target="_blank" rel="noopener noreferrer" aria-label={l} title={l}><Icon name={k} size={17} /></a> : null))}
             </div>
-            {waOk ? <p style={{ marginTop: 10 }}><a className="b wa sm" href={waLink(wa, cfg.whatsapp.message)} target="_blank" rel="noopener noreferrer"><WaIcon size={16} /> {tx('تواصل معنا على واتساب')}</a></p> : null}
+            {waOk ? <p style={{ marginTop: 'var(--s3)' }}><a className="b wa sm" href={waLink(wa, cfg.whatsapp.message)} target="_blank" rel="noopener noreferrer"><WaIcon size={16} /> {tx('تواصل على واتساب')}</a></p> : null}
           </div> : null}
         </div>
-        <a className="pwl" href="/" target="_blank" rel="noopener noreferrer" title={brand.name}><SpikeLogo loading="lazy" /></a>
-        <p className="pw">{tx('متجر مبني على منصة {1} · الدفع عند الاستلام', [brand.name])}</p>
+        <div className="wrap ft-bot">
+          <p>© {new Date().getFullYear()} {name} · {tx('جميع الحقوق محفوظة')}</p>
+          <div className="ft-links">
+            <span className="ft-c"><Icon name="cash" size={14} />{tx('الدفع عند الاستلام')}</span>
+            <span className="ft-c"><Icon name="truck" size={14} />{tx('شحن لكل المحافظات')}</span>
+          </div>
+          <a className="pwl" href="/" target="_blank" rel="noopener noreferrer" title={brand.name}><SpikeLogo loading="lazy" /></a>
+        </div>
+        <p className="pw">{tx('متجر مبني على منصة {1}', [brand.name])}</p>
       </footer>
 
       <BottomNav />
