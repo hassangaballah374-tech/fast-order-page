@@ -14,7 +14,10 @@
 --
 -- ملاحظة: في تريجر تاني على نفس الجدول اسمه trg_new_store_defaults
 --   بيدّي free_orders_left و free_orders_total من platform_kv.default_free_orders،
---   وبيلف بعد guard_store_profiles (الترتيب أبجدي). مفيش تعارض بينهم.
+--   وبيلف بعد guard_store_profiles (الترتيب أبجدي) وبيكتب الاتنين بنفس القيمة،
+--   وبوديه اتأكدنا منه: مش بيمس is_active خالص.
+--   السطرين بتوع free_orders_total في الدالة زيادة احتياطية — لو حد شال
+--   trg_new_store_defaults يوم، المنحة تفضل متسقة.
 -- ============================================================================
 
 
@@ -79,7 +82,9 @@ begin
       'activated_at', now()));
     select value into dflt from public.platform_kv where key = 'default_free_orders';
     if dflt ~ '^\d+$' then
-      new := jsonb_populate_record(new, jsonb_build_object('free_orders_left', dflt::int));
+      -- بنحدد الاتنين مع بعض عشان المنحة تفضل متسقة لو ترتيب التريجرات اتغير يوم
+      new := jsonb_populate_record(new, jsonb_build_object(
+        'free_orders_left', dflt::int, 'free_orders_total', dflt::int));
     end if;
     return new;
   end if;
