@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Ph, PriceEl, QuickPick, FocusSheet, useBrowseCart, pad2 } from './browseKit';
 import { money, effectivePrice } from '../../lib/storeKit';
+import { useShop } from './StoreContext';
 
 /* عرض «الشماعة»: سكة ذهبية منحنية على عرض الشاشة، القطع متعلقة عليها بشماعات وتتأرجح مع سرعة التحريك.
    العجلة/السحب/الأسهم بتحرّك السكة بقصور ذاتي. القطعة اللي تقف عليها بتلف وتواجهك وتكبر، والجيران بيبعدوا،
@@ -17,6 +18,9 @@ const NEIGH = [0, 50, 24, 9, 0];
 export default function RailView({ list = [] }) {
   const tx = useT();
   const cart = useBrowseCart();
+  const shop = useShop();
+  /* صورة القطعة المفرّغة (cutout) لو التاجر رفعها، وإلا صورة المنتج العادية */
+  const cut = (id) => { const m = (shop && shop.cfg && shop.cfg.browse && shop.cfg.browse.cutouts) || {}; return m[String(id)] || ''; };
   const items = list.slice(0, 30);
   const n = items.length;
   const root = useRef(null); const zone = useRef(null); const pathMain = useRef(null); const pathSh = useRef(null); const pathHi = useRef(null);
@@ -149,7 +153,7 @@ export default function RailView({ list = [] }) {
                   </svg>
                 <div className="rl2-lift" style={{ transform: face ? 'translateY(10px) scale(1.18)' : 'none' }}>
                   <div className="rl2-in" style={{ transform: `rotateY(${(face ? 0 : -64) + (back ? 180 : 0)}deg)` }}>
-                    <span className="rl2-f">{it.images[0] ? <img src={it.images[0]} alt="" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" draggable="false" /> : <Ph p={it} />}</span>
+                    <span className="rl2-f">{(cut(it.id) || it.images[0]) ? <img src={cut(it.id) || it.images[0]} alt="" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" draggable="false" /> : <Ph p={it} />}</span>
                     {it.images[1] ? <span className="rl2-b"><img src={it.images[1]} alt="" loading="lazy" decoding="async" draggable="false" /></span> : null}
                   </div>
                   <span className="rl2-tg num" style={{ transform: `translateX(-50%) rotate(${[-5, 4, -3, 6, -4, 3, -6, 4, -3, 5][i % 10]}deg)` }}>{money(effectivePrice(it), cart.cur)}</span>

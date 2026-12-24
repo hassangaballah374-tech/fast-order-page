@@ -588,8 +588,8 @@ export const SHOP_CSS = `
 .spk .rl2-f,.spk .rl2-b{position:absolute;inset:0;display:grid;place-items:start center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .spk .rl2-b{transform:rotateY(180deg)}
 .spk .rl2-f img,.spk .rl2-b img{width:100%;height:100%;object-fit:contain;object-position:50% 0;filter:drop-shadow(0 10px 12px rgba(60,40,25,.18));pointer-events:none}
-.spk .rl2-tg{position:absolute;left:50%;top:26%;z-index:4;min-width:0;height:17px;padding:0 7px 0 9px;border-radius:1px;white-space:nowrap;background:var(--card,#fff);box-shadow:0 1px 2px color-mix(in srgb,var(--ink,#111) 22%,transparent);font-size:9.6px;font-weight:700;letter-spacing:0;display:grid;place-items:center;color:var(--ink,#111);pointer-events:none;transform-origin:50% -4px}
-.spk .rl2-tg::before{content:'';position:absolute;left:50%;top:-4px;width:1px;height:4px;background:color-mix(in srgb,var(--ink,#111) 34%,transparent)}
+.spk .rl2-tg{position:absolute;left:84%;top:7%;z-index:4;min-width:0;height:17px;padding:0 7px 0 9px;border-radius:1px;white-space:nowrap;background:var(--card,#fff);box-shadow:0 1px 2px color-mix(in srgb,var(--ink,#111) 22%,transparent);font-size:9.6px;font-weight:700;letter-spacing:0;display:grid;place-items:center;color:var(--ink,#111);pointer-events:none;transform-origin:50% -4px}
+.spk .rl2-tg::before{content:'';position:absolute;left:6px;top:-5px;width:1px;height:5px;background:color-mix(in srgb,var(--ink,#111) 34%,transparent)}
 .spk .rl2-tg::after{content:'';position:absolute;left:3px;top:50%;width:2.6px;height:2.6px;margin-top:-1.3px;border-radius:50%;background:color-mix(in srgb,var(--ink,#111) 30%,transparent)}
 .spk .rl2-hit{position:absolute;left:-10%;right:-10%;top:0;height:var(--rl-bh,160px);border:0;background:none;padding:0;cursor:inherit;z-index:6}
 .spk .rl2-hit:focus-visible{outline:2px solid #1A1716;outline-offset:-2px}
