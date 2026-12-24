@@ -308,4 +308,16 @@ export const NK_CSS = `
 
 /* ---------- 20) شريط الإعلان: من غير خط تحته (الخط على الهيدر بس) ---------- */
 .spk[data-ob][data-ds] .ann{border-bottom:0}
+
+/* ---------- 21) خلوص الشاشة الصغيرة: مفيش حاجة تغطي ملخص الطلب ---------- */
+vercel-live-feedback{display:none!important}
+@media(max-width:939px){
+  .spk[data-ob][data-ds] .co-side{padding-bottom:84px}
+  .spk[data-ob][data-ds] .co-side .sum{padding-bottom:6px}
+  .spk[data-ob][data-ds] .frm.co{padding-bottom:8px}
+  /* على صفحة المنتج فيه لينك واتساب جوه ملخص الطلب، فالأيقونة العائمة بتغطي الزر */
+  .spk[data-ob][data-ds]:has(.co-wrap) .waf{display:none}
+  /* الفوتر ما يختفيش تحت شريط الطلب الثابت */
+  .spk[data-ob][data-ds]:has(.stk) .ft{padding-bottom:96px}
+}
 `;
