@@ -461,4 +461,31 @@ vercel-live-feedback{display:none!important}
 @media(prefers-reduced-motion:reduce){
   .spk[data-ob][data-ds] :where(*){animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ================= 25) الحسم: سطر هادي بلون النص الخافت، من غير أحمر =================
+   في صفحة المنتج المرجعية مفيش أحمر خالص: التوفير يا إما مش موجود يا إما سطر صغير
+   بلون النص الثانوي جنب السعر. الأحمر هنا بيصرخ وبيشدّ العين عن السعر نفسه. */
+.spk[data-ob][data-ds] .save,
+.spk[data-ob][data-ds] .pc-save,
+.spk[data-ob][data-ds] .sg-bd .sale{background:none;color:var(--mut);font-size:14px;font-weight:400;padding:0;border-radius:0;border:0}
+
+/* ================= 26) الشريط السفلي الثابت: يظهر بعد ما زر الطلب يطلع من الشاشة =================
+   كان ظاهر من أول بكسل وبيغطي صف المقاسات وغرفة القياس. دلوقتي مخفي لحد ما الزر الأساسي
+   يعدّي فوق، ووقتها مفيش أي عنصر محتاج يضغطه تحته. */
+@media(max-width:939px){
+  .spk[data-ob][data-ds] .stk{transform:translateY(115%);opacity:0;pointer-events:none;transition:transform .2s ease,opacity .2s ease}
+  .spk[data-ob][data-ds] .stk.on{transform:none;opacity:1;pointer-events:auto}
+  /* الشريط ثابت، فأي حقل بيتحط في آخره بيتغطى. خلّي المتصفح يسحب الحقل لفوق
+     الشريط وقت التركيز، والفاصل اللي تحت الصفحة يضمن إن آخر عنصر يوصل. */
+  .spk[data-ob][data-ds] :is(input,select,textarea){scroll-margin-bottom:84px}
+}
+.spk[data-ob][data-ds] .stk-sp{display:none}
+@media(max-width:939px){.spk[data-ob][data-ds] .stk-sp{display:block}}
+
+/* ================= 27) زر الطلب على الموبايل: من الحرف للحرف =================
+   زر «Add to Bag» في المرجع على الموبايل شريط أسود بعرض الشاشة ومن غير استدارة،
+   فبنلغي حشو الصفحة (16px) للزر ده لوحده. الزر الثانوي بيفضل جوه الحشو. */
+@media(max-width:939px){
+  .spk[data-ob][data-ds] .pdp-cta .b.p{width:100vw;margin-inline:calc(50% - 50vw);border-radius:0;padding-inline:20px}
+}
 `;

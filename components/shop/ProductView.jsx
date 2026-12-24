@@ -65,6 +65,10 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   const [pinned, setPinned] = useState(true);
   const [qty, setQty] = useState(1);
   const [bumpOn, setBumpOn] = useState(false);
+  /* الشريط السفلي الثابت يظهر بس بعد ما زر الطلب الأساسي يطلع من الشاشة،
+     زي صفحة المنتج المرجعية: مفيش شريط بيغطي المقاسات وإحنا فوق. */
+  const ctaRef = useRef(null);
+  const [stkOn, setStkOn] = useState(false);
   const [msg, setMsg] = useState('');
   const sold = soldOut(p);
   const [opts, setOpts] = useState({});
@@ -96,6 +100,28 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   const scarce = cfg.scarcity?.enabled && p.track_stock && p.stock_quantity > 0 && p.stock_quantity <= (Number(cfg.scarcity.threshold) || 5);
   const item = useMemo(() => ({ key: p.id, product_id: p.id, title: p.title, image: colorImg || p.images[0] || '', price, qty, options: opts }), [p.id, qty, opts, price, colorImg]);
   const sent = useRef({ scroll: false });
+  useEffect(() => {
+    const el = ctaRef.current;
+    if (!el) return undefined;
+    let raf = 0;
+    const calc = () => {
+      raf = 0;
+      /* لو نموذج الطلب مفتوح وزر «اطلب الآن» بتاعه على الشاشة، الشريط بيبقى زرين
+         فوق بعض. بنخفيه وقتها وبنرجّعه أول ما النموذج يطلع من الشاشة. */
+      const own = document.querySelector('.co-sec .b.p');
+      const ownVis = own ? own.getBoundingClientRect().top < window.innerHeight - 8 : false;
+      setStkOn(el.getBoundingClientRect().bottom < 0 && !ownVis);
+    };
+    const onScroll = () => { if (!raf) raf = window.requestAnimationFrame(calc); };
+    calc();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
   const fav = useFavs(slug);
   const [viewed, setViewed] = useState([]);
   useEffect(() => { setViewed(readViewed(slug).filter((x) => x !== p.id)); pushViewed(slug, p.id); }, [slug, p.id]);
@@ -243,7 +269,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
           )}
 
           {msg ? <div className="err" style={{ marginBottom: 10 }}>{msg}</div> : null}
-          <div className="pdp-cta">
+          <div className="pdp-cta" ref={ctaRef}>
             <button type="button" className="b p blk" onClick={buyNow} disabled={sold}><Icon name="bolt" size={17} /> {tx('اطلب الآن')}</button>
             <button type="button" className="b blk" onClick={addToCart} disabled={sold}><Icon name="cart" size={17} /> {tx('أضف للسلة')}</button>
           </div>
@@ -306,7 +332,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
       <Blocks list={blocks.filter((b) => b.placement === 'product_bottom')} />
 
       {!sold && (
-        <div className="stk">
+        <div className={stkOn ? 'stk on' : 'stk'}>
           <b className="num">{money(offer.total, cur)}</b>
           <button type="button" className="b p" onClick={buyNow}>{tx('اطلب الآن')}</button>
         </div>
