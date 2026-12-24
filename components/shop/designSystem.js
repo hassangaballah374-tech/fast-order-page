@@ -235,6 +235,15 @@ export const DS_CSS = `
 .spk[data-ds] :where(.rl-info,.ob-pick){padding-inline:var(--s4)}
 .spk[data-ds] .rl-info h3{font-size:var(--t-h3);letter-spacing:0}
 
+/* قوس: العلامة المائية الضخمة كانت بتغطي الكروت وبتتقص على الموبايل */
+.spk[data-ds] .arc-ghost{font-size:min(22vw,150px);opacity:.7}
+/* قوس: شريط الشراء كان زجاج داكن ثابت (rgba + نص أبيض) فبيبان لوح رمادي على أي ثيم فاتح.
+   بقى سطح كارت من ألوان الثيم نفسه، فبيشتغل فاتح وداكن. */
+.spk[data-ds] .arc-buy{background:color-mix(in srgb,var(--card) 95%,transparent);color:var(--ink);border:1px solid var(--ln3);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--el-3)}
+.spk[data-ds] .arc-buy h3{color:var(--ink)}
+.spk[data-ds] .arc-buy :where(.ob-cnt,.ob-lbl){color:var(--mut)}
+.spk[data-ds] .arc-buy :where(.b,.ob-add){border-radius:var(--rd-pill);min-height:var(--tap)}
+
 /* ---------- 13) التفاصيل الصغيرة ---------- */
 .spk[data-ds] .empty{padding:var(--s9) var(--s4);gap:var(--s3);display:flex;flex-direction:column;align-items:center}
 .spk[data-ds] .empty .ic{color:var(--mut);opacity:.7}
