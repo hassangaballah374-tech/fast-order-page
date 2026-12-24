@@ -258,7 +258,7 @@ export const DS_CSS = `
 
 /* شبكة المتجر: الاسم كان سطر واحد مقصوص بنقط، بقى سطرين زي كارت المنتج */
 .spk[data-ds] .sg-b .sg-n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;text-overflow:clip;line-height:1.45;min-height:calc(2 * 1.45em);min-height:calc(2lh + 2px)}
-.spk[data-ds] .sg-p{display:flex;align-items:baseline;gap:var(--s1);flex-wrap:wrap;row-gap:0}
+.spk[data-ds] .sg-p{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;row-gap:0}
 
 /* ---------- 12.b) الاستوديو: مسرح بلون الثيم، غامق على الثيم الفاتح وفاتح على الليلي ---------- */
 /* على الثيم الفاتح المسرح بيتبني من --ink نفسه مضروب في أسود (ده أصل الغمقان)، فبيبقى مسرح غامق
@@ -330,6 +330,35 @@ export const DS_CSS = `
 .spk[data-ds] .bn{background:var(--card)}
 .spk[data-ds] main{padding-bottom:var(--spk-bar-h,0px)}
 .spk[data-ds]:is([data-mode="night"],[data-dk="1"]) .st-bg{background:radial-gradient(56% 42% at 50% 30%,color-mix(in srgb,var(--c) 30%,transparent),transparent 74%),linear-gradient(180deg,var(--st-stage1) 0,var(--st-stage2) 64%,var(--st-stage3) 100%)}
+/* ---------- 12.d) زر واتساب العائم: بعيد عن الشريط، والصفحة بتحجز مكانه ---------- */
+.spk[data-ds] .waf{bottom:calc(var(--spk-bar-h,0px) + 14px + var(--waf-lift,0px));inset-inline-end:14px;width:48px;height:48px;transition:bottom .22s var(--ease)}
+.spk[data-ds] main.has-wa{padding-bottom:calc(var(--spk-bar-h,0px) + 62px)}
+/* ---------- 12.c) الشماعة: السطح والمعدن من ألوان التاجر مش ورق كريمي ثابت ---------- */
+.spk[data-ds] .rl2{
+  --rl-surface:color-mix(in srgb,var(--ink) 5%,var(--card));
+  --rl-on:var(--ink);
+  --rl-mut:var(--mut);
+  --rl-line:color-mix(in srgb,var(--ink) 14%,transparent);
+  --rl-rail-1:color-mix(in srgb,var(--c) 22%,var(--bg));
+  --rl-rail-2:var(--c);
+  --rl-rail-3:color-mix(in srgb,var(--c) 55%,#000);
+  background:var(--rl-surface);color:var(--rl-on);border-color:var(--rl-line);
+}
+.spk[data-ds] .rl2-zone:focus-visible{box-shadow:inset 0 0 0 2px var(--rl-on)}
+.spk[data-ds] .rl2-hit:focus-visible{outline:2px solid var(--rl-on)}
+.spk[data-ds] .rl2-s1{stop-color:var(--rl-rail-1)}
+.spk[data-ds] .rl2-s2{stop-color:var(--rl-rail-2)}
+.spk[data-ds] .rl2-s3{stop-color:var(--rl-rail-3)}
+.spk[data-ds] .rl2-hk path{stroke:color-mix(in srgb,var(--rl-rail-3) 62%,var(--rl-on))}
+.spk[data-ds] .rl2-tg{background:var(--card);color:var(--rl-on);box-shadow:0 1px 3px color-mix(in srgb,var(--ink) 18%,transparent)}
+.spk[data-ds] .rl2-bar .rl2-pt{background:var(--rl-line)}
+.spk[data-ds] .rl2-bar .rl2-pt i{background:var(--rl-on)}
+.spk[data-ds] .rl2-info h3{color:var(--rl-on)}
+.spk[data-ds] .rl2-info .ob-cnt{color:var(--rl-mut)}
+.spk[data-ds] .rl2-f img,.spk[data-ds] .rl2-b img{filter:drop-shadow(0 10px 12px color-mix(in srgb,var(--ink) 22%,transparent))}
+/* الأزرار اللي جواها أيقونة: الأيقونة والنص جنب بعض بمسافة، مش فوق بعض */
+.spk[data-ds] :where(.b,.ob-add,.rl-act button,.ob-act button,.qk button){display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.spk[data-ds] :where(.b,.ob-add,.rl-act button,.ob-act button,.qk button) svg{flex:0 0 auto}
 @media(max-width:999px){.spk[data-ds] .st{min-height:0}}
 
 /* ---------- 13) التفاصيل الصغيرة ---------- */

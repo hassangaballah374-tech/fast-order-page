@@ -127,7 +127,7 @@ export default function RailView({ list = [] }) {
     <div className="rl2" ref={root}>
       <div className="rl2-zone" ref={zone} tabIndex={0} role="listbox" aria-label={tx('المنتجات على الشماعة، استخدم الأسهم أو اسحب')}>
         <svg className="rl2-svg" aria-hidden="true" width="100%" height="100%">
-          <defs><linearGradient id="rl2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E9DCBC" /><stop offset=".45" stopColor="#C2A877" /><stop offset="1" stopColor="#7F6743" /></linearGradient></defs>
+          <defs><linearGradient id="rl2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="rl2-s1" /><stop offset=".45" className="rl2-s2" /><stop offset="1" className="rl2-s3" /></linearGradient></defs>
           <path ref={pathSh} fill="none" stroke="rgba(80,60,35,.12)" strokeWidth="3" transform="translate(0 4)" />
           <path ref={pathMain} fill="none" stroke="url(#rl2g)" strokeWidth="5.2" strokeLinecap="round" />
           <path ref={pathHi} fill="none" stroke="rgba(255,247,226,.85)" strokeWidth="1.1" transform="translate(0 -1.3)" />
@@ -139,7 +139,7 @@ export default function RailView({ list = [] }) {
             <div key={it.id} className={'rl2-g' + (i === active ? ' on' : '')} ref={(el) => { els.current[i] = el; }} style={{ zIndex: i === active ? 5 : 1 }}>
               <div className="rl2-sw" ref={(el) => { swayEls.current[i] = el; }}>
                 <div className="rl2-lift" style={{ transform: face ? 'translateY(10px) scale(1.18)' : 'none' }}>
-                  <svg className="rl2-hk" viewBox="0 0 60 34" aria-hidden="true"><path d="M30 2c-4 0-6 3-6 6 0 2 1 3 3 4l-22 14c-2 1-1 4 1 4h48c2 0 3-3 1-4L33 12" fill="none" stroke="#5a4330" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  <svg className="rl2-hk" viewBox="0 0 60 34" aria-hidden="true"><path d="M30 2c-4 0-6 3-6 6 0 2 1 3 3 4l-22 14c-2 1-1 4 1 4h48c2 0 3-3 1-4L33 12" fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                   <div className="rl2-in" style={{ transform: `rotateY(${(face ? 0 : -64) + (back ? 180 : 0)}deg)` }}>
                     <span className="rl2-f">{it.images[0] ? <img src={it.images[0]} alt="" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" draggable="false" /> : <Ph p={it} />}</span>
                     {it.images[1] ? <span className="rl2-b"><img src={it.images[1]} alt="" loading="lazy" decoding="async" draggable="false" /></span> : null}

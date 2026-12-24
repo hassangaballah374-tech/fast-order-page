@@ -169,6 +169,35 @@ export default function Shell({ children, footerExtra }) {
   const waOk = cfg.whatsapp?.enabled && isValidEgPhone(wa);
   const annLink = safeUrl(b.announcement_link);
 
+  /* زر واتساب عائم: عمره ما يقعد على سعر أو زر شراء. بنشوف اللي تحته؛ لو سعر أو زرار بنرفعه لفوق. */
+  useEffect(() => {
+    if (!waOk) return undefined;
+    const el = document.querySelector('.spk .waf');
+    if (!el) return undefined;
+    const BLOCK = '.sg-p,.ob-price,.pc-p,.price,.ob-add,.pc-add,.b';
+    let raf = 0;
+    const clear = () => el.style.removeProperty('--waf-lift');
+    const check = () => {
+      raf = 0;
+      clear();
+      const r = el.getBoundingClientRect();
+      if (!r.height) return;
+      const blocked = [...document.querySelectorAll(BLOCK)].some((n) => {
+        if (n.closest('.waf')) return false;
+        const q = n.getBoundingClientRect();
+        if (!q.width || !q.height) return false;
+        if (q.bottom < 0 || q.top > window.innerHeight) return false;
+        return q.bottom > r.top && q.top < r.bottom && q.right > r.left && q.left < r.right;
+      });
+      if (blocked) el.style.setProperty('--waf-lift', '62px');
+    };
+    const onMove = () => { if (!raf) raf = requestAnimationFrame(check); };
+    const t = setTimeout(check, 300);
+    window.addEventListener('scroll', onMove, { passive: true });
+    window.addEventListener('resize', onMove);
+    return () => { clearTimeout(t); if (raf) cancelAnimationFrame(raf); window.removeEventListener('scroll', onMove); window.removeEventListener('resize', onMove); };
+  }, [waOk]);
+
   return (
     <>
       <HitAndUtm />
@@ -196,7 +225,7 @@ export default function Shell({ children, footerExtra }) {
       </header>
 
       <MiniCart />
-      <main>{children}</main>
+      <main className={waOk ? 'has-wa' : ''}>{children}</main>
 
       {footerExtra}
       <footer className="ft">
