@@ -203,7 +203,7 @@ export default function FittingRoom({ data }) {
                 <button type="button" className={'lk-all' + (done ? ' ok' : '')} disabled={!!missing || !buyable.length} onClick={addAll}>
                   {missing ? tx('اختر {1} لـ «{2}»', [missing.g.name, missing.p.title]) : done ? tx('تمت الإضافة ✓') : <><Icon name="bag" size={17} /> {tx('أضف كل اللي لبسته للسلة')}</>}
                 </button>
-                {done ? <div className="ob-added" role="status"><span>{tx('✓ تمت إضافة {1} للسلة', [done])}</span><button type="button" onClick={openCart}>{tx('عرض السلة ←')}</button></div> : null}
+                {done || count > 0 ? <div className="ob-added" role="status">{done ? <span>{tx('✓ تمت إضافة {1} للسلة', [done])}</span> : null}{count > 0 ? <button type="button" onClick={openCart}>{tx('عرض السلة ←')}</button> : null}</div> : null}
               </div>
             </div>
           )}
