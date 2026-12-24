@@ -8,6 +8,7 @@ import { useFavs } from './favs';
 import { soldOut } from './ui';
 import { track } from './tracker';
 import { money, unitPrice } from '../../lib/storeKit';
+import Icon from './Icons';
 
 /* عرض «الاستوديو»: مشهد زجاجي داكن؛ الموديل في النص، اختيار قطعة من الشبكة يبدّل اللبس بمسح من فوق لتحت مع خط مضيء،
    فلاتر للمشهد، واقعية، طول/بنية الموديل، تأطير (كامل/متوسط/بورتريه)، تراجع وإعادة، حفظ في «المكتبة» (المفضلة). */
@@ -138,7 +139,7 @@ export default function StudioView({ list = [] }) {
       <div className="st-card glass-d">
         <b className="st-nm">{p.title}</b>
         <PriceEl p={p} cur={cart.cur} />
-        <div className="st-act"><button type="button" onClick={() => setFocus(true)}>{tx('عرض سريع')}</button><Link href={`${cart.base}/p/${p.id}`}>{tx('كل التفاصيل ←')}</Link></div>
+        <div className="st-act"><button type="button" onClick={() => setFocus(true)}>{tx('عرض سريع')}</button><Link href={`${cart.base}/p/${p.id}`}>{tx('كل التفاصيل')} <Icon name="chevronEnd" size={14} /></Link></div>
       </div>
 
       <div className="st-panel glass-d">
@@ -150,7 +151,7 @@ export default function StudioView({ list = [] }) {
                 <button key={it.id} type="button" role="option" aria-selected={i === S.look} className={'st-c' + (i === S.look ? ' on' : '') + (rand === i % n ? ' hl' : '')} onClick={() => pick(i)} onDoubleClick={() => { fav.toggle(it.id); say(fav.has(it.id) ? tx('اتشالت من المكتبة') : tx('اتحفظت في المكتبة')); }} aria-label={it.title}>
                   <span className="st-im">{it.images[0] ? <img src={it.images[0]} alt="" loading="lazy" draggable="false" /> : <Ph p={it} />}</span>
                   <span className="st-tg">{it.title}</span>
-                  {fav.has(it.id) ? <span className="st-hr" aria-hidden="true">♥</span> : null}
+                  {fav.has(it.id) ? <span className="st-hr" aria-hidden="true"><Icon name="heartFilled" size={12} /></span> : null}
                 </button>
               ))}
             </div>
@@ -159,7 +160,7 @@ export default function StudioView({ list = [] }) {
               {soldOut(p) ? <small className="st-so">{tx('نفدت الكمية')}</small> : groups.map((g) => (
                 <div key={g.name} className="st-sz" role="group" aria-label={g.name}><span>{g.name}</span>{g.values.map((v) => <button key={v} type="button" className={o[g.name] === v ? 'on' : ''} aria-pressed={o[g.name] === v} onClick={() => setOpts((x) => ({ ...x, [p.id]: { ...(x[p.id] || {}), [g.name]: v } }))}>{v}</button>)}</div>
               ))}
-              <button type="button" className={'st-add' + (inCart[p.id] ? ' ok' : '')} disabled={soldOut(p)} onClick={addCart}>{inCart[p.id] ? tx('✓ في السلة') : tx('+ أضف للسلة')}</button>
+              <button type="button" className={'st-add' + (inCart[p.id] ? ' ok' : '')} disabled={soldOut(p)} onClick={addCart}>{inCart[p.id] ? <><Icon name="check" size={15} /> {tx('في السلة')}</> : <><Icon name="plus" size={15} /> {tx('أضف للسلة')}</>}</button>
             </div>
           </>
         ) : (
@@ -182,20 +183,20 @@ export default function StudioView({ list = [] }) {
       </div>
 
       <div className="st-bar glass-d" role="toolbar" aria-label={tx('أدوات')}>
-        <button type="button" disabled={hi === 0} onClick={undo}>{tx('↶ تراجع')}</button>
-        <button type="button" disabled={hi >= hist.length - 1} onClick={redo}>{tx('↷ إعادة')}</button>
+        <button type="button" disabled={hi === 0} onClick={undo}><Icon name="undo" size={15} /> {tx('تراجع')}</button>
+        <button type="button" disabled={hi >= hist.length - 1} onClick={redo}><Icon name="redo" size={15} /> {tx('إعادة')}</button>
         <button type="button" className="on" onClick={() => commit({ frame: FRAMES[(FRAMES.findIndex((f) => f.id === S.frame) + 1) % 3].id })}>{tx(FRAMES.find((f) => f.id === S.frame).n)}</button>
-        <button type="button" onClick={reset}>{tx('⟲ إعادة ضبط')}</button>
-        <button type="button" onClick={randomize}>{tx('🎲 عشوائي')}</button>
+        <button type="button" onClick={reset}><Icon name="refresh" size={15} /> {tx('إعادة ضبط')}</button>
+        <button type="button" onClick={randomize}><Icon name="dice" size={15} /> {tx('عشوائي')}</button>
       </div>
       <button type="button" className="st-save" onClick={save}>{tx('احفظ في المكتبة')} <span className="num">{savedItems.length || ''}</span></button>
       {open ? (
         <div className="st-lib glass-d" role="dialog" aria-label={tx('المكتبة')}>
-          <div className="st-ph"><h3>{tx('المكتبة')}</h3><button type="button" className="st-x" aria-label={tx('إغلاق')} onClick={() => setOpen(false)}>✕</button></div>
+          <div className="st-ph"><h3>{tx('المكتبة')}</h3><button type="button" className="st-x" aria-label={tx('إغلاق')} onClick={() => setOpen(false)}><Icon name="close" size={16} /></button></div>
           {savedItems.length ? <div className="st-lr">{savedItems.map((it) => <button key={it.id} type="button" onClick={() => { pick(items.indexOf(it)); setOpen(false); }} aria-label={it.title}>{it.images[0] ? <img src={it.images[0]} alt="" /> : null}</button>)}</div> : <p>{tx('احفظ إطلالة عشان تبدأ مكتبتك.')}</p>}
         </div>
       ) : null}
-      {toast ? <div className="st-toast" role="status">✓ {toast}</div> : null}
+      {toast ? <div className="st-toast" role="status"><Icon name="check" size={14} /> {toast}</div> : null}
       {focus && <FocusSheet list={items} idx={Math.min(S.look, n - 1)} onGo={(i) => pick(Math.max(0, Math.min(n - 1, i)))} onClose={() => setFocus(false)} cart={cart} />}
     </div>
   );

@@ -257,8 +257,76 @@ export const DS_CSS = `
 .spk[data-mode="night"][data-ds] .ft-brand p,.spk[data-mode="night"][data-ds] .ft-c{color:var(--mut)}
 
 /* شبكة المتجر: الاسم كان سطر واحد مقصوص بنقط، بقى سطرين زي كارت المنتج */
-.spk[data-ds] .sg-n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45;min-height:calc(2 * 1.45em)}
+.spk[data-ds] .sg-b .sg-n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;text-overflow:clip;line-height:1.45;min-height:calc(2 * 1.45em);min-height:calc(2lh + 2px)}
 .spk[data-ds] .sg-p{display:flex;align-items:baseline;gap:var(--s1);flex-wrap:wrap;row-gap:0}
+
+/* ---------- 12.b) الاستوديو: مسرح بلون الثيم، غامق على الثيم الفاتح وفاتح على الليلي ---------- */
+/* على الثيم الفاتح المسرح بيتبني من --ink نفسه مضروب في أسود (ده أصل الغمقان)، فبيبقى مسرح غامق
+   بلون التاجر مش رمادي. النص أبيض مشتق من --bg. على الوضع الليلي بنعكس الاتجاه: مسرح مرفوع عن
+   الصفحة والنص --ink، فالاتنين يقروا. مفيش سطح ولا نص ثابت في الاتنين. */
+.spk[data-ds] .st{
+  --st-stage1:color-mix(in srgb,var(--ink) 84%,#000);
+  --st-stage2:color-mix(in srgb,var(--ink) 72%,#000);
+  --st-stage3:color-mix(in srgb,var(--ink) 92%,#000);
+  --st-shade:color-mix(in srgb,var(--st-stage2) 40%,#000);
+  --st-on:color-mix(in srgb,var(--bg) 88%,#fff);
+  --st-on2:color-mix(in srgb,var(--st-on) 74%,var(--st-stage1));
+  --st-panel:color-mix(in srgb,var(--st-stage3) 86%,transparent);
+  --st-fill:color-mix(in srgb,var(--st-on) 13%,transparent);
+  --st-fill2:color-mix(in srgb,var(--st-on) 21%,transparent);
+  --st-line:color-mix(in srgb,var(--st-on) 26%,transparent);
+  --st-ring:color-mix(in srgb,var(--st-on) 82%,transparent);
+  color:var(--st-on);
+}
+.spk[data-ds]:is([data-mode="night"],[data-dk="1"]) .st{
+  --st-stage1:color-mix(in srgb,var(--ink) 17%,var(--bg));
+  --st-stage2:color-mix(in srgb,var(--ink) 9%,var(--bg));
+  --st-stage3:color-mix(in srgb,var(--ink) 23%,var(--bg));
+  --st-shade:color-mix(in srgb,var(--bg) 62%,#000);
+  --st-on:var(--ink);
+  --st-on2:var(--mut);
+  --st-panel:color-mix(in srgb,var(--ink) 8%,var(--card));
+  --st-fill:color-mix(in srgb,var(--ink) 10%,transparent);
+  --st-fill2:color-mix(in srgb,var(--ink) 16%,transparent);
+  --st-line:color-mix(in srgb,var(--ink) 22%,transparent);
+  --st-ring:color-mix(in srgb,var(--ink) 70%,transparent);
+}
+.spk[data-ds] .st-scene{background:var(--st-stage2)}
+.spk[data-ds] .st-bg{background:radial-gradient(56% 42% at 50% 30%,color-mix(in srgb,var(--st-on) 13%,transparent),transparent 74%),linear-gradient(180deg,var(--st-stage1) 0,var(--st-stage2) 64%,var(--st-stage3) 100%)}
+.spk[data-ds] .st-bg:before,.spk[data-ds] .st-bg:after{display:none}
+.spk[data-ds] .st-vig{background:radial-gradient(120% 90% at 50% 45%,transparent 58%,color-mix(in srgb,var(--st-shade) 46%,transparent) 100%),linear-gradient(180deg,color-mix(in srgb,var(--st-shade) 26%,transparent),transparent 20%,transparent 72%,color-mix(in srgb,var(--st-shade) 38%,transparent))}
+.spk[data-ds] .st-shadow{background:radial-gradient(closest-side,color-mix(in srgb,var(--st-shade) 62%,transparent),transparent)}
+.spk[data-ds] .st .glass-d{background:var(--st-panel);border-color:var(--st-line);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--st-on) 22%,transparent),0 18px 40px -18px color-mix(in srgb,var(--st-shade) 55%,transparent)}
+.spk[data-ds] .st-tabs button{color:var(--st-on2)}
+.spk[data-ds] .st-tabs button.on{color:var(--st-on);background:var(--st-fill);box-shadow:0 0 0 1px var(--st-ring),0 0 18px color-mix(in srgb,var(--st-on) 22%,transparent)}
+.spk[data-ds] .st-card .pr,.spk[data-ds] .st-card .price,.spk[data-ds] .st-ph h3,.spk[data-ds] .st-dh b,.spk[data-ds] .st-dh .pr,.spk[data-ds] .st-dh .price,.spk[data-ds] .st-sl{color:var(--st-on)}
+.spk[data-ds] .st-ph span,.spk[data-ds] .st-lb,.spk[data-ds] .st-lib p,.spk[data-ds] .st-act a,.spk[data-ds] .st-sz,.spk[data-ds] .st-tg{color:var(--st-on2)}
+.spk[data-ds] .st-act button,.spk[data-ds] .st-sz button,.spk[data-ds] .st-chips button,.spk[data-ds] .st-fd,.spk[data-ds] .st-th button,.spk[data-ds] .st-lr button{background:var(--st-fill);border-color:var(--st-line);color:var(--st-on)}
+.spk[data-ds] .st-c{border-color:var(--st-line);background:linear-gradient(180deg,var(--st-fill2),color-mix(in srgb,var(--st-on) 5%,transparent));color:var(--st-on)}
+.spk[data-ds] .st-c.on,.spk[data-ds] .st-c.hl{box-shadow:0 0 0 1px var(--st-ring),0 0 18px color-mix(in srgb,var(--st-on) 22%,transparent),0 0 0 4px color-mix(in srgb,var(--st-on) 14%,transparent)}
+.spk[data-ds] .st-hr{background:var(--card);color:var(--danger)}
+.spk[data-ds] .st-det{background:var(--st-fill);border-color:var(--st-line)}
+.spk[data-ds] .st-sz button.on,.spk[data-ds] .st-chips button.on{background:var(--st-on);color:var(--st-stage1);box-shadow:0 0 14px color-mix(in srgb,var(--st-on) 22%,transparent)}
+.spk[data-ds] .st-add{border-color:var(--st-on);color:var(--st-on)}
+.spk[data-ds] .st-add:hover:not(:disabled),.spk[data-ds] .st-add.ok{background:var(--st-on);color:var(--st-stage1)}
+.spk[data-ds] .st-so{color:color-mix(in srgb,#dc2626 58%,var(--st-on))}
+.spk[data-ds] .st-sl input{accent-color:var(--st-on)}
+.spk[data-ds] .st-fl button{color:var(--st-on)}
+.spk[data-ds] .st-fl button.on,.spk[data-ds] .st-fl button:hover{background:var(--st-fill2)}
+.spk[data-ds] .st-th button.on,.spk[data-ds] .st-bar button.on{box-shadow:0 0 0 1px var(--st-ring),0 0 18px color-mix(in srgb,var(--st-on) 22%,transparent)}
+.spk[data-ds] .st-bar button{color:var(--st-on)}
+.spk[data-ds] .st-save{border-color:var(--st-on);background:var(--st-panel);color:var(--st-on);box-shadow:0 0 18px color-mix(in srgb,var(--st-on) 20%,transparent),inset 0 0 14px color-mix(in srgb,var(--st-on) 10%,transparent)}
+.spk[data-ds] .st-save:hover{background:var(--st-on);color:var(--st-stage1)}
+.spk[data-ds] .st-x{background:var(--st-fill2);color:var(--st-on)}
+.spk[data-ds] .st-toast{background:var(--st-panel);border-color:var(--st-line);color:var(--st-on)}
+.spk[data-ds] .st-scan{background:linear-gradient(90deg,transparent,var(--st-on) 25%,var(--st-on) 75%,transparent);box-shadow:0 0 22px 6px color-mix(in srgb,var(--st-on) 34%,transparent),0 0 60px 18px color-mix(in srgb,var(--st-on) 16%,transparent)}
+.spk[data-ds] .st-bar button,.spk[data-ds] .st-add,.spk[data-ds] .st-x{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.spk[data-ds] .st-dh .pr,.spk[data-ds] .st-dh .price{white-space:nowrap}
+.spk[data-ds] .st-act a{display:inline-flex;align-items:center;gap:4px}
+.spk[data-ds] .st-det .st-dh{flex-wrap:nowrap}
+.spk[data-ds] .st-det .st-dh b{min-width:0}
+.spk[data-ds] .st-det .ob-price{white-space:nowrap;flex:0 0 auto}
+@media(max-width:999px){.spk[data-ds] .st{min-height:0}}
 
 /* ---------- 13) التفاصيل الصغيرة ---------- */
 .spk[data-ds] .empty{padding:var(--s9) var(--s4);gap:var(--s3);display:flex;flex-direction:column;align-items:center}
