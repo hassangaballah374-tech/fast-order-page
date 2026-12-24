@@ -188,9 +188,9 @@ select.in{padding-inline-end:8px}
 .sec b{flex:1;min-width:0}
 
 /* ---------- نوافذ ---------- */
-.ov{position:fixed;inset:0;z-index:60;background:rgba(2,30,45,.55);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(2,30,45,.55);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px 16px calc(var(--spk-bar-h,0px) + 16px)}
 .ov.topv{align-items:start;padding-top:12vh}
-.mod{width:100%;max-width:520px;max-height:90vh;display:flex;flex-direction:column;background:var(--s);border:1px solid var(--ln);border-radius:24px;box-shadow:0 30px 80px -20px rgba(2,30,45,.55);animation:pop .1s ease-out}
+.mod{width:100%;max-width:520px;max-height:min(90vh,calc(100vh - var(--spk-bar-h,0px) - 32px));display:flex;flex-direction:column;background:var(--s);border:1px solid var(--ln);border-radius:24px;box-shadow:0 30px 80px -20px rgba(2,30,45,.55);animation:pop .1s ease-out}
 .mod.wide{max-width:860px}
 .mh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px 6px}
 .mh b{font-size:16px}
