@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase';
 import { useApp } from '../../context/AppContext';
 import { useBrand } from '../../components/BrandContext';
 import { brandDeep } from '../../lib/brand'; 
+import { FREE_ALLOWANCE, DEFAULT_FREE_KEY } from '../../lib/activation';
 import SpikeLogo from '../../components/SpikeLogo';
 
 const SUPER_ADMIN_EMAIL = 'hassanhosny2007@gmail.com';
@@ -336,9 +337,16 @@ export default function SpikeRegisterAndAuthPage() {
     if (existing || !meta.store_slug) return;
     const cleanSlug = String(meta.store_slug).trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
     const phone = '+20' + String(meta.phone || '').replace(/^0+/, '');
+    /* أول 25 طلب مجاني: المتجر بيفتح للبيع فوراً، والرقم قابل للتغيير من شاشة الأدمن (platform_kv.default_free_orders) */
+    let freeAllowance = FREE_ALLOWANCE;
+    try {
+      const { data: kv } = await supabase.from('platform_kv').select('value').eq('key', DEFAULT_FREE_KEY).maybeSingle();
+      const v = Math.floor(Number(kv?.value));
+      if (v > 0) freeAllowance = v;
+    } catch { /* الافتراضي 25 */ }
     const { error: spErr } = await supabase.from('store_profiles').insert([{
       user_id: user.id, store_name: meta.store_slug, store_slug: cleanSlug, owner_name: meta.full_name || '', phone,
-      is_active: false, subscription_status: 'active', plan_type: 'starter',
+      is_active: true, free_orders_total: freeAllowance, free_orders_left: freeAllowance, subscription_status: 'active', plan_type: 'starter',
     }]);
     if (spErr) throw new Error(spErr.message);
     if (meta.promo_code) { try { await supabase.rpc('redeem_promo', { p_code: String(meta.promo_code) }); } catch { /* الكود اختياري */ } }

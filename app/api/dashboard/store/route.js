@@ -39,9 +39,17 @@ export async function POST(req) {
   }
 
   const meta = user.user_metadata || {};
+  /* أول 25 طلب مجاني من نفس مفتاح الأدمن */
+  let freeAllowance = 25;
+  try {
+    const { data: kv } = await sb.from('platform_kv').select('value').eq('key', 'default_free_orders').maybeSingle();
+    const v = Math.floor(Number(kv?.value));
+    if (v > 0) freeAllowance = v;
+  } catch { /* الافتراضي 25 */ }
   const row = {
     user_id: sid, store_name: name, store_slug: slug, owner_name: String(meta.full_name || '').slice(0, 80),
     phone: String(meta.phone || ''), wallet_balance_usd: 0, is_active: true, subscription_status: 'active', plan_type: 'starter',
+    free_orders_total: freeAllowance, free_orders_left: freeAllowance,
   };
   const { error } = await sb.from('store_profiles').insert([row]);
   if (error) { console.error('STORE_CREATE_ERROR', error.message); return bad('تعذر إنشاء المتجر', 500); }

@@ -34,6 +34,39 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
   const [method, setMethod] = useState('cod');
   const [busy, setBusy] = useState(false);
   const [hp, setHp] = useState('');
+  /* Cloudflare Turnstile (اختياري): لو المتجر مش مسجّل مفتاح، مفيش ويدجت والطلب بيمشي عادي */
+  const tsKey = (cfg.turnstile && cfg.turnstile.site_key) || '';
+  const [tsToken, setTsToken] = useState('');
+  const tsBox = useRef(null);
+  const tsWidget = useRef(null);
+  useEffect(() => {
+    if (!tsKey) return undefined;
+    let dead = false;
+    const render = () => {
+      if (dead || !window.turnstile || !tsBox.current || tsWidget.current) return;
+      try {
+        tsWidget.current = window.turnstile.render(tsBox.current, {
+          sitekey: tsKey,
+          theme: 'auto',
+          callback: (t) => setTsToken(t || ''),
+          'expired-callback': () => setTsToken(''),
+          'error-callback': () => setTsToken(''),
+        });
+      } catch { /* لو الويدجت فشل، الطلب بيكمّل عادي */ }
+    };
+    const SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    let script = document.querySelector('script[data-spike-turnstile]');
+    if (!script) {
+      script = document.createElement('script');
+      script.src = SRC;
+      script.async = true;
+      script.defer = true;
+      script.setAttribute('data-spike-turnstile', '1');
+      document.head.appendChild(script);
+    }
+    if (window.turnstile) render(); else script.addEventListener('load', render);
+    return () => { dead = true; script.removeEventListener('load', render); };
+  }, [tsKey]);
   const t0 = useRef(Date.now());
   const started = useRef(false);
   const lastCart = useRef('');
@@ -93,10 +126,11 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
     if (busy) return;
     setErr('');
     setFe({});
-    if (!live) { setErr(tx('المتجر غير مفعّل حالياً، الطلبات متوقفة مؤقتاً')); return; }
+    if (!live) { setErr(tx('الطلبات متوقفة مؤقتاً في هذا المتجر. تواصل مع صاحب المتجر.')); return; }
     if (!items.length) { setErr(emptyMsg || tx('السلة فارغة')); return; }
     if (f.name.trim().length < 2) { bad('name', tx('اكتب اسمك بالكامل'), 'co-name'); return; }
     if (!isValidEgPhone(normalizePhone(f.phone))) { bad('phone', tx('رقم الموبايل غير صحيح (مثال: 01012345678)'), 'co-phone'); return; }
+    if (f.phone2.trim() && !isValidEgPhone(normalizePhone(f.phone2))) { bad('phone2', tx('رقم الموبايل الإضافي غير صحيح (مثال: 01012345678)'), 'co-phone2'); return; }
     if (!f.governorate) { bad('governorate', tx('اختر المحافظة'), 'co-gov'); return; }
     if (useAreas && centers.length) {
       /* القرية اختيارية: لو اختار «أخرى» لازم يكتب اسمها */
@@ -109,11 +143,11 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           slug, customer: f, items: items.map((i) => ({ product_id: i.product_id, qty: i.qty, options: i.options })),
-          bump: bump || undefined, coupon: appliedCode || undefined, payment: method !== 'cod' && gateways.includes(method) ? method : undefined, utm: { ...getUtm(slug), ...(funnel ? { funnel } : {}), ...(flow ? { flow: flow.slug } : {}), ...(abTag() ? { ab: abTag() } : {}) }, flow: flow || undefined, hp, t: Math.round((Date.now() - t0.current) / 1000),
+          bump: bump || undefined, coupon: appliedCode || undefined, payment: method !== 'cod' && gateways.includes(method) ? method : undefined, ts: tsToken || undefined, utm: { ...getUtm(slug), ...(funnel ? { funnel } : {}), ...(flow ? { flow: flow.slug } : {}), ...(abTag() ? { ab: abTag() } : {}) }, flow: flow || undefined, hp, t: Math.round((Date.now() - t0.current) / 1000),
         }),
       });
       const j = await r.json();
-      if (!j.ok) { setErr(j.error || tx('تعذر إرسال الطلب، حاول مرة أخرى')); setBusy(false); return; }
+      if (!j.ok) { setErr(j.error || tx('تعذر إرسال الطلب، حاول مرة أخرى')); setBusy(false); try { if (window.turnstile && tsWidget.current) { window.turnstile.reset(tsWidget.current); setTsToken(''); } } catch { /* تجاهل */ } return; }
       ss(`spike_last_${slug}`, { held: !!j.held, hold_until: j.hold_until || null, order_no: j.order_no, token: j.token, total: j.total, event_id: j.event_id, pay: j.pay || null, name: f.name, phone: f.phone, items: items.map((i) => ({ id: i.product_id, title: i.title, price: i.price, qty: i.qty })) });
       if (onSuccess) onSuccess(j);
       if (j.pay && j.pay.type === 'redirect' && /^https:\/\//.test(j.pay.url || '')) { window.location.href = j.pay.url; return; }
@@ -138,7 +172,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
       <div className="fld"><label htmlFor="co-name">{tx('الاسم بالكامل')}</label><input id="co-name" name="name" className="in" autoComplete="name" aria-required="true" aria-invalid={!!fe.name} value={f.name} onChange={set('name')} /><FE k="name" /></div>
       <div className="r2">
         <div className="fld"><label htmlFor="co-phone">{tx('رقم الموبايل')}</label><input id="co-phone" name="phone" type="tel" aria-required="true" aria-invalid={!!fe.phone} className="in num" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" value={f.phone} onChange={set('phone')} onBlur={saveAbandoned} /><FE k="phone" /></div>
-        {co.phone2 ? <div className="fld"><label>{tx('موبايل آخر (اختياري)')}</label><input className="in num" dir="ltr" inputMode="tel" value={f.phone2} onChange={set('phone2')} /></div> : null}
+        {co.phone2 !== false ? <div className="fld"><label htmlFor="co-phone2">{tx('موبايل آخر (اختياري)')}</label><input id="co-phone2" className="in num" dir="ltr" inputMode="tel" autoComplete="tel-national" placeholder="01XXXXXXXXX" aria-invalid={!!fe.phone2} value={f.phone2} onChange={set('phone2')} /><FE k="phone2" /></div> : null}
       </div>
       {co.email ? <div className="fld"><label>{tx('البريد الإلكتروني (اختياري)')}</label><input className="in" dir="ltr" type="email" value={f.email} onChange={set('email')} /></div> : null}
       <div className="fld"><label htmlFor="co-gov">{tx('المحافظة')}</label>
@@ -227,6 +261,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
 
       {err ? <div className="err">{err}</div> : null}
       {err ? <WaContact label={tx('تواصل معنا على واتساب')} text={tx('مرحباً، حصلت لي مشكلة وأنا بعمل طلب: {1}', [err])} style={{ marginBottom: 10 }} /> : null}
+      {tsKey ? <div ref={tsBox} style={{ marginBottom: 10 }} /> : null}
       <button className="b p blk" type="submit" disabled={busy || !live}>{busy ? tx('جاري إرسال الطلب...') : method === 'paymob' ? tx('ادفع الآن') : tx(buttonText || co.button_text || 'اطلب الآن')}</button>
       <WaContact label={tx('عندك سؤال؟ كلّم صاحب المتجر على واتساب')} text={tx('مرحباً، عندي سؤال قبل ما أكمل طلبي{1}', [items.length ? ` (${items.slice(0, 3).map((i) => i.title).join(tx('، '))})` : ''])} style={{ marginTop: 6 }} />
       {co.trust_text ? <p className="mut center" style={{ fontSize: 13 }}>🔒 {tx(co.trust_text)}</p> : null}

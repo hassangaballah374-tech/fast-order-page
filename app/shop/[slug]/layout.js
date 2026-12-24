@@ -12,6 +12,7 @@ import Tracker from '../../../components/shop/tracker';
 import { getT } from '../../../lib/i18n/server';
 import { adminClient } from '../../../lib/supabaseAdmin';
 import { storeKey } from '../../../lib/storeServer';
+import { turnstileSiteKey } from '../../../lib/turnstile';
 import { enabledProviders } from '../../../lib/payments';
 import Shell from '../../../components/shop/Shell';
 import { Blocks } from '../../../components/shop/ui'; 
@@ -85,6 +86,8 @@ export default async function ShopLayout({ children, params }) {
   const inFrame = headers().get('sec-fetch-dest') === 'iframe';
   const gtm = store.live && !inFrame && GTM_RE.test(String(cfg.tracking.gtm_id || '').trim()) ? String(cfg.tracking.gtm_id).trim() : '';
   const pubCfg = publicCfg(cfg);
+  /* مفتاح Turnstile العام (اختياري): لو مش متسجّل، نموذج الطلب بيشتغل عادي من غير ويدجت */
+  pubCfg.turnstile = { site_key: turnstileSiteKey() };
   if (store.whatsapp_button === false) pubCfg.whatsapp = { ...pubCfg.whatsapp, enabled: false };
   /* بوابات الدفع الأونلاين المفعّلة (أسماء فقط، من غير أي مفاتيح) */
   pubCfg.payments = [];

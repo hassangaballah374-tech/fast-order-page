@@ -15,7 +15,8 @@ import { DASH_CSS } from '../../components/dash/style';
 import { DARK_CSS } from '../../components/dash/dark';
 import { mergeConfig } from '../../lib/storeKit';
 import { spikeLogout } from '../../components/SpikeSessionBar';
-import { MerchantBell, UsageBanner } from '../../components/dash/MerchantBell';
+import { MerchantBell, UsageBanner, UsageCard } from '../../components/dash/MerchantBell';
+import PaymentDue from '../../components/dash/PaymentDue';
 import NewOrderAlert from '../../components/dash/NewOrderAlert';
 import DashTabs from '../../components/dash/DashTabs';
 import { usePending } from '../../components/dash/usePending';
@@ -77,6 +78,7 @@ export default function MerchantDashboard() {
   const [uid, setUid] = useState('');
   const [authId, setAuthId] = useState('');
   const [store, setStore] = useState(null);
+  const [act, setAct] = useState(null); /* ملخص المنحة المجانية وحالة التفعيل */
   const [rawCfg, setRawCfg] = useState({});
   const [locks, setLocks] = useState(EMPTY_LOCKS);
   const [staff, setStaff] = useState(null); /* { perms: [...] } لو داخل كموظف */
@@ -161,6 +163,8 @@ export default function MerchantDashboard() {
       }
       setUid(key);
       await loadStore(key);
+      /* ملخص التفعيل: كام طلب من المنحة المجانية، وهل اللوحة مقفولة لحين الدفع */
+      try { const a = await api('/api/dashboard/activation', { store_id: key }); if (!off && a?.ok) setAct(a); } catch { /* بدون ملخص */ }
       const { data: c } = await supabase.from('store_config').select('config').eq('store_id', key).maybeSingle();
       rawRef.current = c?.config && typeof c.config === 'object' ? c.config : {};
       try { const r = await api('/api/platform/locks', { action: 'get', uid: key }); if (!off && r?.ok) setLocks(parseLocks(r.locks)); } catch { /* بدون أقفال */ }
@@ -227,10 +231,10 @@ export default function MerchantDashboard() {
   const storeUrl = slug && origin ? `${origin}/shop/${slug}` : '';
 
   const ctx = useMemo(() => ({
-    uid, authId, email, isAdmin, store, slug, storeUrl, origin, cfg, saveCfg, say, go, tab,
+    uid, authId, email, isAdmin, store, slug, storeUrl, origin, cfg, saveCfg, say, go, tab, act,
     reloadStore: () => loadStore(uid),
     cur: tx(cfg.currency || 'ج.م'),
-  }), [uid, authId, email, isAdmin, store, slug, storeUrl, origin, cfg, saveCfg, say, go, tab, loadStore]);
+  }), [uid, authId, email, isAdmin, store, slug, storeUrl, origin, cfg, saveCfg, say, go, tab, act, loadStore]);
 
   const createStore = async () => {
     const name = setup.name.trim();
@@ -365,6 +369,7 @@ export default function MerchantDashboard() {
               </div>
             ) : null}
           <UsageBanner />
+            {act && act.allowance > 0 ? <UsageCard /> : null}
             {isAdmin && uid !== authId && (
               <div className="card" style={{ marginBottom: 14, background: '#fff8e8', borderColor: '#f0d9a8', color: '#5b3e00', fontWeight: 700 }}>
                 {tx('أنت تدير متجراً آخر بصلاحية الأدمن:')} <b>{store?.store_name || uid}</b>
@@ -380,6 +385,8 @@ export default function MerchantDashboard() {
                 </Field>
                 <button type="button" className="btn p" style={{ width: '100%' }} disabled={setup.busy} onClick={createStore}>{setup.busy ? '...' : tx('إنشاء المتجر')}</button>
               </div>
+            ) : act && act.state === 'due' && !isAdmin && tab !== 'plans' ? (
+              <PaymentDue />
             ) : (
               <Boundary key={tab}><Screen /></Boundary>
             )}
