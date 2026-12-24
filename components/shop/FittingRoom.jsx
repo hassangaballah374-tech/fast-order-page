@@ -1,5 +1,6 @@
 'use client';
 import { useT } from '../I18n';
+import Icon from './Icons';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useShop, hit } from './StoreContext';
@@ -132,12 +133,12 @@ export default function FittingRoom({ data }) {
   const tabs = (builtin ? 1 : 0) + models.length;
   return (
     <div className="fr">
-      <div className="lk-top"><h2>{title}</h2><button type="button" className="lk-cart" data-fly-target="1" onClick={openCart} aria-label={tx('السلة')}>🛒 <span className="num">{count}</span></button></div>
+      <div className="lk-top"><h2>{title}</h2><button type="button" className="lk-cart" data-fly-target="1" onClick={openCart} aria-label={tx('السلة')}><Icon name="cart" size={18} /> <span className="num">{count}</span></button></div>
       <div className="fr-grid">
         <div className="fr-stage">
           {tabs > 1 && (
             <div className="fr-models" role="tablist" aria-label={tx('الموديل')}>
-              {builtin && <button type="button" role="tab" aria-selected={mi < 0} className={'fr-mtab' + (mi < 0 ? ' on' : '')} onClick={() => setMi(-1)}>👤<small>{tx('مانيكان')}</small></button>}
+              {builtin && <button type="button" role="tab" aria-selected={mi < 0} className={'fr-mtab' + (mi < 0 ? ' on' : '')} onClick={() => setMi(-1)}><Icon name="shirt" size={18} /><small>{tx('مانيكان')}</small></button>}
               {models.map((m, i) => <button key={m.id} type="button" role="tab" aria-selected={i === mi} className={i === mi ? 'on' : ''} onClick={() => setMi(i)}><img src={m.image} alt={m.name} /></button>)}
             </div>
           )}
@@ -194,7 +195,7 @@ export default function FittingRoom({ data }) {
               <div className="lk-ft">
                 <div className="lk-tot"><span>{tx('الإجمالي')}</span><b className="num">{money(total, cur)}</b></div>
                 <button type="button" className={'lk-all' + (done ? ' ok' : '')} disabled={!!missing || !buyable.length} onClick={addAll}>
-                  {missing ? tx('اختر {1} لـ «{2}»', [missing.g.name, missing.p.title]) : done ? tx('تمت الإضافة ✓') : tx('🛍️ أضف كل اللي لبسته للسلة')}
+                  {missing ? tx('اختر {1} لـ «{2}»', [missing.g.name, missing.p.title]) : done ? tx('تمت الإضافة ✓') : <><Icon name="bag" size={17} /> {tx('أضف كل اللي لبسته للسلة')}</>}
                 </button>
                 {done ? <div className="ob-added" role="status"><span>{tx('✓ تمت إضافة {1} للسلة', [done])}</span><button type="button" onClick={openCart}>{tx('عرض السلة ←')}</button></div> : null}
               </div>

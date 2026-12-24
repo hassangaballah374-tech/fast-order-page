@@ -1,5 +1,6 @@
 'use client';
 import { useT } from '../I18n';
+import Icon from './Icons';
 import React, { useEffect, useMemo, useState } from 'react';
 import { recommend, matchValue, quickSize } from '../../lib/sizeFinder';
 import { useShop } from './StoreContext';
@@ -190,7 +191,7 @@ export default function SizeHelp({ chart, values, onPick, className = '' }) {
   if (!chart) return null;
   return (
     <>
-      <button type="button" className={'sf-link ' + className} onClick={() => setOpen(true)}>{tx('📏 مش عارف مقاسك؟ احسبه')}</button>
+      <button type="button" className={'sf-link ' + className} onClick={() => setOpen(true)}><Icon name="ruler" size={15} /> {tx('مش عارف مقاسك؟ احسبه')}</button>
       {open && <SizeFinder chart={chart} values={values} onPick={onPick} onClose={() => setOpen(false)} />}
     </>
   );

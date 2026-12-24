@@ -210,10 +210,10 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
           ))}
 
           {(cfg.fitting?.enabled && cfg.fitting?.ai?.enabled && (cfg.fitting?.models || []).length && (p.images || [])[0]) ? (
-            <button type="button" className="b" style={{ display: 'flex', justifyContent: 'center', width: '100%', margin: '4px 0 12px', gap: 8 }} onClick={() => toggleTry({ id: p.id, title: p.title, img: p.images[0], rect: null })}>{tx('👗 جرّبه بالذكاء الاصطناعي')}</button>
+            <button type="button" className="b" style={{ display: 'flex', justifyContent: 'center', width: '100%', margin: '4px 0 12px', gap: 8 }} onClick={() => toggleTry({ id: p.id, title: p.title, img: p.images[0], rect: null })}><Icon name="shirt" size={17} /> {tx('جرّبه بالذكاء الاصطناعي')}</button>
           ) : null}
           {(cfg.fitting?.enabled && ((cfg.fitting?.models || []).length || cfg.fitting?.builtin !== false) && cfg.fitting?.items?.[String(p.id)]?.image) ? (
-            <Link href={`${base}/fitting?p=${encodeURIComponent(String(p.id))}`} className="b" style={{ display: 'flex', justifyContent: 'center', margin: '4px 0 12px', gap: 8 }}>{tx('🪞 جرّبه على الموديل')}</Link>
+            <Link href={`${base}/fitting?p=${encodeURIComponent(String(p.id))}`} className="b" style={{ display: 'flex', justifyContent: 'center', margin: '4px 0 12px', gap: 8 }}><Icon name="mirror" size={17} /> {tx('جرّبه على الموديل')}</Link>
           ) : null}
 
           {(p.offers || []).length > 0 && (
