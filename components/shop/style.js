@@ -1049,7 +1049,8 @@ html[dir="ltr"] .spk .mm-pn,[dir="ltr"] .spk .mm-pn{animation-name:mms-l}
 @media(prefers-reduced-motion:reduce){.spk .gs-i img{transition:none}}
 
 /* بحث بملء الشاشة */
-.spk .so{position:fixed;inset:0;z-index:2000;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;animation:soin .18s ease-out}
+/* شاشة البحث كاملة الشاشة: الكلاس محدد بـ so-sheet عشان مايتعارضش مع شارة «نفدت الكمية» (.bdg.so) */
+.spk .so.so-sheet{position:fixed;inset:0;z-index:2000;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;animation:soin .18s ease-out}
 @keyframes soin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .spk .so-top{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--ln);max-width:980px;width:100%;margin:0 auto;box-sizing:border-box}
 .spk .so-f{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--ln);border-radius:999px;padding:0 14px;height:48px}

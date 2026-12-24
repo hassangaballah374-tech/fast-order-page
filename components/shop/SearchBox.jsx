@@ -110,7 +110,7 @@ export default function SearchBox() {
       </form>
 
       {open && host ? createPortal(
-        <div className="so" role="dialog" aria-modal="true" aria-label={tx('بحث')}>
+        <div className="so so-sheet" role="dialog" aria-modal="true" aria-label={tx('بحث')}>
           <div className="so-top">
             <form className="so-f" onSubmit={submit} role="search">
               <span className="so-mag" aria-hidden="true">🔍</span>

@@ -116,18 +116,17 @@ export const DS_CSS = `
 .spk[data-ds] .pc{height:100%;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;display:flex;flex-direction:column}
 .spk[data-ds] .pc-img{aspect-ratio:1/1;border-radius:var(--rd);background:var(--plate);border:1px solid var(--ln3);overflow:hidden;position:relative;display:block}
 .spk[data-ds] .pc-img img{width:100%;height:100%;object-fit:contain;padding:6%;display:block;transition:transform .55s var(--ease)}
-/* كارت بوجهين (قلب الصورة): الوجهان مطلقين، فلازم الحاوية تفرض النسبة والمقاس */
-.spk[data-ds] .pc-img.pc-flip{display:block;aspect-ratio:1/1;overflow:hidden;border-radius:var(--rd);background:var(--plate);border:1px solid var(--ln3)}
-.spk[data-ds] .pc-flip .pc-face img{object-fit:contain;padding:6%}
 @media(hover:hover){.spk[data-ds] .pc:hover .pc-img img{transform:scale(1.045)}}
 .spk[data-ds] .pc-b{padding:var(--s3) 0 0;gap:var(--s1);flex:1;display:flex;flex-direction:column}
 .spk[data-ds] .pc-t{font-size:var(--t-sm);font-weight:700;color:var(--ink);min-height:calc(2 * 1.5em);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
 .spk[data-ds] .pc-r{font-size:var(--t-xs);gap:var(--s1);margin:0;line-height:1.5}
-.spk[data-ds] .pc-p{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap;margin:0;min-height:24px}
-.spk[data-ds] .pc-p b{font-size:var(--t-lg);font-weight:800;color:var(--ink);letter-spacing:0;line-height:1.3}
+/* صف السعر: شبكة 3 خلايا ثابتة (السعر | السعر القديم | نسبة التوفير) عشان مايتكسرش سطر أبداً */
+.spk[data-ds] .pc-p{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:baseline;column-gap:var(--s1);row-gap:0;margin:0;min-height:24px}
+.spk[data-ds] .pc-p b{font-size:var(--t-lg);font-weight:800;color:var(--ink);letter-spacing:0;line-height:1.3;white-space:nowrap}
+.spk[data-ds] .pc-p .old{white-space:nowrap;flex:none}
 .spk[data-ds] .pc-p .old{font-size:var(--t-xs);line-height:1.4;opacity:.9}
-.spk[data-ds] .pc-save{margin-inline-start:auto;font-size:11.5px;font-weight:800;line-height:1.7;padding:1px var(--s2);border-radius:var(--rd-pill);background:var(--ok-bg);color:var(--ok);white-space:nowrap}
-.spk[data-ds] .pc .b,.spk[data-ds] .pc .b.p,.spk[data-ds] .pc .b.blk{width:100%;min-height:38px;margin-top:var(--s2);padding:0 var(--s3);border:0;border-radius:var(--rd-sm);background:color-mix(in srgb,var(--ink) 7%,var(--card));color:var(--ink);font-size:var(--t-xs);font-weight:800;letter-spacing:0;align-self:stretch;gap:var(--s1);box-shadow:none}
+.spk[data-ds] .pc-save{grid-column:3;justify-self:end;align-self:center;margin:0;font-size:11px;font-weight:800;line-height:1.8;padding:0 var(--s2);border-radius:var(--rd-pill);background:var(--ok-bg);color:var(--ok);white-space:nowrap}
+.spk[data-ds] .pc .b,.spk[data-ds] .pc .b.p,.spk[data-ds] .pc .b.blk{width:100%;min-height:38px;margin-top:auto;padding:0 var(--s3);border:0;border-radius:var(--rd-sm);background:color-mix(in srgb,var(--ink) 7%,var(--card));color:var(--ink);font-size:var(--t-xs);font-weight:800;letter-spacing:0;align-self:stretch;gap:var(--s1);box-shadow:none}
 .spk[data-ds] .pc .b:hover{background:var(--btn,var(--ink));color:var(--onbtn,var(--bg))}
 .spk[data-ds] .pc .b.p::after{display:none}
 .spk[data-ds] .pc-fav,.spk[data-ds] .pc-hg{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--ln3);background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--ink);box-shadow:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
