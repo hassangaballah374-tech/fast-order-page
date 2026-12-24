@@ -278,7 +278,6 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
 
       {onePage && !sold && (
         <div className="co-wrap" style={{ maxWidth: 1040, margin: '0 auto 24px' }}>
-          {!optsOk ? <div className="err" style={{ marginBottom: 10 }}>{tx('اختر')} {groups.filter((g) => !opts[g.name]).map((g) => g.name).join(tx(' و '))} {tx('من الأعلى لإتمام الطلب')}</div> : null}
           <Checkout wide items={optsOk ? [item] : []} emptyMsg={optsOk ? undefined : tx('اختر {1} أولاً', [groups.filter((g) => !opts[g.name]).map((g) => g.name).join(tx(' و '))])} bump={bumpOn && bumpProd ? { product_id: bumpProd.id } : null} title={tx('اطلب الآن · الدفع عند الاستلام')} />
         </div>
       )}

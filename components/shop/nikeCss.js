@@ -299,4 +299,13 @@ export const NK_CSS = `
 .spk[data-ob][data-ds] .gal-th button img{object-fit:cover;padding:0}
 .spk[data-ob][data-ds] .gal-main{aspect-ratio:1/1;overflow:hidden}
 @media(min-width:940px){.spk[data-ob][data-ds] .gal-main{aspect-ratio:auto;height:620px}}
+
+/* ---------- 19) صف المقاسات: صف واحد بترتيب تصاعدي من الشمال ---------- */
+.spk[data-ob][data-ds] .opt.has-fig>.chips{direction:ltr;grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:939px){.spk[data-ob][data-ds] .opt.has-fig>.chips{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:360px){.spk[data-ob][data-ds] .opt.has-fig>.chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.spk[data-ob][data-ds] .opt.has-fig>.chips .chip{justify-content:center}
+
+/* ---------- 20) شريط الإعلان: من غير خط تحته (الخط على الهيدر بس) ---------- */
+.spk[data-ob][data-ds] .ann{border-bottom:0}
 `;
