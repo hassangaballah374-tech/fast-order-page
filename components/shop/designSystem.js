@@ -279,9 +279,9 @@ export const DS_CSS = `
   color:var(--st-on);
 }
 .spk[data-ds]:is([data-mode="night"],[data-dk="1"]) .st{
-  --st-stage1:color-mix(in srgb,var(--ink) 17%,var(--bg));
-  --st-stage2:color-mix(in srgb,var(--ink) 9%,var(--bg));
-  --st-stage3:color-mix(in srgb,var(--ink) 23%,var(--bg));
+  --st-stage1:color-mix(in srgb,var(--c) 12%,color-mix(in srgb,var(--ink) 21%,var(--bg)));
+  --st-stage2:color-mix(in srgb,var(--c) 8%,color-mix(in srgb,var(--ink) 12%,var(--bg)));
+  --st-stage3:color-mix(in srgb,var(--c) 15%,color-mix(in srgb,var(--ink) 26%,var(--bg)));
   --st-shade:color-mix(in srgb,var(--bg) 62%,#000);
   --st-on:var(--ink);
   --st-on2:var(--mut);
@@ -326,6 +326,10 @@ export const DS_CSS = `
 .spk[data-ds] .st-det .st-dh{flex-wrap:nowrap}
 .spk[data-ds] .st-det .st-dh b{min-width:0}
 .spk[data-ds] .st-det .ob-price{white-space:nowrap;flex:0 0 auto}
+/* الشريط السفلي: خلفية معتمة (كانت شفافة 3% فكارت المنتج كان بيبان من وراها) */
+.spk[data-ds] .bn{background:var(--card)}
+.spk[data-ds] main{padding-bottom:var(--spk-bar-h,0px)}
+.spk[data-ds]:is([data-mode="night"],[data-dk="1"]) .st-bg{background:radial-gradient(56% 42% at 50% 30%,color-mix(in srgb,var(--c) 30%,transparent),transparent 74%),linear-gradient(180deg,var(--st-stage1) 0,var(--st-stage2) 64%,var(--st-stage3) 100%)}
 @media(max-width:999px){.spk[data-ds] .st{min-height:0}}
 
 /* ---------- 13) التفاصيل الصغيرة ---------- */

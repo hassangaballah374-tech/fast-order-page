@@ -29,7 +29,11 @@ export default function BottomNav() {
   /* ارتفاع الشريط كمتغير عام عشان باقي العناصر (واتساب، شريط الشراء) تتزاح فوقه */
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 699px)');
-    const apply = () => document.documentElement.style.setProperty('--spk-bar-h', mq.matches && !hidden ? 'calc(62px + env(safe-area-inset-bottom, 0px))' : '0px');
+    const apply = () => {
+      const el = document.querySelector('.spk .bn');
+      const h = el ? Math.ceil(el.getBoundingClientRect().height) : 0;
+      document.documentElement.style.setProperty('--spk-bar-h', mq.matches && !hidden && h ? h + 'px' : '0px');
+    };
     apply();
     mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply);
     return () => { document.documentElement.style.removeProperty('--spk-bar-h'); mq.removeEventListener ? mq.removeEventListener('change', apply) : mq.removeListener(apply); };
