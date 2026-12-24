@@ -3,6 +3,7 @@ import { useT } from '../I18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Ph, PriceEl, QuickPick, FocusSheet, useBrowseCart, pad2 } from './browseKit';
+import { money, effectivePrice } from '../../lib/storeKit';
 
 /* عرض «الشماعة»: سكة ذهبية منحنية على عرض الشاشة، القطع متعلقة عليها بشماعات وتتأرجح مع سرعة التحريك.
    العجلة/السحب/الأسهم بتحرّك السكة بقصور ذاتي. القطعة اللي تقف عليها بتلف وتواجهك وتكبر، والجيران بيبعدوا،
@@ -152,7 +153,7 @@ export default function RailView({ list = [] }) {
                     <span className="rl2-f">{it.images[0] ? <img src={it.images[0]} alt="" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" draggable="false" /> : <Ph p={it} />}</span>
                     {it.images[1] ? <span className="rl2-b"><img src={it.images[1]} alt="" loading="lazy" decoding="async" draggable="false" /></span> : null}
                   </div>
-                  <span className="rl2-tg num" style={{ transform: `rotate(${[-5, 4, -3, 6, -4, 3, -6, 4, -3, 5][i % 10]}deg)` }}>{pad2(i + 1)}</span>
+                  <span className="rl2-tg num" style={{ transform: `translateX(-50%) rotate(${[-5, 4, -3, 6, -4, 3, -6, 4, -3, 5][i % 10]}deg)` }}>{money(effectivePrice(it), cart.cur)}</span>
                 </div>
               </div>
               <button type="button" className="rl2-hit" role="option" aria-selected={i === active} aria-label={it.title}
