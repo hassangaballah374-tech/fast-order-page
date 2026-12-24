@@ -9,6 +9,7 @@ import { fireInitiateCheckout } from './icGuard';
 import { track } from './tracker';
 import { flyToCart } from './fly';
 import SizeHelp from './SizeFinder';
+import SizeFigure from './SizeFigure';
 import { chartFor, isSizeGroup } from '../../lib/sizeFinder';
 import { useFavs, pushViewed, readViewed } from './favs'; 
 import Checkout from './Checkout';
@@ -192,7 +193,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
           {sold ? <><div className="err">{tx('نفدت الكمية حالياً')}</div><StockAlert slug={slug} pid={p.id} /></> : scarce ? <div className="scar">{String(cfg.scarcity.text || tx('باقي {n} قطع فقط!')).replace('{n}', p.stock_quantity)}</div> : null}
 
           {groups.map((g) => (
-            <div className="opt" key={g.name}>
+            <div className={"opt" + (sizeChart && isSizeGroup(g.name) ? ' has-fig' : '')} key={g.name}>
               <b>{g.name}</b>
               <div className="chips">{g.values.map((v) => {
                 const sw = g.images && isHttpUrl(g.images[v]) ? g.images[v] : '';
@@ -203,6 +204,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
                   </button>
                 );
               })}</div>
+              {sizeChart && isSizeGroup(g.name) ? <SizeFigure chart={sizeChart} values={g.values} size={opts[g.name]} garment={p.fit || (cfg.fitting && cfg.fitting.items && cfg.fitting.items[String(p.id)]) || null} pid={p.id} /> : null}
               {sizeChart && isSizeGroup(g.name) ? <SizeHelp chart={sizeChart} values={g.values} onPick={(v) => setOpts((o) => ({ ...o, [g.name]: v }))} /> : null}
             </div>
           ))}

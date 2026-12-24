@@ -398,6 +398,18 @@ export const DS_CSS = `
 }
 .spk[data-ds] .arc-nav{border-color:color-mix(in srgb,var(--ink) 16%,transparent);background:color-mix(in srgb,var(--card) 90%,transparent);color:var(--ink);box-shadow:var(--el-2)}
 .spk[data-ds] .arc-scan{background:linear-gradient(90deg,transparent,var(--c) 18%,var(--c) 82%,transparent);box-shadow:0 0 18px 4px color-mix(in srgb,var(--c) 55%,transparent),0 0 60px 10px color-mix(in srgb,var(--c) 28%,transparent)}
+.spk[data-ds] .opt-fig{width:88px;display:grid;gap:6px;justify-items:center;padding:8px 6px 7px;border-radius:var(--rd-2,16px);background:color-mix(in srgb,var(--card) 94%,var(--ink));border:1px solid var(--ln3)}
+/* المانيكان جنب المقاسات نفسها، على أول السطر */
+.spk[data-ds] .opt.has-fig{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:start}
+.spk[data-ds] .opt.has-fig>b{grid-column:1/-1}
+.spk[data-ds] .opt.has-fig>.opt-fig{grid-column:1;grid-row:2/span 2}
+.spk[data-ds] .opt.has-fig>.chips{grid-column:2;grid-row:2}
+.spk[data-ds] .opt.has-fig>.sf-link{grid-column:2;grid-row:3;justify-self:start;margin-top:6px}
+.spk[data-ds] .opt-fig-b{position:relative;width:66px;height:96px}
+.spk[data-ds] .opt-fig-b svg{width:100%;height:100%;display:block}
+.spk[data-ds] .opt-fig-c{display:flex;gap:4px;align-items:baseline;font-size:11px;color:var(--mut);line-height:1}
+.spk[data-ds] .opt-fig-c b{color:var(--ink);font-size:13px;font-weight:700}
+.spk[data-ds] .opt-fig-l{font-size:11px;color:var(--c);text-decoration:underline;text-underline-offset:2px}
 @media(max-width:999px){.spk[data-ds] .st{min-height:0}}
 
 /* ---------- 13) التفاصيل الصغيرة ---------- */
