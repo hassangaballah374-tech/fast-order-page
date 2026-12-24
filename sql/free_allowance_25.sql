@@ -5,7 +5,7 @@
 --   store_profiles.free_orders_total / free_orders_left / is_active / activated_at
 --   platform_kv (key, value)
 -- الملف ده بيانات اختيارية بس — شغّله مرة واحدة من SQL Editor في Supabase.
--- الكود شغّال من غيره: لو المفتاح مش موجود، السلوك الافتراضي = 'dashboard'
+-- الكود شغّال من غيره: لو المفتاح مش موجود، السلوك الافتراضي = 'storefront'
 -- (المتجر يفضل يبيع، ولوحة التاجر هي اللي تتقفل لحين الدفع).
 -- ============================================================================
 
@@ -18,10 +18,10 @@ where is_active is not true
 order by created_at desc;
 
 -- 1) سلوك ما بعد الـ25 طلب (مفتاح واحد يتحكم في الاتنين)
---    'dashboard'  = المتجر بيفضل يبيع + لوحة التاجر تتقفل لحين الدفع  ← الافتراضي
---    'storefront' = المتجر نفسه يوقف عن استقبال الطلبات
+--    'dashboard'  = المتجر بيفضل يبيع + لوحة التاجر تتقفل لحين الدفع
+--    'storefront' = المتجر نفسه يوقف عن استقبال الطلبات  ← الافتراضي
 insert into platform_kv (key, value, updated_at)
-values ('post_free_behavior', 'dashboard', now())
+values ('post_free_behavior', 'storefront', now())
 on conflict (key) do update set value = excluded.value, updated_at = now();
 
 -- 2) عدد الطلبات المجانية للمتاجر الجديدة (نفس المفتاح اللي شاشة الأدمن بتقراه)
