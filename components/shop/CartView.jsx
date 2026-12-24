@@ -47,7 +47,10 @@ export default function CartView({ catalog = [], blocks = [] }) {
   return (
     <div className="wrap">
       <Blocks list={blocks.filter((b) => b.placement === 'checkout_top')} />
-      <div className="sh" style={{ marginTop: 22 }}><h2>{tx('سلة المشتريات')}</h2></div>
+      <div className="cart-hd">
+        <h2>{tx('سلة المشتريات')}</h2>
+        <p className="mut num">{tx('{1} قطعة', [cart.reduce((s, i) => s + (Number(i.qty) || 0), 0)])} · {money(cart.reduce((s, i) => s + i.price * i.qty, 0), cur)}</p>
+      </div>
       <div className="cl">
         <div>
           {cart.map((i) => (

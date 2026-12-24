@@ -91,6 +91,8 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   const cross = (cfg.cross?.show_on_product !== false ? (p.cross_sell || []).map((id) => catalog.find((x) => x.id === String(id))).filter(Boolean) : []).slice(0, Number(cfg.cross?.max_items) || 4);
   const wa = normalizePhone(cfg.contact?.whatsapp);
   const waOk = cfg.whatsapp?.enabled && cfg.whatsapp?.show_on_product !== false && isValidEgPhone(wa);
+  const tryAI = !!(cfg.fitting?.enabled && cfg.fitting?.ai?.enabled && (cfg.fitting?.models || []).length && (p.images || [])[0]);
+  const tryModel = !!(cfg.fitting?.enabled && ((cfg.fitting?.models || []).length || cfg.fitting?.builtin !== false) && cfg.fitting?.items?.[String(p.id)]?.image);
   const scarce = cfg.scarcity?.enabled && p.track_stock && p.stock_quantity > 0 && p.stock_quantity <= (Number(cfg.scarcity.threshold) || 5);
   const item = useMemo(() => ({ key: p.id, product_id: p.id, title: p.title, image: colorImg || p.images[0] || '', price, qty, options: opts }), [p.id, qty, opts, price, colorImg]);
   const sent = useRef({ scroll: false });
@@ -209,13 +211,6 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
             </div>
           ))}
 
-          {(cfg.fitting?.enabled && cfg.fitting?.ai?.enabled && (cfg.fitting?.models || []).length && (p.images || [])[0]) ? (
-            <button type="button" className="b" style={{ display: 'flex', justifyContent: 'center', width: '100%', margin: '4px 0 12px', gap: 8 }} onClick={() => toggleTry({ id: p.id, title: p.title, img: p.images[0], rect: null })}><Icon name="shirt" size={17} /> {tx('جرّبه بالذكاء الاصطناعي')}</button>
-          ) : null}
-          {(cfg.fitting?.enabled && ((cfg.fitting?.models || []).length || cfg.fitting?.builtin !== false) && cfg.fitting?.items?.[String(p.id)]?.image) ? (
-            <Link href={`${base}/fitting?p=${encodeURIComponent(String(p.id))}`} className="b" style={{ display: 'flex', justifyContent: 'center', margin: '4px 0 12px', gap: 8 }}><Icon name="mirror" size={17} /> {tx('جرّبه على الموديل')}</Link>
-          ) : null}
-
           {(p.offers || []).length > 0 && (
             <div className="offers">
               {p.offers.map((o, i) => {
@@ -248,11 +243,17 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
           )}
 
           {msg ? <div className="err" style={{ marginBottom: 10 }}>{msg}</div> : null}
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <button type="button" className="b blk" onClick={addToCart} disabled={sold}><Icon name="cart" size={17} /> {tx('أضف للسلة')}</button>
+          <div className="pdp-cta">
             <button type="button" className="b p blk" onClick={buyNow} disabled={sold}><Icon name="bolt" size={17} /> {tx('اطلب الآن')}</button>
-            {waOk ? <a className="b wa blk" target="_blank" rel="noopener noreferrer" href={waLink(wa, tx('استفسار عن: {1}', [p.title]))} onClick={() => track('Contact', {})}>{tx('💬 اسأل على واتساب')}</a> : null}
+            <button type="button" className="b blk" onClick={addToCart} disabled={sold}><Icon name="cart" size={17} /> {tx('أضف للسلة')}</button>
           </div>
+          {(tryAI || tryModel || waOk) ? (
+            <div className="pdp-tools">
+              {tryAI ? <button type="button" className="pdp-tool" onClick={() => toggleTry({ id: p.id, title: p.title, img: p.images[0], rect: null })}><Icon name="shirt" size={16} /> {tx('جرّبه بالذكاء الاصطناعي')}</button> : null}
+              {tryModel ? <Link href={`${base}/fitting?p=${encodeURIComponent(String(p.id))}`} className="pdp-tool"><Icon name="mirror" size={16} /> {tx('جرّبه على الموديل')}</Link> : null}
+              {waOk ? <a className="pdp-tool" target="_blank" rel="noopener noreferrer" href={waLink(wa, tx('استفسار عن: {1}', [p.title]))} onClick={() => track('Contact', {})}>{tx('💬 اسأل على واتساب')}</a> : null}
+            </div>
+          ) : null}
 
           <div className="assure">
             <div><Icon name="cash" size={16} />{tx('الدفع عند الاستلام')}</div>
@@ -276,9 +277,9 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
       </div>
 
       {onePage && !sold && (
-        <div style={{ maxWidth: 560, margin: '0 auto 24px' }}>
+        <div className="co-wrap" style={{ maxWidth: 1040, margin: '0 auto 24px' }}>
           {!optsOk ? <div className="err" style={{ marginBottom: 10 }}>{tx('اختر')} {groups.filter((g) => !opts[g.name]).map((g) => g.name).join(tx(' و '))} {tx('من الأعلى لإتمام الطلب')}</div> : null}
-          <Checkout items={optsOk ? [item] : []} emptyMsg={optsOk ? undefined : tx('اختر {1} أولاً', [groups.filter((g) => !opts[g.name]).map((g) => g.name).join(tx(' و '))])} bump={bumpOn && bumpProd ? { product_id: bumpProd.id } : null} title={tx('اطلب الآن · الدفع عند الاستلام')} />
+          <Checkout wide items={optsOk ? [item] : []} emptyMsg={optsOk ? undefined : tx('اختر {1} أولاً', [groups.filter((g) => !opts[g.name]).map((g) => g.name).join(tx(' و '))])} bump={bumpOn && bumpProd ? { product_id: bumpProd.id } : null} title={tx('اطلب الآن · الدفع عند الاستلام')} />
         </div>
       )}
     
