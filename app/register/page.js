@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase';
 import { useApp } from '../../context/AppContext';
 import { useBrand } from '../../components/BrandContext';
 import { brandDeep } from '../../lib/brand'; 
+import { FREE_ALLOWANCE, DEFAULT_FREE_KEY } from '../../lib/activation';
 import SpikeLogo from '../../components/SpikeLogo';
 
 const SUPER_ADMIN_EMAIL = 'hassanhosny2007@gmail.com';
@@ -336,11 +337,24 @@ export default function SpikeRegisterAndAuthPage() {
     if (existing || !meta.store_slug) return;
     const cleanSlug = String(meta.store_slug).trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
     const phone = '+20' + String(meta.phone || '').replace(/^0+/, '');
+    /* أول 25 طلب مجاني: المتجر بيفتح للبيع فوراً، والرقم قابل للتغيير من شاشة الأدمن (platform_kv.default_free_orders) */
+    let freeAllowance = FREE_ALLOWANCE;
+    try {
+      const { data: kv } = await supabase.from('platform_kv').select('value').eq('key', DEFAULT_FREE_KEY).maybeSingle();
+      const v = Math.floor(Number(kv?.value));
+      if (v > 0) freeAllowance = v;
+    } catch { /* الافتراضي 25 */ }
     const { error: spErr } = await supabase.from('store_profiles').insert([{
       user_id: user.id, store_name: meta.store_slug, store_slug: cleanSlug, owner_name: meta.full_name || '', phone,
-      is_active: false, subscription_status: 'active', plan_type: 'starter',
+      is_active: true, free_orders_total: freeAllowance, free_orders_left: freeAllowance, subscription_status: 'active', plan_type: 'starter',
     }]);
     if (spErr) throw new Error(spErr.message);
+    /* التفعيل بيتم من السيرفر: بعض سياسات القاعدة بتحتفظ بـ is_active = false على الإدخال من المتصفح */
+    try {
+      const { data: sess } = await supabase.auth.getSession();
+      const tk = sess?.session?.access_token || '';
+      if (tk) await fetch('/api/dashboard/activation', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` }, body: '{}' });
+    } catch { /* اللوحة بتعيد المحاولة أول ما تفتح */ }
     if (meta.promo_code) { try { await supabase.rpc('redeem_promo', { p_code: String(meta.promo_code) }); } catch { /* الكود اختياري */ } }
   };
 
@@ -409,11 +423,11 @@ export default function SpikeRegisterAndAuthPage() {
       if (!autoLogin) {
         await supabase.auth.signOut();
         try { localStorage.removeItem('merchant_user_id'); } catch { /* تجاهل */ }
-        say(isAr ? `🎉 تم إنشاء متجرك (${cleanSlug}). سجّل الدخول للمتابعة. ملحوظة: متجرك سيتم تفعيله من الإدارة.` : `🎉 Store (${cleanSlug}) created. Please sign in to continue. Your store will be activated by the admin.`, 'ok', 'login');
+        say(isAr ? `🎉 تم إنشاء متجرك (${cleanSlug}). سجّل الدخول للمتابعة — متجرك جاهز للبيع وأول 25 طلب مجاني.` : `🎉 Store (${cleanSlug}) created. Please sign in to continue - your store is ready to sell and the first 25 orders are free.`, 'ok', 'login');
         setMode('login'); setLoading(false); return;
       }
       rememberSession(data.user, false);
-      say(isAr ? `🎉 تم إنشاء متجرك (${cleanSlug}) بنجاح! سيتم تفعيله من الإدارة، وفي الأثناء تقدر تبني متجرك.` : `🎉 Store (${cleanSlug}) created! The admin will activate it. Meanwhile you can build your store.`, 'ok');
+      say(isAr ? `🎉 تم إنشاء متجرك (${cleanSlug}) بنجاح! متجرك شغّال وبيستقبل طلبات من دلوقتي، وأول 25 طلب مجاني.` : `🎉 Store (${cleanSlug}) created! It is live and taking orders now, and the first 25 orders are free.`, 'ok');
       router.replace('/dashboard');
       return;
     } catch (err) {

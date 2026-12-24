@@ -10,6 +10,7 @@ import { getFlow } from '../../../../lib/storeData';
 import { sendWaConfirm } from '../../../../lib/waCloud';
 import { autoShipBosta } from '../../../../lib/bostaShip';
 import { netLevel } from '../../../../lib/netRisk';
+import { verifyTurnstile } from '../../../../lib/turnstile';
 import { getT, getLang } from '../../../../lib/i18n/server';
 import { getGateway, startPaymob, startFawry } from '../../../../lib/payments';
 const T = (k, v) => getT().T(k, v);
@@ -26,6 +27,10 @@ export async function POST(req) {
   const ip = clientIp(req);
   if (!rateLimit(`order:${ip}`, 15, 60_000)) return fail(T('محاولات كثيرة، حاول بعد دقيقة'), 429);
 
+  /* حماية البوت (اختيارية): لو TURNSTILE_SECRET_KEY مش متسجّل، أو Cloudflare مش متاح، بنكمّل الطلب عادي */
+  const bot = await verifyTurnstile(body.ts || body.turnstile, ip);
+  if (!bot.ok) return fail(T('تعذر التحقق إنك مش روبوت. حدّث الصفحة وحاول تاني.'), 403);
+
   let sb;
   try { sb = adminClient(); } catch { return fail(T('المتجر غير مهيأ بعد'), 500); }
 
@@ -34,8 +39,10 @@ export async function POST(req) {
   if (!(await rateLimitDb(sb, `order-h:${ip}`, 120, 3_600_000))) return fail(T('محاولات كثيرة، حاول بعد قليل'), 429);
   const store = await getStoreBySlug(sb, body.slug);
   if (!store) return fail(T('المتجر غير متاح'), 404);
-  if (!store.live) return fail(store.reason === 'inactive' ? T('المتجر لم يتم تفعيله بعد، الطلبات متوقفة مؤقتاً.') : T('المتجر متوقف مؤقتاً عن استقبال الطلبات. تواصل مع صاحب المتجر.'), 403);
+  if (!store.live) return fail(T('الطلبات متوقفة مؤقتاً في هذا المتجر. تواصل مع صاحب المتجر.'), 403);
   const sid = storeKey(store);
+  /* حد إضافي لكل متجر: بيمنع البوتات الموزّعة اللي بتلف على IPs كتير */
+  if (!(await rateLimitDb(sb, `order-st:${sid}`, 90, 60_000))) return fail(T('محاولات كثيرة، حاول بعد دقيقة'), 429);
   const cfg = await getConfig(sb, sid);
   const prot = cfg.protection;
 
@@ -50,14 +57,19 @@ export async function POST(req) {
   const address = [centerN, villageN, String(c.address || '').trim(), cfg.checkout.address2 ? String(c.address2 || '').trim() : ''].filter(Boolean).join(' - ').slice(0, 400);
   const detailLen = String(c.address || '').trim().length;
   const notes = String(c.notes || '').trim().slice(0, 500);
-  const phone2 = cfg.checkout.phone2 && c.phone2 ? normalizePhone(c.phone2) : '';
+  /* رقم موبايل إضافي (اختياري): لو اتكتب لازم يكون رقم مصري صحيح، ولو غلط بنتجاهله ونعلّم الطلب بدل ما نرفض العميل */
+  const phone2Raw = String(c.phone2 || '').trim();
+  const phone2N = phone2Raw ? normalizePhone(phone2Raw) : '';
+  const phone2Ok = !phone2Raw || isValidEgPhone(phone2N);
+  const phone2 = phone2Ok ? phone2N : '';
   const email = cfg.checkout.email ? String(c.email || '').trim().slice(0, 120) : '';
 
   const payment = ['paymob', 'fawry', 'instapay'].includes(body.payment) ? body.payment : '';
   if (body.hp) return NextResponse.json({ ok: true, order_no: 0, token: '', total: 0 });
 
+  const phoneOk = isValidEgPhone(phone);
   if (name.length < 2) return fail(T('اكتب اسمك بالكامل'));
-  if (prot.validate_phone && !isValidEgPhone(phone)) return fail(T('رقم الموبايل غير صحيح (مثال: 01012345678)'));
+  if (prot.validate_phone && !phoneOk) return fail(T('رقم الموبايل غير صحيح (مثال: 01012345678)'));
   if (!governorate) return fail(T('اختر المحافظة'));
   if (detailLen < 6) return fail(T('اكتب العنوان بالتفصيل'));
 
@@ -112,7 +124,15 @@ export async function POST(req) {
   if (name.length < 4 || /\d/.test(name)) { risk += 15; flags.push('weird_name'); }
   if (detailLen < 12) { risk += 15; flags.push('short_address'); }
   if (todayCount >= 1) { risk += 15; flags.push('repeat_today'); }
-  if ((history || []).length >= 2) { risk += 40; flags.push('returns_history'); }
+  if (todayCount >= 3) { risk += 20; flags.push('repeat_high'); }
+  /* سجل الرقم: إلغاءات ومرتجعات سابقة = علامة خطر، مش منع للطلب */
+  const hist = history || [];
+  const cancelledN = hist.filter((h) => h.status === 'cancelled').length;
+  const returnedN = hist.filter((h) => h.status === 'returned').length;
+  if (cancelledN >= 1) { risk += 25; flags.push('cancelled_history'); }
+  if (returnedN >= 2) { risk += 40; flags.push('returns_history'); }
+  if (!phoneOk) { risk += 25; flags.push('bad_phone'); }
+  if (!phone2Ok) { risk += 15; flags.push('bad_phone2'); }
   if (otpHit) { risk += 40; flags.push('otp_blocked'); }
   const nl = netLevel(netRes?.error ? null : (netRes?.data || [])[0]);
   if (nl === 'high') { risk += 35; flags.push('network_high'); } else if (nl === 'mid') { risk += 15; flags.push('network_returns'); }

@@ -3,8 +3,6 @@ import { useT } from '../I18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useDash } from './ui';
-import { storeState } from './screens/Billing';
-import { ordersLeft } from '../../lib/billing';
 
 const n = (v) => Number(v) || 0;
 
@@ -51,19 +49,18 @@ export function MerchantBell() {
   );
 }
 
-/* شريط تنبيه أعلى كل شاشة: غير مفعّل / انتهت الطلبات / انتهى الاشتراك / قرب النفاد */
+/* شريط تنبيه أعلى كل شاشة: موقوف من الأدمن / خلص المجاني / قرب يخلص */
 export function UsageBanner() {
   const tx = useT();
-  const { store, go } = useDash();
+  const { store, go, act } = useDash();
   if (!store) return null;
-  const st = storeState(store);
-  const rem = ordersLeft(store);
+  const state = act?.state || 'ok';
   let msg = '';
   let color = '#d97706';
-  if (st === 'inactive') msg = tx('متجرك لم يُفعَّل بعد من الإدارة. تقدر تبني متجرك وبياناتك، لكن البيع والبكسل متوقفان لحين التفعيل.');
-  else if (st === 'quota') { msg = tx('رصيدك خلص والمتجر متوقف عن البيع. اشحن رصيدك لتشغيله.'); color = '#dc2626'; }
-  else if (st === 'expired') { msg = tx('انتهى اشتراكك، المتجر متوقف عن البيع. جدّد اشتراكك لتشغيله.'); color = '#dc2626'; }
-  else if (rem != null && rem <= 10) msg = tx('باقى ما المتجر يقف. {1} طلب فقط في رصيدك. اشحن قبل.', [rem]);
+  if (state === 'inactive') msg = tx('متجرك موقوف مؤقتاً من إدارة {1}. تقدر تجهّز متجرك وبياناتك، لكن البيع متوقف لحين رجوع التفعيل.', ['Spike']);
+  else if (state === 'due') { msg = tx('الطلبات المجانية خلصت، ولوحة التحكم متوقفة لحين الدفع. متجرك لسه بيستقبل طلبات عادي.'); color = '#dc2626'; }
+  else if (state === 'quota') { msg = tx('الطلبات المجانية خلصت والمتجر متوقف عن البيع. اشحن رصيدك أو اشترك في الباقة لتشغيله.'); color = '#dc2626'; }
+  else if (act?.warn) msg = tx('استخدمت {1} من {2} طلب مجاني — فاضل {3}. اشحن رصيدك أو اشترك قبل ما يخلصوا.', [act.used, act.allowance, act.remaining]);
   if (!msg) return null;
   return (
     <div className="card" style={{ marginBottom: 14, borderColor: color, background: `${color}12` }}>
@@ -71,6 +68,31 @@ export function UsageBanner() {
         <b style={{ color }}>⚠️ {msg}</b>
         <button type="button" className="btn p sm" onClick={() => go('plans')}>{tx('الباقات والاشتراك')}</button>
       </div>
+    </div>
+  );
+}
+
+/* كارت «طلباتك المجانية»: بيظهر في كل شاشات اللوحة، وبيوضّح كام طلب مستخدم من المنحة */
+export function UsageCard() {
+  const tx = useT();
+  const { store, go, act } = useDash();
+  if (!store || !act || !act.allowance) return null;
+  const pct = Math.max(0, Math.min(100, Math.round((act.used / act.allowance) * 100)));
+  const color = act.over ? '#dc2626' : act.warn ? '#d97706' : '#0E8FC0';
+  return (
+    <div className="card" style={{ marginBottom: 14, borderColor: color }}>
+      <div className="row" style={{ marginBottom: 8 }}>
+        <b>{tx('الطلبات المجانية')}</b>
+        <span className="num" style={{ color, fontWeight: 800 }}>{tx('{1} من {2}', [act.used, act.allowance])}</span>
+      </div>
+      <div style={{ height: 8, borderRadius: 99, background: 'rgba(128,128,128,.18)', overflow: 'hidden' }}>
+        <i style={{ display: 'block', height: '100%', width: `${pct}%`, background: color }} />
+      </div>
+      <p className="mut" style={{ fontSize: 12, marginTop: 8, marginBottom: 0 }}>
+        {act.over ? tx('خلصت الطلبات المجانية. اشحن رصيدك أو اشترك في الباقة، ومتجرك يفضل بيع في الحالتين.') : tx('فاضل {1} طلب مجاني.', [act.remaining])}
+        {act.warn && !act.over ? ' ' + tx('قربت تخلص — اشحن رصيدك أو اشترك في الباقة من دلوقتي.') : null}
+      </p>
+      <button type="button" className="btn sm" style={{ marginTop: 10 }} onClick={() => go('plans')}>{tx('الباقات والاشتراك')}</button>
     </div>
   );
 }

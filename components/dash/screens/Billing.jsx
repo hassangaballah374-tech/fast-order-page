@@ -16,8 +16,9 @@ const TX_STATUS = { pending: ['قيد المراجعة', '#d97706'], done: ['ت�
 export const storeState = (s) => storeStateOf(s);
 const STATE_MSG = {
   ok: ['متجرك يعمل ✅', '#16a34a'],
-  inactive: ['متجرك لم يُفعَّل بعد من الإدارة. يمكنك بناء متجرك وبياناتك، لكن البيع والبكسل متوقفان لحين التفعيل.', '#d97706'],
-  quota: ['رصيدك خلص. المتجر متوقف عن البيع حتى تشحن رصيدك أو تشترك في الباقة الشهرية.', '#dc2626'],
+  inactive: ['متجرك موقوف مؤقتاً من إدارة سبايك. تقدر تجهّز متجرك وبياناتك، لكن البيع متوقف لحين رجوع التفعيل.', '#d97706'],
+  due: ['الطلبات المجانية خلصت، ولوحة التحكم متوقفة لحين الدفع. متجرك لسه بيستقبل طلبات من العملاء.', '#dc2626'],
+  quota: ['الطلبات المجانية خلصت والمتجر متوقف عن البيع حتى تشحن رصيدك أو تشترك في الباقة الشهرية.', '#dc2626'],
   expired: ['انتهى اشتراكك. المتجر متوقف عن البيع حتى التجديد.', '#dc2626'],
 };
 
@@ -189,7 +190,7 @@ const isOpen = (p) => p && p.kind !== 'monthly' && n(p.price) <= 0;
 /* ====================== الباقات والاشتراك ====================== */
 export function PlansScreen() {
   const tx = useT();
-  const { store, uid, say } = useDash();
+  const { store, uid, say, act } = useDash();
   const [plans, setPlans] = useState(null);
   const reqs = useTable('plan_requests', { order: 'created_at', limit: 50, filter: { store_id: uid } });
   const note = usePaymentNote();
@@ -207,7 +208,8 @@ export function PlansScreen() {
 
   useEffect(() => { supabase.from('platform_plans').select('*').eq('enabled', true).order('sort_order').then(({ data }) => setPlans(data || [])); }, []);
 
-  const st = storeState(store);
+  const st = (act && act.state) || storeState(store);
+  const msg = STATE_MSG[st] || STATE_MSG.ok;
   const c = commissionOf(store, pc);
   const hasPending = reqs.rows.some((r) => r.status === 'pending');
 
@@ -231,8 +233,9 @@ export function PlansScreen() {
   return (
     <>
       <PageHead title={tx('الباقات والشحن')} sub={tx('اشحن رصيدك أو اشترك في الباقة الشهرية')} />
-      <div className="card" style={{ marginBottom: 16, borderColor: STATE_MSG[st][1] }}>
-        <b style={{ color: STATE_MSG[st][1] }}>{tx(STATE_MSG[st][0])}</b>
+      <div className="card" style={{ marginBottom: 16, borderColor: msg[1] }}>
+        <b style={{ color: msg[1] }}>{tx(msg[0])}</b>
+        {act && act.allowance > 0 ? <p className="mut" style={{ margin: '6px 0 0', fontSize: 13 }}>{tx('الطلبات المجانية: {1} من {2} — فاضل {3}', [act.used, act.allowance, act.remaining])}</p> : null}
       </div>
       <WalletStats store={store} rate={rate} pc={pc} />
       <PromoBox />
