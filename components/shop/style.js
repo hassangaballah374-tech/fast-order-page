@@ -294,7 +294,7 @@ export const SHOP_CSS = `
 @media(prefers-reduced-motion:reduce){.spk .tl div.cur i,.spk .confetti i{animation:none}.spk .ty-ok circle,.spk .ty-ok path{animation:none;stroke-dashoffset:0}}
 
 /* ===== Mini cart ===== */
-.spk .mc-wrap{position:fixed;inset:0;z-index:90}
+.spk .mc-wrap{position:fixed;inset:0;z-index:1200}
 .spk .mc-scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:spkfade .2s}
 .spk .mc{position:absolute;top:0;bottom:0;inset-inline-end:0;width:min(420px,92vw);background:var(--card);color:var(--ink);display:flex;flex-direction:column;box-shadow:0 0 50px rgba(0,0,0,.35);animation:spkslide .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes spkfade{from{opacity:0}}

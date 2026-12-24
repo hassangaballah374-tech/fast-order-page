@@ -158,7 +158,7 @@ export function FocusSheet({ list, idx, onGo, onClose, cart }) {
             {fBusy ? <span className="ob-spin" /> : just ? <><Icon name="check" size={15} /> {tx('تمت الإضافة للسلة')}</> : needed.length ? tx('اختر {1}', [needed[0].name]) : <><Icon name="cart" size={15} /> {tx('أضف للسلة')}</>}
           </button>
           <div className="ob-fl2">
-            {just ? <button type="button" onClick={openCart}>{tx('عرض السلة')} <Icon name="chevronEnd" size={14} /></button> : null}
+            {count > 0 ? <button type="button" onClick={openCart}>{tx('عرض السلة')} <Icon name="chevronEnd" size={14} /></button> : null}
             <Link className="ob-lnk" href={`${base}/p/${p.id}`}>{tx('عرض كل التفاصيل')} <Icon name="chevronEnd" size={14} /></Link>
           </div>
         </div>
