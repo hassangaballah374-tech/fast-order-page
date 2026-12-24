@@ -22,8 +22,8 @@ function Head({ s }) {
   return <div className="sh">{s.title ? <h2>{T(s.title)}</h2> : null}{s.subtitle ? <p>{T(s.subtitle)}</p> : null}</div>;
 }
 
-function Grid({ list }) {
-  return <div className="grid">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>;
+function Grid({ list, cols }) {
+  return <div className="grid" style={cols ? { '--cols': cols } : undefined}>{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>;
 }
 
 /* يعرض أقسام الصفحة الرئيسية بالترتيب الذي حدده التاجر */
@@ -112,7 +112,7 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
             <section className="wrap sec" key={key}>
               <Head s={s} />
               <div className="cats">
-                {categories.map((c) => {
+                {categories.filter((c) => c.image || products.some((x) => String(x.category_id || '') === String(c.id))).map((c) => {
                   const inCat = products.filter((x) => String(x.category_id || '') === String(c.id));
                   const shot = c.image || (inCat.find((x) => (x.images || [])[0]) || { images: [] }).images[0] || '';
                   return (
@@ -140,7 +140,7 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
           return (
             <section className="sec" key={key} id={id}>
               <div className="wrap"><Head s={s} /></div>
-              {id ? <BrowseView style={pickStyle(cfg, '', '')} list={list} /> : <div className="wrap"><Grid list={list} /></div>}
+              {id ? <BrowseView style={pickStyle(cfg, '', '')} list={list} /> : <div className="wrap"><Grid list={list} cols={Math.max(2, Math.min(list.length, 4))} /></div>}
               <div className="wrap center" style={{ marginTop: 18 }}><Link href={`${base}/products`} className="more">{T('عرض كل المنتجات ←')}</Link></div>
             </section>
           );
