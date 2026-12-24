@@ -501,7 +501,8 @@ vercel-live-feedback{display:none!important}
 .spk[data-ob][data-ds] .sh .ob-lnk{font-size:13px;font-weight:600;color:var(--ink)}
 
 /* ================= 29) الأقسام: صورة المنتج بدل الأيقونة، وعدد المنتجات ================= */
-.spk[data-ob][data-ds] .cats{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+/* عدد الأعمدة = عدد الأقسام المعروضة (بحد أقصى 4)، فالصف مليان من غير خرم في الآخر */
+.spk[data-ob][data-ds] .cats{grid-template-columns:repeat(var(--cn,4),minmax(0,1fr));gap:14px}
 .spk[data-ob][data-ds] .cat{padding:0;border:1px solid var(--ln2);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 1px 2px rgba(16,24,40,.05);text-align:start;display:block;font-weight:500}
 .spk[data-ob][data-ds] .cat-im{aspect-ratio:3/4;overflow:hidden;background:var(--s2);display:block}
 .spk[data-ob][data-ds] .cat-im img,
@@ -617,6 +618,7 @@ vercel-live-feedback{display:none!important}
 .spk[data-ob][data-ds][lang="en"] .nav,
 .spk[data-ob][data-ds][lang="en"] .nav a{font-size:11.5px}
 .spk[data-ob][data-ds][lang="en"] .ann{font-size:10.5px;letter-spacing:.14em}
+.spk[data-ob][data-ds][lang="en"] .nav .mg-b{font-family:inherit;font-size:11.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
 .spk[data-ob][data-ds][lang="en"] .price b{font-weight:600}
 .spk[data-ob][data-ds][lang="en"] .price .old{color:var(--mut);font-weight:400;text-decoration:line-through}
 .spk[data-ob][data-ds][lang="en"] .price .save{color:var(--acc,var(--c));font-weight:500;font-size:14px;letter-spacing:0}
@@ -658,4 +660,55 @@ vercel-live-feedback{display:none!important}
 .spk[data-ob][data-ds][lang="en"] .sh h2,
 .spk[data-ob][data-ds][lang="en"] .sec>h2{font-weight:500;letter-spacing:-.005em}
 .spk[data-ob][data-ds][lang="en"] .hero2-copy h1{line-height:1.04}
+
+/* ================= 40) الهيدر: شعار ← نافيجيشن ← أدوات، مفيش تراكب =================
+   المشكلة اللي كانت: اللوجو كان position:absolute في النص، والنافيجيشن بيمشي تحته.
+   دلوقتي flex عادي: اللوجو flex:0 0 auto، والنافيجيشن flex:1 مع min-width:0 وoverflow:hidden،
+   فمستحيل يتعدى حدوده مهما ضاقت الشاشة. العناصر الزيادة بتتشال عند عروض معينة. */
+.spk[data-ob][data-ds] .hd{background:var(--bg);border-bottom:1px solid var(--ln);box-shadow:none}
+.spk[data-ob][data-ds] .hd::before{display:none}
+.spk[data-ob][data-ds] .hd-in{position:static;display:flex;align-items:center;flex-wrap:nowrap;gap:clamp(12px,1.8vw,28px);height:76px;padding-block:0}
+.spk[data-ob][data-ds] .hd .logo{position:static;inset:auto;transform:none;flex:0 0 auto;max-width:none;margin:0}
+.spk[data-ob][data-ds] .hd .logo img{max-height:42px;max-width:170px}
+.spk[data-ob][data-ds] .hd .logo span{font-size:17px;font-weight:700;letter-spacing:0}
+.spk[data-ob][data-ds] .hd .nav{flex:1 1 auto;min-width:0;overflow:hidden;margin:0;gap:clamp(10px,1.4vw,24px);font-size:13px;font-weight:500;white-space:nowrap}
+.spk[data-ob][data-ds] .hd .nav a{color:var(--ink);opacity:.86}
+.spk[data-ob][data-ds] .hd .nav a:hover{opacity:1}
+.spk[data-ob][data-ds] .hd .mg-b{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:500;color:var(--ink);opacity:.86;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.spk[data-ob][data-ds] .hd .mg-b:hover{opacity:1}
+.spk[data-ob][data-ds] .hd-acts{flex:0 0 auto;margin-inline-start:auto;gap:14px;padding:0;border:0;border-radius:0;background:none}
+.spk[data-ob][data-ds] .hd .sbx{flex:0 1 240px;min-width:0}
+.spk[data-ob][data-ds] .hd-acts .cartb{background:none;border:0;padding:0}
+.spk[data-ob][data-ds] .hd-acts .lang-t{background:none;border:0;padding:0;margin:0;white-space:nowrap;font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--ink);opacity:.86;cursor:pointer}
+.spk[data-ob][data-ds] .hd-acts .lang-t:hover{opacity:1}
+@media(max-width:1279px){
+  .spk[data-ob][data-ds] .nav>:nth-child(n+6){display:none}
+}
+@media(max-width:1099px){
+  .spk[data-ob][data-ds] .nav>:nth-child(n+4){display:none}
+}
+@media(max-width:899px){
+  .spk[data-ob][data-ds] .nav{display:none}
+}
+/* الإنجليزي أعرض (كابيتال + تتبيع)، فبيقصّ أبدر */
+@media(max-width:1439px){
+  .spk[data-ob][data-ds][lang="en"] .nav>:nth-child(n+6){display:none}
+}
+@media(max-width:1199px){
+  .spk[data-ob][data-ds][lang="en"] .nav>:nth-child(n+4){display:none}
+}
+@media(max-width:959px){
+  .spk[data-ob][data-ds][lang="en"] .nav{display:none}
+}
+
+/* ================= 41) هيرو تايبوجرافي: عنوان واحد كبير في النص ================= */
+.spk[data-ob][data-ds] .hero3{padding:clamp(44px,7vw,104px) 0 clamp(40px,6vw,88px);text-align:center}
+.spk[data-ob][data-ds] .hero3 h1{font-family:var(--spk-disp),'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;font-weight:900;font-size:clamp(28px,5.2vw,62px);line-height:1.08;letter-spacing:0;color:#0B0B0B;max-width:24ch;margin:0 auto;text-wrap:balance}
+.spk[data-ob][data-ds] .hero3 p{margin:16px auto 0;max-width:44ch;font-size:15px;color:var(--mut)}
+.spk[data-ob][data-ds] .hero3 .lnk{display:inline-block;margin-top:20px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+@media(max-width:640px){
+  .spk[data-ob][data-ds] .hero3{padding:34px 0 30px}
+  .spk[data-ob][data-ds] .hero3 h1{font-size:clamp(25px,8.2vw,36px)}
+  .spk[data-ob][data-ds] .hd-in{height:64px;gap:10px}
+}
 `;

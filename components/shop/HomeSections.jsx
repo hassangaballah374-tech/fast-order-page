@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ProductCard, Blocks, NewsletterForm, Stars, HeroBuy } from './ui';
+import { ProductCard, Blocks, NewsletterForm, Stars, HeroType } from './ui';
 import Icon, { Glyph } from './Icons';
 import { safeUrl, HOME_SECTION_TYPES } from '../../lib/storeKit';
 import { orderByIds } from '../../lib/storeData';
@@ -50,12 +50,13 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
         if (s.type === 'hero') {
           const link = safeUrl(s.button_link) || '#products';
           const img = s.image || cfg.brand.banner;
-          const hp = products.find((x) => x.featured) || products[0] || null;
-          if (hp) {
-            const hi = (hp.images || [])[0] || img;
+          /* التركيبة المرجعية: عنوان واحد كبير في النص، من غير صورة وراه ولا كروت.
+             بنستخدم سطر العنوان الفرعي (الجملة التسويقية) كعنوان، واسم المتجر لو مفيش سطر. */
+          const head = (s.subtitle ? T(s.subtitle) : '') || T(s.title) || '';
+          if (head) {
             return (
               <div className="wrap" key={key}>
-                <HeroBuy p={hp} title={T(s.title) || hp.title} sub={s.subtitle ? T(s.subtitle) : ''} img={hi} />
+                <HeroType title={head} cta={s.button_text ? T(s.button_text) : ''} href={link} />
               </div>
             );
           }
@@ -108,11 +109,14 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
         }
         if (s.type === 'categories') {
           if (!categories.length) return null;
+          /* الأقسام اللي ليها صورة أو منتجات بس — والباقي مايحجزش مكان فاضي في الشبكة */
+          const shown = categories.filter((c) => c.image || products.some((x) => String(x.category_id || '') === String(c.id)));
+          if (!shown.length) return null;
           return (
             <section className="wrap sec" key={key}>
               <Head s={s} />
-              <div className="cats">
-                {categories.filter((c) => c.image || products.some((x) => String(x.category_id || '') === String(c.id))).map((c) => {
+              <div className="cats" style={{ '--cn': Math.min(4, shown.length) }}>
+                {shown.map((c) => {
                   const inCat = products.filter((x) => String(x.category_id || '') === String(c.id));
                   const shot = c.image || (inCat.find((x) => (x.images || [])[0]) || { images: [] }).images[0] || '';
                   return (
@@ -120,7 +124,7 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
                       <div className="cat-im">
                         {shot ? <img src={shot} alt={c.name} loading="lazy" /> : <div className="ph"><Icon name="tag" size={26} /></div>}
                       </div>
-                      <span className="cat-nm"><b>{c.name}</b>{inCat.length ? <small className="num">{inCat.length} {T('منتج')}</small> : null}</span>
+                      <span className="cat-nm"><b>{c.name}</b>{inCat.length ? <small className="num">{inCat.length} {T(inCat.length === 1 ? 'منتج' : 'منتجات')}</small> : null}</span>
                     </Link>
                   );
                 })}

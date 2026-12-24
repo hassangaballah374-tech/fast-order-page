@@ -167,6 +167,18 @@ export function ProductCard({ p }) {
 }
 
 /* الهيرو: صورة منتج واحدة وتكوين واحد بدل الكولاج، مع السعر والوسم والزرين */
+/* هيرو تايبوجرافي: عنوان واحد كبير في النص، مفيش صورة ولا زخرفة وراه */
+export function HeroType({ title, sub, cta, href }) {
+  if (!title) return null;
+  return (
+    <section className="hero3">
+      <h1>{title}</h1>
+      {sub ? <p>{sub}</p> : null}
+      {cta && href ? <a className="lnk" href={href}>{cta}</a> : null}
+    </section>
+  );
+}
+
 export function HeroBuy({ p, title, sub, img }) {
   const tx = useT();
   const { base, cur, add } = useShop();

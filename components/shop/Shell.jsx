@@ -159,19 +159,17 @@ function ModeToggle() {
 
 export default function Shell({ children, footerExtra }) {
   const tx = useT();
-
-  /* Fraunces للعناوين على النسخة الإنجليزية بس: لينك منفصل بيتحمّل وقت ما اللغة تبقى en وبيتشال لما ترجع عربي */
   const { lang } = useLang();
+  /* وجه العرض: Fraunces للإنجليزي، Cairo 900 للعربي. اللينك بيتحط من السيرفر في app/shop/[slug]/layout.js
+     فبيوصل مع أول بايت (مفيش فلاش لخط بديل). الـeffect ده بس بيمشي الخط مع زرار اللغة،
+     لأن التبديل بيحصل في المتصفح من غير reload؛ أول تحميل بيلاقي اللينك الصح موجود فمش بيعمل حاجة. */
   useEffect(() => {
-    /* وجه العرض بس: Fraunces للإنجليزي، Cairo 900 للعربي. كل واحد بيتحمّل في لغته بس */
     const put = (id, href, on) => {
       const have = document.getElementById(id);
       if (on) {
         if (!have) {
           const l = document.createElement('link');
-          l.id = id;
-          l.rel = 'stylesheet';
-          l.href = href;
+          l.id = id; l.rel = 'stylesheet'; l.href = href;
           document.head.appendChild(l);
         }
       } else if (have) { have.parentNode.removeChild(have); }
@@ -179,6 +177,7 @@ export default function Shell({ children, footerExtra }) {
     put('spk-fraunces', 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&display=swap', lang === 'en');
     put('spk-cairo900', 'https://fonts.googleapis.com/css2?family=Cairo:wght@900&display=swap', lang !== 'en');
   }, [lang]);
+
   const { name, cfg, base, count, pages, live, reason } = useShop();
   const { brand } = useBrand();
   const path = usePathname();
@@ -246,7 +245,7 @@ export default function Shell({ children, footerExtra }) {
           <SearchBox />
           <span className="hd-acts">
             {b.night_toggle !== false ? <ModeToggle /> : null}
-            <LangToggle />
+            <LangToggle className="lang-t" wide />
             <Link href={`${base}/cart`} className="cartb" aria-label={tx('السلة')} onClick={(e) => { if (cfg.cart?.drawer === false || /\/(cart|checkout)/.test(path || '')) return; e.preventDefault(); window.dispatchEvent(new Event('spike:cart-open')); }}><Icon name="cart" size={17} /><span className="cb-t">{tx('السلة')}</span>{count > 0 ? <span className="cnt num">{count}</span> : null}</Link>
           </span>
         </div>
