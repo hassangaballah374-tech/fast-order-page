@@ -20,6 +20,9 @@ import SpinViewer from './SpinViewer';
 import StockAlert from './StockAlert';
 import { money, effectivePrice, unitPrice, overridePrice, valueSoldOut, optionAvail, saleActive, applyOffer, optionImage, isHttpUrl, splitImages, waLink, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
 
+/* كلمات القصّة: المفتاح بيتخزن في المنتج، والعرض بيتترجم */
+const FIT_WORD = { regular: 'قصّة عادية', slim: 'قصّة ضيقة', oversized: 'قصّة أوفرسايز', relaxed: 'قصّة واسعة' };
+
 function ReviewForm({ productId }) {
   const tx = useT();
   const { slug } = useShop();
@@ -226,22 +229,38 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
             const isSize = isSizeGroup(g.name);
             const cur = opts[g.name] || '';
             const withImg = g.images && g.values.some((v) => isHttpUrl(g.images[v]));
+            /* المقاس والقصّة: من حقول المنتج بس. أي حقل فاضي ما بيعرضش أي حاجة، فالصفحة زي ما هي */
+            const meas = isSize && p.measurements && typeof p.measurements === 'object' ? p.measurements : null;
+            const hasMeas = !!meas && g.values.some((v) => meas[v] && (Number(meas[v].chest) > 0 || Number(meas[v].length) > 0));
+            const fitType = p.fit_type || '';
+            const fitNote = p.fit_note || '';
+            const mh = Number(p.model_height) > 0 ? Number(p.model_height) : 0;
+            const ms = p.model_size || '';
             return (
               <div className={"opt" + (isSize ? ' opt-size' : ' opt-pick') + (sizeChart && isSize ? ' has-fig' : '')} key={g.name}>
                 {isSize ? <b>{g.name}</b> : (
                   <div className="opt-lbl"><span>{tx(g.name)}:</span> <b>{cur || tx('اختر')}</b></div>
                 )}
                 {isSize ? (
-                  <div className="sz-grid" role="group" aria-label={g.name}>
-                    {g.values.map((v) => {
-                      const so = valueSoldOut(g, v);
-                      return (
-                        <button type="button" key={v} className={'sz-box' + (cur === v ? ' on' : '') + (so ? ' so' : '')} disabled={so}
-                          aria-pressed={cur === v} aria-label={so ? `${v} - ${tx('نفد')}` : v} title={so ? tx('نفد') : undefined}
-                          onClick={() => setOpts({ ...opts, [g.name]: v })}>{v}</button>
-                      );
-                    })}
-                  </div>
+                  <>
+                    {hasMeas ? <div className="sz-legend">{tx('صدر · طول (سم)')}</div> : null}
+                    <div className="sz-grid" role="group" aria-label={g.name}>
+                      {g.values.map((v) => {
+                        const so = valueSoldOut(g, v);
+                        const m = meas && meas[v] ? meas[v] : null;
+                        const c = m && Number(m.chest) > 0 ? Number(m.chest) : null;
+                        const l = m && Number(m.length) > 0 ? Number(m.length) : null;
+                        return (
+                          <button type="button" key={v} className={'sz-box' + (cur === v ? ' on' : '') + (so ? ' so' : '') + (c || l ? ' has-m' : '')} disabled={so}
+                            aria-pressed={cur === v} aria-label={so ? `${v} - ${tx('نفد')}` : v} title={so ? tx('نفد') : undefined}
+                            onClick={() => setOpts({ ...opts, [g.name]: v })}>
+                            <span>{v}</span>
+                            {c || l ? <small className="sz-m num">{c || '—'} · {l || '—'}</small> : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
                 ) : withImg ? (
                   <div className="sw-row" role="group" aria-label={g.name}>
                     {g.values.map((v) => (
@@ -260,6 +279,12 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
                     </button>
                   ))}</div>
                 )}
+                {isSize && (fitType || fitNote || mh || ms) ? (
+                  <div className="fit-line">
+                    {fitType || fitNote ? <p>{fitType ? <b>{tx(FIT_WORD[fitType] || fitType)}</b> : null}{fitType && fitNote ? ' · ' : ''}{fitNote ? <span>{fitNote}</span> : null}</p> : null}
+                    {mh || ms ? <p className="mut">{[mh ? tx('طول الموديل {1} سم', [mh]) : '', ms ? tx('لابس مقاس {1}', [ms]) : ''].filter(Boolean).join(' · ')}</p> : null}
+                  </div>
+                ) : null}
                 {sizeChart && isSize ? <SizeFigure chart={sizeChart} values={g.values} size={opts[g.name]} garment={p.fit || (cfg.fitting && cfg.fitting.items && cfg.fitting.items[String(p.id)]) || null} pid={p.id} /> : null}
                 {sizeChart && isSize ? <SizeHelp chart={sizeChart} values={g.values} onPick={(v) => setOpts((o) => ({ ...o, [g.name]: v }))} /> : null}
               </div>

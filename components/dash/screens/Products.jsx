@@ -1,6 +1,6 @@
 'use client';
 import { useT } from '../../I18n';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDash, PageHead, Modal, Field, Empty, Spin, Tabs, Pager, useDebounced, Badge, Stat, Tog } from '../ui';
 import { useTable, useProducts, uploadAsset } from '../hooks';
 import { Crud, ConfigForm, FieldsGrid, CompressToggle } from '../forms';
@@ -11,6 +11,7 @@ import { money, toCSV, parseCSV, saleActive, applyOffer } from '../../../lib/sto
 import { supabase } from '../../../lib/supabase';
 import { readTableFile } from '../../../lib/xlsxRead';
 import { parseProductRows, planImport, insertPayload, updatePatch, TEMPLATE_HEAD, TEMPLATE_ROWS } from '../../../lib/productImport';
+import { isSizeGroup } from '../../../lib/sizeFinder';
 
 const PER = 20;
 const PRODUCT_COPY_FIELDS = ['title', 'description', 'price', 'compare_price', 'cost_price', 'category_id', 'featured', 'track_stock', 'stock_quantity', 'images', 'variants', 'offers', 'upsell', 'cross_sell', 'sort_order'];
@@ -119,7 +120,7 @@ function ValueImages({ values, map, onChange, isColor }) {
 /* ====================== محرر المنتج ====================== */
 function ProductEditor({ product, cats, products, api, onClose }) {
   const tx = useT();
-  const { say, cur } = useDash();
+  const { say, cur, uid } = useDash();
   const isNew = !!product._new;
   const [tab, setTab] = useState('basic');
   const [busy, setBusy] = useState(false);
@@ -139,6 +140,22 @@ function ProductEditor({ product, cats, products, api, onClose }) {
   )));
   const [up, setUp] = useState(() => ({ product_id: '', percent: 10, text: '', ...(product.upsell && typeof product.upsell === 'object' ? product.upsell : {}) }));
   const [cross, setCross] = useState(() => (Array.isArray(product.cross_sell) ? product.cross_sell.map(String) : []));
+  /* قياسات القطعة لكل مقاس: { "M": { chest: 52, length: 70 } } */
+  const [meas, setMeas] = useState(() => (product.measurements && typeof product.measurements === 'object' && !Array.isArray(product.measurements) ? product.measurements : {}));
+  /* الحقول الجديدة محتاجة أعمدة في جدول المنتجات. بنسأل مرة واحدة بدل ما الحفظ يفشل على التاجر. */
+  const [hasFit, setHasFit] = useState(null);
+  useEffect(() => {
+    let on = true;
+    (async () => {
+      const { error } = await supabase.from('products').select('fit_type').eq('store_id', uid).limit(1);
+      if (on) setHasFit(!error);
+    })();
+    return () => { on = false; };
+  }, [uid]);
+  const sizeVals = useMemo(() => {
+    const g = groups.find((x) => isSizeGroup(x.name));
+    return g ? [...new Set(String(g.text || '').split(/[,،\n]/).map((v) => v.trim()).filter(Boolean))] : [];
+  }, [groups]);
   const set = (k, v) => setP((x) => ({ ...x, [k]: v }));
 
   const price = asNumber(p.price);
@@ -205,6 +222,21 @@ function ProductEditor({ product, cats, products, api, onClose }) {
       sale_ends_at: cmp ? (p.sale_ends_at || null) : null, sort_order: parseInt(p.sort_order, 10) || 0,
       images, variants, offers: cleanOffers, upsell, cross_sell: cross.filter((x) => x !== selfId),
     };
+    /* المقاس والقصّة: بنكتبهم بس لو الأعمدة موجودة، وبنشيل أي خانة فاضية */
+    if (hasFit) {
+      row.fit_type = p.fit_type || null;
+      row.fit_note = String(p.fit_note || '').trim().slice(0, 140) || null;
+      const mh = asNumber(p.model_height);
+      row.model_height = mh > 0 ? mh : null;
+      row.model_size = String(p.model_size || '').trim().slice(0, 12) || null;
+      const clean = {};
+      for (const v of sizeVals) {
+        const c = asNumber((meas[v] || {}).chest);
+        const l = asNumber((meas[v] || {}).length);
+        if (c > 0 || l > 0) clean[v] = { ...(c > 0 ? { chest: c } : {}), ...(l > 0 ? { length: l } : {}) };
+      }
+      row.measurements = Object.keys(clean).length ? clean : null;
+    }
     setBusy(true);
     const res = isNew ? await api.insert(row) : await api.update(product.id, row);
     setBusy(false);
@@ -216,7 +248,7 @@ function ProductEditor({ product, cats, products, api, onClose }) {
       wide t={isNew ? tx('منتج جديد') : tx('تعديل: {1}', [product.title])} x={onClose}
       foot={<><button type="button" className="btn" onClick={onClose}>{tx('إلغاء')}</button><button type="button" className="btn p" disabled={busy} onClick={save}>{busy ? '...' : tx('حفظ المنتج')}</button></>}
     >
-      <Tabs value={tab} onChange={setTab} tabs={[['basic', tx('الأساسيات')], ['images', tx('الصور ({1})', [images.length])], ['variants', tx('الخيارات ({1})', [groups.length])], ['offers', tx('عروض الكمية ({1})', [offers.length])], ['upsell', tx('Order Bump والكروس')], ['stock', tx('المخزون')]]} />
+      <Tabs value={tab} onChange={setTab} tabs={[['basic', tx('الأساسيات')], ['images', tx('الصور ({1})', [images.length])], ['variants', tx('الخيارات ({1})', [groups.length])], ['fit', tx('المقاس والقصّة')], ['offers', tx('عروض الكمية ({1})', [offers.length])], ['upsell', tx('Order Bump والكروس')], ['stock', tx('المخزون')]]} />
 
       {tab === 'basic' && (
         <div className="fgrid">
@@ -279,6 +311,49 @@ function ProductEditor({ product, cats, products, api, onClose }) {
           ))}
           {groups.length < 3 && <button type="button" className="btn sm" onClick={() => setGroups((gs) => [...gs, { name: '', text: '', imgs: {}, prices: {}, stock: {} }])}>{tx('+ إضافة خيار')}</button>}
           {groups.length > 0 && <small className="hint" style={{ marginTop: 10 }}>{tx('ملاحظة: المنتج اللي له خيارات لا يصلح كـ Order Bump. لو أكتر من خيار له سعر خاص، بيتطبق الأعلى.')}</small>}
+        </div>
+      )}
+
+      {tab === 'fit' && (
+        <div>
+          <p className="mut dsc">{tx('تفاصيل القصّة والمقاسات بتظهر للعميل جنب اختيار المقاس. أي خانة تسيبها فاضية ما بتتعرضش.')}</p>
+          {hasFit === false ? (
+            <div className="card errbox">⚠️ {tx('حقول المقاس والقياسات محتاجة تفعيل في قاعدة البيانات. شغّل sql/products_fit_measurements.sql في Supabase.')}</div>
+          ) : null}
+          {hasFit !== false && (
+            <>
+              <div className="fgrid">
+                <Field l={tx('القصّة')}>
+                  <select className="in" value={p.fit_type || ''} onChange={(e) => set('fit_type', e.target.value)}>
+                    <option value="">{tx('بدون')}</option>
+                    <option value="regular">{tx('قصّة عادية')}</option>
+                    <option value="slim">{tx('قصّة ضيقة')}</option>
+                    <option value="oversized">{tx('قصّة أوفرسايز')}</option>
+                    <option value="relaxed">{tx('قصّة واسعة')}</option>
+                  </select>
+                </Field>
+                <Field l={tx('طول الموديل (سم)')}><input className="in num" type="number" min="0" value={p.model_height ?? ''} onChange={(e) => set('model_height', e.target.value)} placeholder="178" /></Field>
+                <Field l={tx('المقاس اللي لابسه الموديل')}><input className="in" value={p.model_size || ''} onChange={(e) => set('model_size', e.target.value)} placeholder={tx('مثال: M')} /></Field>
+                <Field l={tx('ملاحظة عن القصّة')} hint={tx('اختياري. سطر قصير يظهر تحت المقاسات')} full><input className="in" maxLength={140} value={p.fit_note || ''} onChange={(e) => set('fit_note', e.target.value)} /></Field>
+              </div>
+              <h3 style={{ marginTop: 18 }}>{tx('قياسات القطعة (سم)')}</h3>
+              <p className="mut dsc">{tx('عرض الصدر والطول لكل مقاس. سيب أي خانة فاضية لو مش متاحة.')}</p>
+              {sizeVals.length ? (
+                <div style={{ display: 'grid', gridTemplateColumns: '72px 1fr 1fr', gap: 8, alignItems: 'center', maxWidth: 460 }}>
+                  <small className="mut">{tx('المقاس')}</small>
+                  <small className="mut">{tx('عرض الصدر')}</small>
+                  <small className="mut">{tx('الطول')}</small>
+                  {sizeVals.map((v) => (
+                    <React.Fragment key={v}>
+                      <b>{v}</b>
+                      <input className="in num" type="number" min="0" aria-label={`${v} ${tx('عرض الصدر')}`} value={(meas[v] || {}).chest ?? ''} onChange={(e) => setMeas((m) => ({ ...m, [v]: { ...(m[v] || {}), chest: e.target.value } }))} />
+                      <input className="in num" type="number" min="0" aria-label={`${v} ${tx('الطول')}`} value={(meas[v] || {}).length ?? ''} onChange={(e) => setMeas((m) => ({ ...m, [v]: { ...(m[v] || {}), length: e.target.value } }))} />
+                    </React.Fragment>
+                  ))}
+                </div>
+              ) : <small className="hint">{tx('أضف خيار مقاس في تبويب الخيارات الأول، وبعدها هتلاقي صف لكل مقاس هنا.')}</small>}
+            </>
+          )}
         </div>
       )}
 

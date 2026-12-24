@@ -681,6 +681,10 @@ vercel-live-feedback{display:none!important}
 .spk[data-ob][data-ds] .hd-acts .cartb{background:none;border:0;padding:0}
 .spk[data-ob][data-ds] .hd-acts .lang-t{background:none;border:0;padding:0;margin:0;white-space:nowrap;font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--ink);opacity:.86;cursor:pointer}
 .spk[data-ob][data-ds] .hd-acts .lang-t:hover{opacity:1}
+.spk[data-ob][data-ds] .hd-acts>*{width:auto;height:auto;min-width:0;padding:0;border:0;border-radius:0;background:none;flex:0 0 auto;overflow:visible}
+.spk[data-ob][data-ds] .hd-acts>.mode{width:32px;height:32px;min-width:32px}
+.spk[data-ob][data-ds] .hd-acts .lang-t{padding-inline-end:14px;border-inline-end:1px solid var(--ln2)}
+.spk[data-ob][data-ds] .hd-acts .cartb{white-space:nowrap;gap:6px}
 @media(max-width:1279px){
   .spk[data-ob][data-ds] .nav>:nth-child(n+6){display:none}
 }
@@ -711,4 +715,14 @@ vercel-live-feedback{display:none!important}
   .spk[data-ob][data-ds] .hero3 h1{font-size:clamp(25px,8.2vw,36px)}
   .spk[data-ob][data-ds] .hd-in{height:64px;gap:10px}
 }
+
+/* ================= 42) المقاس والقصّة: القياسات جوه شبكة المقاسات نفسها ================= */
+.spk[data-ob][data-ds] .sz-legend{margin:0 0 6px;font-size:11px;color:var(--mut);letter-spacing:.02em}
+.spk[data-ob][data-ds] .sz-box.has-m{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:6px 4px}
+.spk[data-ob][data-ds] .sz-box .sz-m{font-size:10px;font-weight:500;letter-spacing:0;line-height:1.15;color:var(--mut);white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.spk[data-ob][data-ds] .sz-box.on .sz-m{color:rgba(255,255,255,.85)}
+.spk[data-ob][data-ds] .fit-line{margin-top:10px;font-size:13px;line-height:1.5}
+.spk[data-ob][data-ds] .fit-line p{margin:0}
+.spk[data-ob][data-ds] .fit-line b{font-weight:600;color:var(--ink)}
+.spk[data-ob][data-ds] .fit-line .mut{margin-top:2px;font-size:12.5px;color:var(--mut)}
 `;
