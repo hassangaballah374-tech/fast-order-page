@@ -248,6 +248,14 @@ export const DS_CSS = `
 .spk[data-ds] .arc-n{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;text-align:center;inset-inline:8%;bottom:5%;font-size:calc(var(--arc-cw,150px) * .082);font-weight:700}
 .spk[data-ds] .arc-card{overflow:hidden}
 
+/* الفوتر: الأيقونات والنصوص الفرعية كانت بتاخد --c و--mut، فبتختفي على الفوتر الغامق في ثيمات سبايك.
+   دلوقتي بتورث لون الفوتر نفسه. */
+.spk[data-ds] .ft .ic{color:currentColor}
+.spk[data-ds] .ft-c{color:inherit;opacity:.92}
+.spk[data-pal="1"][data-ds] .ft-brand p,.spk[data-pal="1"][data-ds] .ft-c{color:rgba(255,255,255,.8)}
+.spk[data-pal="1"][data-ds] .ft-bot{border-top-color:rgba(255,255,255,.18)}
+.spk[data-mode="night"][data-ds] .ft-brand p,.spk[data-mode="night"][data-ds] .ft-c{color:var(--mut)}
+
 /* ---------- 13) التفاصيل الصغيرة ---------- */
 .spk[data-ds] .empty{padding:var(--s9) var(--s4);gap:var(--s3);display:flex;flex-direction:column;align-items:center}
 .spk[data-ds] .empty .ic{color:var(--mut);opacity:.7}
