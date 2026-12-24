@@ -174,7 +174,7 @@ export default function Shell({ children, footerExtra }) {
     if (!waOk) return undefined;
     const el = document.querySelector('.spk .waf');
     if (!el) return undefined;
-    const BLOCK = '.sg-p,.ob-price,.pc-p,.price,.ob-add,.pc-add,.b,.sg-n,.pc-t,.rl2-info h3,.mc-nm';
+    const BLOCK = '.sg-p,.ob-price,.pc-p,.price,.ob-add,.pc-add,.b,.sg-n,.pc-t,.rl2-info h3,.mc-nm,input,textarea,select,.fld,.co-sum,.sum';
     let raf = 0;
     const clear = () => el.style.removeProperty('--waf-lift');
     const blockedNow = () => {
