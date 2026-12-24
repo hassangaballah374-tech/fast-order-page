@@ -26,8 +26,10 @@ export const soldOut = (p) => p.track_stock && p.stock_quantity <= 0;
 
 export function ProductCard({ p }) {
   const tx = useT();
-  const { base, cur, slug, cfg } = useShop();
+  const { base, cur, slug, cfg, add } = useShop();
   const fav = useFavs(slug);
+  const [added, setAdded] = useState(false);
+  const isNew = !!(p.created_at && (Date.now() - new Date(p.created_at).getTime()) < 30 * 864e5);
   const tryOn = !!(cfg?.fitting?.enabled && cfg?.fitting?.ai?.enabled && (cfg?.fitting?.models || []).length);
   const tryIds = useTryIds(slug);
   const worn = tryIds.includes(String(p.id));
@@ -41,8 +43,16 @@ export function ProductCard({ p }) {
   const onSale = !rg.varies && saleActive(p) && p.compare_price > price;
   const off = onSale ? Math.round((1 - price / p.compare_price) * 100) : 0;
   const out = soldOut(p);
+  const quickAdd = () => {
+    if (out) return;
+    add({ product_id: p.id, title: p.title, image: front || '', price, qty: 1, options: {} });
+    track('AddToCart', { value: price, items: [{ id: p.id, title: p.title, price, qty: 1 }] });
+    setAdded(true);
+    setTimeout(() => setAdded(false), 2500);
+  };
   return (
     <div className="pc">
+      <div className="pc-media">
       {canFlip ? (
         <div className={'pc-img pc-flip' + (flipped ? ' on' : '')} role="button" tabIndex={0} aria-pressed={flipped}
           aria-label={flipped ? tx('{1} - اضغط لعرض الوجه', [p.title]) : tx('{1} - اضغط لعرض الظهر', [p.title])}
@@ -56,6 +66,9 @@ export function ProductCard({ p }) {
           {front ? <img src={front} alt={p.title} loading="lazy" /> : null}
         </Link>
       )}
+      {isNew ? <span className="pc-bdg">{tx('جديد')}</span> : null}
+      {out ? null : <button type="button" className={'pc-add' + (added ? ' ok' : '')} aria-label={tx('أضف للسلة')} title={tx('أضف للسلة')} onClick={quickAdd}><Icon name={added ? 'check' : 'cart'} size={17} /></button>}
+      </div>
       {sg ? (
         <div className="pc-sws" role="group" aria-label={sg.name}>
           {sg.values.filter((v) => isHttpUrl(sg.images[v])).slice(0, 6).map((v) => (
@@ -83,6 +96,38 @@ export function ProductCard({ p }) {
         <Link href={`${base}/p/${p.id}`} className="b p sm blk">{out ? tx('التفاصيل') : tx('عرض التفاصيل')}<Icon name="chevronEnd" size={15} className="ic-rtl" /></Link>
       </div>
     </div>
+  );
+}
+
+/* الهيرو: صورة منتج واحدة وتكوين واحد بدل الكولاج، مع السعر والوسم والزرين */
+export function HeroBuy({ p, title, sub, img }) {
+  const tx = useT();
+  const { base, cur, add } = useShop();
+  const [done, setDone] = useState(false);
+  const price = effectivePrice(p);
+  const cmp = p.compare_price && Number(p.compare_price) > price ? Number(p.compare_price) : 0;
+  const out = !!(p.track_stock && Number(p.stock_quantity) <= 0);
+  const buy = () => {
+    if (out) return;
+    add({ product_id: p.id, title: p.title, image: (p.images || [])[0] || '', price, qty: 1, options: {} });
+    track('AddToCart', { value: price, items: [{ id: p.id, title: p.title, price, qty: 1 }] });
+    setDone(true);
+    setTimeout(() => setDone(false), 4000);
+  };
+  return (
+    <section className="hero2">
+      <div className="hero2-copy">
+        <span className="hero2-eyebrow">{title}</span>
+        <h1>{p.title}</h1>
+        {sub ? <p className="hero2-sub">{sub}</p> : null}
+        <div className="hero2-price"><b className="num">{money(price, cur)}</b>{cmp ? <span className="old num">{money(cmp, cur)}</span> : null}</div>
+        <div className="hero2-acts">
+          <Link href={`${base}/p/${p.id}`} className="b p">{tx('عرض التفاصيل')}</Link>
+          {out ? null : <button type="button" className="b" onClick={buy}>{done ? tx('تمت الإضافة للسلة') : tx('أضف للسلة')}</button>}
+        </div>
+      </div>
+      <div className="hero2-media">{img ? <img src={img} alt={title} /> : null}</div>
+    </section>
   );
 }
 

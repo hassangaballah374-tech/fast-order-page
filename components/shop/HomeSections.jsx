@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ProductCard, Blocks, NewsletterForm, Stars } from './ui';
+import { ProductCard, Blocks, NewsletterForm, Stars, HeroBuy } from './ui';
 import Icon, { Glyph } from './Icons';
 import { safeUrl, HOME_SECTION_TYPES } from '../../lib/storeKit';
 import { orderByIds } from '../../lib/storeData';
@@ -50,6 +50,15 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
         if (s.type === 'hero') {
           const link = safeUrl(s.button_link) || '#products';
           const img = s.image || cfg.brand.banner;
+          const hp = products.find((x) => x.featured) || products[0] || null;
+          if (hp) {
+            const hi = (hp.images || [])[0] || img;
+            return (
+              <div className="wrap" key={key}>
+                <HeroBuy p={hp} title={T(s.title) || hp.title} sub={s.subtitle ? T(s.subtitle) : ''} img={hi} />
+              </div>
+            );
+          }
           return (
             <div className="wrap" key={key}>
               <div className={'hero' + (img ? ' img' : '')} style={img ? { backgroundImage: `url(${img})` } : undefined}>
@@ -103,12 +112,18 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
             <section className="wrap sec" key={key}>
               <Head s={s} />
               <div className="cats">
-                {categories.map((c) => (
-                  <Link key={c.id} href={`${base}/products?cat=${c.id}`} className="cat">
-                    {c.image ? <img src={c.image} alt={c.name} loading="lazy" /> : <div className="ph"><Icon name="tag" size={26} /></div>}
-                    {c.name}
-                  </Link>
-                ))}
+                {categories.map((c) => {
+                  const inCat = products.filter((x) => String(x.category_id || '') === String(c.id));
+                  const shot = c.image || (inCat.find((x) => (x.images || [])[0]) || { images: [] }).images[0] || '';
+                  return (
+                    <Link key={c.id} href={`${base}/products?cat=${c.id}`} className="cat">
+                      <div className="cat-im">
+                        {shot ? <img src={shot} alt={c.name} loading="lazy" /> : <div className="ph"><Icon name="tag" size={26} /></div>}
+                      </div>
+                      <span className="cat-nm"><b>{c.name}</b>{inCat.length ? <small className="num">{inCat.length} {T('منتج')}</small> : null}</span>
+                    </Link>
+                  );
+                })}
               </div>
             </section>
           );

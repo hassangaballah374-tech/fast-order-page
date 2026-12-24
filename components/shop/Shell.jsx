@@ -218,15 +218,17 @@ export default function Shell({ children, footerExtra }) {
             <Link href={`${base}/products`}>{tx('كل المنتجات')}</Link>
             <MegaMenu />
             {(cfg.looks?.enabled !== false && (cfg.looks?.items || []).length) ? <Link href={`${base}/looks`}>{tx('الإطلالات')}</Link> : null}
-            {(cfg.fitting?.enabled && ((cfg.fitting?.models || []).length || cfg.fitting?.builtin !== false) && Object.keys(cfg.fitting?.items || {}).length) ? <Link href={`${base}/fitting`}>{tx('غرفة القياس')}</Link> : null}
+            {(cfg.fitting?.enabled && ((cfg.fitting?.models || []).length || cfg.fitting?.builtin !== false) && Object.keys(cfg.fitting?.items || {}).length) ? <Link href={`${base}/fitting`}>{tx('غرفة القياس')}<i className="nav-bdg">{tx('مقاسك')}</i></Link> : null}
             <Link href={`${base}/favorites`}><Icon name="heart" size={15} /> {tx('المفضلة')}</Link>
             <Link href={`${base}/track`}>{tx('تتبع طلبك')}</Link>
           </nav>
           <span className="hd-sp" />
           <SearchBox />
-          {b.night_toggle !== false ? <ModeToggle /> : null}
-          <LangToggle />
-          <Link href={`${base}/cart`} className="cartb" aria-label={tx('السلة')} onClick={(e) => { if (cfg.cart?.drawer === false || /\/(cart|checkout)/.test(path || '')) return; e.preventDefault(); window.dispatchEvent(new Event('spike:cart-open')); }}><Icon name="cart" size={17} /><span className="cb-t">{tx('السلة')}</span>{count > 0 ? <span className="cnt num">{count}</span> : null}</Link>
+          <span className="hd-acts">
+            {b.night_toggle !== false ? <ModeToggle /> : null}
+            <LangToggle />
+            <Link href={`${base}/cart`} className="cartb" aria-label={tx('السلة')} onClick={(e) => { if (cfg.cart?.drawer === false || /\/(cart|checkout)/.test(path || '')) return; e.preventDefault(); window.dispatchEvent(new Event('spike:cart-open')); }}><Icon name="cart" size={17} /><span className="cb-t">{tx('السلة')}</span>{count > 0 ? <span className="cnt num">{count}</span> : null}</Link>
+          </span>
         </div>
       </header>
 

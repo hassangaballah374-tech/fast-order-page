@@ -62,7 +62,7 @@ export const NK_CSS = `
 
 /* ---------- 5) العناوين: وزن هادي ومسافات واسعة ---------- */
 .spk[data-ob][data-ds] :where(h1,h2,h3,h4){font-weight:600;letter-spacing:0}
-.spk[data-ob][data-ds] .sh{margin-bottom:18px}
+.spk[data-ob][data-ds] .sh{margin-bottom:18px;display:block}
 .spk[data-ob][data-ds] .sh h2{font-size:clamp(20px,2.5vw,28px);font-weight:600}
 .spk[data-ob][data-ds] .sh p{font-size:12.5px;font-weight:500;color:var(--mut);letter-spacing:0}
 .spk[data-ob][data-ds] .sec{padding-block:clamp(28px,4vw,48px)}
@@ -488,4 +488,91 @@ vercel-live-feedback{display:none!important}
 @media(max-width:939px){
   .spk[data-ob][data-ds] .pdp-cta .b.p{width:100vw;margin-inline:calc(50% - 50vw);border-radius:0;padding-inline:20px}
 }
+
+/* ================= 28) التسلسل الهرمي: عنوان تقيل وكحلي، وبيانات خفيفة =================
+   كان كل حاجة 400/500 عشان نهدى الصفحة، فالعنوان بقى زي النص. العنوان بيرجع 700
+   بلون كحلي غامق، والبيانات اللي تحته (الوصف، عدد المنتجات، تفاصيل السعر) 500
+   بلون أفتح. الجسم وأسماء المنتجات والأسعار زي ما هي. */
+.spk[data-ob][data-ds]{--navy:#082A3B}
+.spk[data-ob][data-ds] .sh{margin-bottom:18px;display:block}
+.spk[data-ob][data-ds] .sh h1,
+.spk[data-ob][data-ds] .sh h2{font-size:clamp(21px,2.1vw,29px);font-weight:700;color:var(--navy);letter-spacing:-.012em;line-height:1.28;margin:0}
+.spk[data-ob][data-ds] .sh p{font-size:14px;font-weight:500;color:var(--mut);margin-top:6px}
+.spk[data-ob][data-ds] .sh .ob-lnk{font-size:13px;font-weight:600;color:var(--ink)}
+
+/* ================= 29) الأقسام: صورة المنتج بدل الأيقونة، وعدد المنتجات ================= */
+.spk[data-ob][data-ds] .cats{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.spk[data-ob][data-ds] .cat{padding:0;border:1px solid var(--ln2);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 1px 2px rgba(16,24,40,.05);text-align:start;display:block;font-weight:500}
+.spk[data-ob][data-ds] .cat-im{aspect-ratio:3/4;overflow:hidden;background:var(--s2);display:block}
+.spk[data-ob][data-ds] .cat-im img,
+.spk[data-ob][data-ds] .cat-im .ph{width:100%;height:100%;object-fit:cover;object-position:center 30%;border-radius:0;margin:0;display:block;background:var(--s2);color:var(--mut)}
+.spk[data-ob][data-ds] .cat-im .ph{display:grid;place-items:center}
+.spk[data-ob][data-ds] .cat-nm{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:11px 13px 13px}
+.spk[data-ob][data-ds] .cat-nm b{font-size:14px;font-weight:600;color:var(--navy)}
+.spk[data-ob][data-ds] .cat-nm small{font-size:12px;font-weight:500;color:var(--mut);white-space:nowrap}
+
+/* ================= 30) الهيرو: صورة واحدة وتكوين واحد ================= */
+.spk[data-ob][data-ds] .hero2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center;background:var(--s2,var(--tint2,#F4F7FA));border-radius:22px;overflow:hidden;padding:clamp(18px,2.4vw,34px)}
+.spk[data-ob][data-ds] .hero2-media{border-radius:16px;overflow:hidden;background:var(--card);aspect-ratio:1/1;width:100%;max-height:560px}
+.spk[data-ob][data-ds] .hero2-media img{width:100%;height:100%;object-fit:cover;display:block}
+.spk[data-ob][data-ds] .hero2-copy{display:grid;gap:12px;align-content:center;justify-items:start;text-align:start}
+.spk[data-ob][data-ds] .hero2-copy h1,
+.spk[data-ob][data-ds] .hero2-sub,
+.spk[data-ob][data-ds] .hero2-price{width:100%}
+.spk[data-ob][data-ds] .hero2-eyebrow{font-size:12px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent);padding:6px 12px;border-radius:999px}
+.spk[data-ob][data-ds] .hero2-copy h1{font-size:clamp(30px,4.2vw,56px);font-weight:700;line-height:1.1;color:var(--navy);letter-spacing:-.02em;margin:0;text-align:start!important}
+.spk[data-ob][data-ds] .hero2-sub{font-size:clamp(14px,1.2vw,17px);font-weight:400;color:var(--mut);line-height:1.7;margin:0;max-width:44ch}
+.spk[data-ob][data-ds] .hero2-price{display:flex;align-items:baseline;gap:10px}
+.spk[data-ob][data-ds] .hero2-price b{font-size:22px;font-weight:600;color:var(--navy)}
+.spk[data-ob][data-ds] .hero2-price .old{font-size:15px;font-weight:400;color:var(--mut);text-decoration:line-through}
+.spk[data-ob][data-ds] .hero2-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.spk[data-ob][data-ds] .hero2-acts .b{min-height:52px;padding:0 30px;border-radius:999px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.spk[data-ob][data-ds] .hero2-acts .b.p{background:var(--navy);border-color:var(--navy);color:#fff}
+@media(max-width:939px){
+  .spk[data-ob][data-ds] .hero2{grid-template-columns:1fr;gap:16px;padding:14px;border-radius:16px}
+  .spk[data-ob][data-ds] .hero2-media{aspect-ratio:1/1;max-height:none}
+  .spk[data-ob][data-ds] .hero2-copy{gap:10px}
+  .spk[data-ob][data-ds] .hero2-copy h1{font-size:clamp(26px,7vw,34px)}
+  .spk[data-ob][data-ds] .cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .spk[data-ob][data-ds] .cat-nm{flex-direction:column;align-items:flex-start;gap:1px;padding:9px 11px 11px}
+  .spk[data-ob][data-ds] .cat-nm b{font-size:13.5px;white-space:normal;line-height:1.25;overflow:visible}
+  .spk[data-ob][data-ds] .cat-nm small{font-size:11px}
+  .spk[data-ob][data-ds] .hero2-acts{width:100%}
+  .spk[data-ob][data-ds] .hero2-acts .b{flex:1;min-height:50px;padding:0 16px}
+}
+
+/* ================= 31) الهيدر: مساحة تنفس، لوجو أكبر، ومنطقة للأدوات ================= */
+.spk[data-ob][data-ds] .hd-in{height:80px;gap:18px}
+.spk[data-ob][data-ds] .hd .logo img{max-height:52px;max-width:190px}
+.spk[data-ob][data-ds] .hd .logo span{font-size:19px;font-weight:700;color:var(--navy)}
+.spk[data-ob][data-ds] .hd-acts{display:flex;align-items:center;gap:2px;padding:4px;border:1px solid var(--ln2);border-radius:999px;background:var(--card)}
+.spk[data-ob][data-ds] .hd-acts>*{width:38px;height:38px;border:0;border-radius:999px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:none;flex:none}
+@media(max-width:939px){
+  .spk[data-ob][data-ds] .hd-in{height:64px;gap:10px}
+  .spk[data-ob][data-ds] .hd .logo img{max-height:40px;max-width:120px}
+  .spk[data-ob][data-ds] .hd-acts{padding:3px;gap:0}
+  .spk[data-ob][data-ds] .hd-acts>*{width:34px;height:34px}
+}
+
+/* ================= 32) بطاقة المنتج: تبديل الصورة عند المرور، شارة هادية، وإضافة سريعة ================= */
+.spk[data-ob][data-ds] .pc-media{position:relative}
+.spk[data-ob][data-ds] .pc-bdg{position:absolute;top:10px;inset-inline-end:10px;z-index:3;background:color-mix(in srgb,var(--navy) 92%,transparent);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.02em;padding:4px 9px;border-radius:999px}
+.spk[data-ob][data-ds] .pc-add{position:absolute;bottom:10px;inset-inline-end:10px;z-index:3;width:38px;height:38px;border-radius:999px;border:0;background:var(--card);color:var(--navy);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(16,24,40,.16);transition:background .18s,color .18s}
+.spk[data-ob][data-ds] .pc-add:hover,
+.spk[data-ob][data-ds] .pc-add.ok{background:var(--navy);color:#fff}
+@media(hover:hover){
+  .spk[data-ob][data-ds] .pc-flip:hover .pc-face:first-of-type{transform:rotateY(180deg)}
+  .spk[data-ob][data-ds] .pc-flip:hover .pc-back{transform:rotateY(0deg)}
+}
+
+/* ================= 33) الأقسام: مستطيل 3:4 واسم تقيل وسهم ================= */
+.spk[data-ob][data-ds] .cat-nm{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.spk[data-ob][data-ds] .cat-nm b{font-size:15px;font-weight:700;line-height:1.3;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spk[data-ob][data-ds] .cat-nm small{flex:none}
+
+/* ================= 34) شريط الإعلان: أرفع وأغمق ================= */
+.spk[data-ob][data-ds] .ann{background:var(--navy);color:#fff;font-size:11.5px;font-weight:500;letter-spacing:.01em;padding:6px 12px}
+
+/* ================= 35) غرفة القياس: شارة في القائمة ================= */
+.spk[data-ob][data-ds] .nav-bdg{margin-inline-start:6px;font-style:normal;font-size:10px;font-weight:600;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink);padding:3px 7px;border-radius:999px}
 `;
