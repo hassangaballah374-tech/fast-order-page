@@ -164,7 +164,10 @@ export default function MerchantDashboard() {
       setUid(key);
       await loadStore(key);
       /* ملخص التفعيل: كام طلب من المنحة المجانية، وهل اللوحة مقفولة لحين الدفع */
-      try { const a = await api('/api/dashboard/activation', { store_id: key }); if (!off && a?.ok) setAct(a); } catch { /* بدون ملخص */ }
+      try {
+        const a = await api('/api/dashboard/activation', { store_id: key });
+        if (!off && a?.ok) { setAct(a); if (a.provisioned) await loadStore(key); }
+      } catch { /* بدون ملخص */ }
       const { data: c } = await supabase.from('store_config').select('config').eq('store_id', key).maybeSingle();
       rawRef.current = c?.config && typeof c.config === 'object' ? c.config : {};
       try { const r = await api('/api/platform/locks', { action: 'get', uid: key }); if (!off && r?.ok) setLocks(parseLocks(r.locks)); } catch { /* بدون أقفال */ }
