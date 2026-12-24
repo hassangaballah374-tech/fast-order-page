@@ -28,7 +28,7 @@ function Grid({ list, cols }) {
 
 /* يعرض أقسام الصفحة الرئيسية بالترتيب الذي حدده التاجر */
 export default function HomeSections({ cfg, base, products, categories, reviews, blocks, bestIds }) {
-  const { T } = getT();
+  const { T, lang } = getT();
   const sections = (cfg.home.sections || []).filter((s) => s && s.enabled !== false && HOME_SECTION_TYPES[s.type]);
   const handled = new Set(sections.filter((s) => s.type === 'blocks').map((s) => s.placement || 'home_top'));
   const topBlocks = blocks.filter((b) => b.placement === 'home_top');
