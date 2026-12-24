@@ -127,7 +127,7 @@ export const SYS_CSS = `
 .spk .more{display:inline-block;font-size:13px;font-weight:800;border-bottom:1.5px solid currentColor;padding-bottom:2px}
 
 /* الثيمات الداكنة: بلاطة الصورة بيضاء عشان خلفيات الصور البيضا تذوب */
-.spk[data-ob][data-dk="1"] .pc-img,.spk[data-ob][data-dk="1"] .gal-main,.spk[data-ob][data-dk="1"] .gal-th button,.spk[data-ob][data-dk="1"] .cat img,.spk[data-ob][data-dk="1"] .cat .ph{background:#fff}
+.spk[data-ob][data-dk="1"] .pc-img,.spk[data-ob][data-dk="1"] .gal-main,.spk[data-ob][data-dk="1"] .gal-th button,.spk[data-ob][data-dk="1"] .cat img{background:#fff}
 /* ===== هوية سبايك (نهاري/ليلي): تفعل مع ثيمي «سبايك نهاري/ليلي» فقط ===== */
 .spk[data-mode="night"]{--bg:var(--n-bg,#061C2A)!important;--card:var(--n-card,#0A2A3E)!important;--ink:var(--n-ink,#E8F1F8)!important;--mut:var(--n-mut,#8FA9BC)!important;--ln:var(--n-ln,#16435D)!important;--tint:var(--n-tint,#0F3650)!important;--tint2:var(--n-tint2,#082436)!important;--deep:var(--n-deep,#02131E)!important;color-scheme:dark}
 .spk[data-mode="night"][data-pal="1"],.spk[data-mode="night"]{--c:var(--n-c,#5BB6E0)!important;--onc:var(--n-onc,#04202F)!important;--btn:var(--n-btn,var(--n-c))!important;--onbtn:var(--n-onbtn,var(--n-onc))!important}
@@ -147,7 +147,7 @@ export const SYS_CSS = `
 .spk[data-pal="1"] .trust{background:var(--tint2);border-radius:16px;padding:clamp(12px,2vw,20px);gap:10px}
 .spk[data-ob][data-pal="1"] .ti{border:0;background:transparent}
 .spk[data-pal="1"] .ti i{color:var(--ink)}
-.spk[data-ob][data-pal="1"] .pc-img,.spk[data-ob][data-pal="1"] .cat img,.spk[data-ob][data-pal="1"] .cat .ph{background:var(--card)}
+.spk[data-ob][data-pal="1"] .pc-img,.spk[data-ob][data-pal="1"] .cat img{background:var(--card)}
 .spk[data-ob][data-pal="1"] .banner{background:var(--tint);border-color:transparent}
 .spk[data-ob][data-pal="1"] .ft{background:var(--deep);color:#fff;border-top:0}
 .spk[data-ob][data-pal="1"] .ft h4{color:#fff}
@@ -156,7 +156,7 @@ export const SYS_CSS = `
 .spk[data-ob][data-pal="1"] .ft .soc a{border-color:rgba(255,255,255,.3);color:#fff}
 .spk[data-ob][data-pal="1"] .ft .b.wa{color:#fff}
 .spk[data-ob][data-pal="1"] .ft .pw{color:rgba(255,255,255,.55)}
-.spk[data-mode="night"] .pc-img,.spk[data-mode="night"] .gal-main,.spk[data-mode="night"] .gal-th button,.spk[data-mode="night"] .cat img,.spk[data-mode="night"] .cat .ph{background:#fff}
+.spk[data-mode="night"] .pc-img,.spk[data-mode="night"] .gal-main,.spk[data-mode="night"] .gal-th button,.spk[data-mode="night"] .cat img{background:#fff}
 .spk[data-mode="night"] .ob-it,.spk[data-mode="night"] .ob-fpic,.spk[data-mode="night"] .ob-ths img{mix-blend-mode:normal}
 @media(max-width:699px){
 .spk[data-ob] .chips{display:flex;flex-wrap:wrap;gap:6px}

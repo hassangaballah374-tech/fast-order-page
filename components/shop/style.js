@@ -64,6 +64,9 @@ export const SHOP_CSS = `
 .spk .cat img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:calc(var(--r) - 6px);margin-bottom:8px}
 .spk .cat .ph{width:100%;aspect-ratio:1;border-radius:calc(var(--r) - 6px);margin-bottom:8px;background:var(--ln);display:flex;align-items:center;justify-content:center;font-size:32px}
 .spk .cat.act{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}
+/* قسم من غير صورة: بلاطة مقصودة باسم القسم على سطح الثيم، مش مربع فاضي */
+.spk .cats .cat .ph.tx svg{color:var(--c);opacity:.9}
+.spk .cat .cn{display:block}
 
 .spk .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media(min-width:700px){.spk .grid{grid-template-columns:repeat(3,1fr);gap:16px}}

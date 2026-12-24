@@ -104,9 +104,10 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
               <Head s={s} />
               <div className="cats">
                 {categories.map((c) => (
-                  <Link key={c.id} href={`${base}/products?cat=${c.id}`} className="cat">
-                    {c.image ? <img src={c.image} alt={c.name} loading="lazy" /> : <div className="ph"><Icon name="tag" size={26} /></div>}
-                    {c.name}
+                  <Link key={c.id} href={`${base}/products?cat=${c.id}`} className={'cat' + (c.image ? '' : ' noimg')} aria-label={c.name}
+                    style={c.image ? undefined : { background: 'var(--c)', border: '1px solid color-mix(in srgb, var(--c) 60%, var(--ink))', borderRadius: 'var(--r)', padding: 10, color: 'var(--onc)', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 800, lineHeight: 1.4 }}>
+                    {c.image ? <img src={c.image} alt={c.name} loading="lazy" /> : null}
+                    <span className="cn">{c.name}</span>
                   </Link>
                 ))}
               </div>
