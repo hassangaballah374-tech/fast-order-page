@@ -13,6 +13,7 @@ import { netLevel } from '../../../../lib/netRisk';
 import { verifyTurnstile } from '../../../../lib/turnstile';
 import { getT, getLang } from '../../../../lib/i18n/server';
 import { getGateway, startPaymob, startFawry } from '../../../../lib/payments';
+import { currencyCode } from '../../../../lib/siteNumbers';
 const T = (k, v) => getT().T(k, v);
 
 export const runtime = 'nodejs';
@@ -177,8 +178,8 @@ export async function POST(req) {
     const res = payment === 'instapay'
       ? { ok: true }
       : payment === 'paymob'
-      ? await startPaymob({ gw, order: o, customer: cust, notifyUrl, redirectUrl: `${origin}/shop/${store.store_slug}/thank-you?paid=1` })
-      : await startFawry({ gw, order: o, customer: cust, notifyUrl });
+      ? await startPaymob({ gw, order: o, customer: cust, notifyUrl, currency: currencyCode(cfg), redirectUrl: `${origin}/shop/${store.store_slug}/thank-you?paid=1` })
+      : await startFawry({ gw, order: o, customer: cust, notifyUrl, currency: currencyCode(cfg) });
     if (!res.ok) {
       await sb.from('orders').update({ status: 'cancelled', payment_status: 'failed' }).eq('id', created.id);
       await restoreStockForLines(sb, stock.taken);
@@ -226,7 +227,7 @@ export async function POST(req) {
     order: { ...row },
     ip, ua: req.headers.get('user-agent') || '',
     url: `${new URL(req.url).origin}/shop/${store.store_slug}/thank-you`,
-    eventId,
+    eventId, currency: currencyCode(cfg),
   }));
 
   return NextResponse.json({ ok: true, order_no: created.order_no, token: created.public_token, total: orderTotal, event_id: eventId, held: !!heldUntil, hold_until: heldUntil, pay });

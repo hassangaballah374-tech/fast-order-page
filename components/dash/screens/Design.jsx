@@ -132,7 +132,7 @@ export function ThemesScreen() {
 /* ====================== تعديل الصفحة الرئيسية ====================== */
 const UNIQUE_TYPES = ['hero', 'trust', 'categories', 'testimonials', 'newsletter'];
 const SECTION_FIELDS = {
-  hero: [{ k: 'title', l: 'العنوان الرئيسي' }, { k: 'subtitle', l: 'عنوان فرعي' }, { k: 'image', l: 'صورة الغلاف', type: 'image', folder: 'home' }, { k: 'button_text', l: 'نص الزر' }, { k: 'button_link', l: 'رابط الزر', type: 'ltr', ph: '#products' }],
+  hero: [{ k: 'title', l: 'العنوان الرئيسي' }, { k: 'subtitle', l: 'عنوان فرعي' }, { k: 'title_en', l: 'العنوان الرئيسي (بالإنجليزي)' }, { k: 'subtitle_en', l: 'عنوان فرعي (بالإنجليزي)' }, { k: 'image', l: 'صورة الغلاف', type: 'image', folder: 'home' }, { k: 'button_text', l: 'نص الزر' }, { k: 'button_link', l: 'رابط الزر', type: 'ltr', ph: '#products' }],
   banner: [{ k: 'title', l: 'العنوان' }, { k: 'subtitle', l: 'نص فرعي' }, { k: 'image', l: 'صورة البانر', type: 'image', folder: 'home' }, { k: 'button_text', l: 'نص الزر' }, { k: 'button_link', l: 'رابط الزر', type: 'ltr' }],
   trust: [{ k: 'title', l: 'العنوان (اختياري)' }, { k: 'items', l: 'المميزات: سطر لكل ميزة بصيغة رمز|عنوان|وصف (اتركه فارغاً للاستخدام الافتراضي)', type: 'lines', rows: 5, ph: '🚚|شحن سريع|لكل المحافظات' }],
   categories: [{ k: 'title', l: 'العنوان' }, { k: 'subtitle', l: 'نص فرعي' }],

@@ -5,13 +5,24 @@ import { useShop } from './StoreContext';
 import { track } from './tracker';
 import Checkout from './Checkout';
 import { soldOut } from './ui';
-import { money, effectivePrice, unitPrice, overridePrice, valueSoldOut, saleActive } from '../../lib/storeKit'; 
+import { money, effectivePrice, unitPrice, overridePrice, valueSoldOut, saleActive } from '../../lib/storeKit';
+import { numVal } from '../../lib/siteNumbers'; 
 import { fontHref, isDark } from '../../lib/themes100';
 import { lpThemeCss } from '../../lib/landingThemes';
 import WaIcon from './WaIcon';
 import { flowHit } from './flowClient';
 import { nextHref } from '../../lib/flowKit';
 import { renderBlock, SectionWrap, useBuilderBridge } from './LpBlocks';
+
+/* مدة الاسترجاع بتيجي من إعدادات الأرقام. لو مقفولة أو فاضية بنشيل الجملة الزمنية
+   بدل ما نطبع صفر أو {days} على الصفحة. */
+const fillDays = (txt, cfg) => {
+  const t0 = String(txt || '');
+  if (!t0.includes('{days}')) return t0;
+  const d = numVal(cfg, 'returns_days');
+  if (d) return t0.replace(/\{days\}/g, String(d));
+  return t0.replace(/\s*خلال\s*\{days\}\s*يوم\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+};
 
 const ytId = (u) => { const m = String(u || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : ''; };
 const scrollToOrder = () => {
@@ -196,7 +207,7 @@ function Section({ s, ctx }) {
           <Reveal>
             <div className="lp-guar">
               <div className="lp-shield">{d.icon || '🛡️'}</div>
-              <div><h3>{d.title || tx('ضمان الاستبدال والاسترجاع')}</h3><p>{d.text}</p></div>
+              <div><h3>{d.title || tx('ضمان الاستبدال والاسترجاع')}</h3><p>{fillDays(d.text, ctx && ctx.cfg)}</p></div>
             </div>
           </Reveal>
         </section>
@@ -299,7 +310,7 @@ export default function LandingView({ funnel: fnProp, product: p, flow }) {
   const hasOrder = shown.some((x) => x.type === 'order');
   const all = hasOrder || isPageStep ? shown : [...shown, { id: 'o_auto', type: 'order', data: {} }];
   const flowCtx = flow ? { slug: flow.slug, step: flow.step, next: nextHref(base, flow, flow.step, 'continue') } : null;
-  const ctx = { fn, p, price, onSale, cur, slug, scarce, scarText, setLight, flow: flowCtx };
+  const ctx = { fn, p, price, onSale, cur, slug, scarce, scarText, setLight, flow: flowCtx, cfg };
   const [showSticky, setShowSticky] = useState(false);
 
   useEffect(() => { track('ViewContent', { value: price, items: [{ id: p.id, title: p.title, price, qty: 1 }] }); }, [p.id]);

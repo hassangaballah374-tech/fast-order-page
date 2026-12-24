@@ -17,7 +17,7 @@ const DEFAULT_TRUST = ['🚚|شحن سريع|لكل محافظات مصر', '�
 const lines = (v) => (Array.isArray(v) ? v : String(v || '').split('\n')).map((x) => String(x).trim()).filter(Boolean);
 
 function Head({ s }) {
-  const { T } = getT();
+  const { T, lang } = getT();
   if (!s.title && !s.subtitle) return null;
   return <div className="sh">{s.title ? <h2>{T(s.title)}</h2> : null}{s.subtitle ? <p>{T(s.subtitle)}</p> : null}</div>;
 }
@@ -52,11 +52,15 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
           const img = s.image || cfg.brand.banner;
           /* التركيبة المرجعية: عنوان واحد كبير في النص، من غير صورة وراه ولا كروت.
              بنستخدم سطر العنوان الفرعي (الجملة التسويقية) كعنوان، واسم المتجر لو مفيش سطر. */
-          const head = (s.subtitle ? T(s.subtitle) : '') || T(s.title) || '';
+          /* النسخة الإنجليزية: للتاجر عنوان وسطر بالإنجليزي في محرر القسم، ولو سايبهم فاضيين بيظهر العربي */
+          const headEn = lang === 'en' ? String(s.title_en || '').trim() : '';
+          const subEn = lang === 'en' ? String(s.subtitle_en || '').trim() : '';
+          const head = headEn || (s.subtitle ? T(s.subtitle) : '') || T(s.title) || '';
+          const sub = subEn;
           if (head) {
             return (
               <div className="wrap" key={key}>
-                <HeroType title={head} cta={s.button_text ? T(s.button_text) : ''} href={link} />
+                <HeroType title={head} sub={sub} cta={s.button_text ? T(s.button_text) : ''} href={link} />
               </div>
             );
           }
