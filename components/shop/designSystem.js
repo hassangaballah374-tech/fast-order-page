@@ -244,6 +244,10 @@ export const DS_CSS = `
 .spk[data-ds] .arc-buy :where(.ob-cnt,.ob-lbl){color:var(--mut)}
 .spk[data-ds] .arc-buy :where(.b,.ob-add){border-radius:var(--rd-pill);min-height:var(--tap)}
 
+/* قوس: اسم المنتج على الكارت كان سطر واحد مقصوص من حافة المسرح، فبقى سطرين جوّه الكارت */
+.spk[data-ds] .arc-n{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;text-align:center;inset-inline:8%;bottom:5%;font-size:calc(var(--arc-cw,150px) * .082);font-weight:700}
+.spk[data-ds] .arc-card{overflow:hidden}
+
 /* ---------- 13) التفاصيل الصغيرة ---------- */
 .spk[data-ds] .empty{padding:var(--s9) var(--s4);gap:var(--s3);display:flex;flex-direction:column;align-items:center}
 .spk[data-ds] .empty .ic{color:var(--mut);opacity:.7}
