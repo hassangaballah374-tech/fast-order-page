@@ -9,10 +9,6 @@ import { withV } from '../lib/brand';
 export const LOGO_LIGHT = '/brand/spike-light.png';
 export const LOGO_NIGHT = '/brand/spike-night.png';
 
-const CSS = `.spk-lg-n{display:none!important}
-.app.dk .spk-lg-n,.spk[data-dk="1"] .spk-lg-n{display:block!important}
-.app.dk .spk-lg-l,.spk[data-dk="1"] .spk-lg-l{display:none!important}`;
-
 export default function SpikeLogo({ dark, className = '', style, alt, ...rest }) {
   const { brand } = useBrand();
   const light = withV(brand.logo_light, brand.v) || LOGO_LIGHT;
@@ -23,7 +19,6 @@ export default function SpikeLogo({ dark, className = '', style, alt, ...rest })
   }
   return (
     <>
-      <style>{CSS}</style>
       <img src={light} alt={a} className={`spk-lg-l ${className}`} style={style} {...rest} />
       <img src={night} alt={a} className={`spk-lg-n ${className}`} style={style} {...rest} />
     </>
