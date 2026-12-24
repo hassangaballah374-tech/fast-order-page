@@ -6,7 +6,8 @@ import { useShop } from './StoreContext';
 import { track } from './tracker';
 import { useFavs } from './favs';
 import { toggleTry, useTryIds } from './tryonBus';
-import { money, effectivePrice, priceRange, overridePrice, saleActive, safeUrl, youtubeId, swatchGroup, isHttpUrl } from '../../lib/storeKit';
+import { money, effectivePrice, priceRange, overridePrice, saleActive, safeUrl, youtubeId, swatchGroup, isHttpUrl, unitPrice, valueSoldOut, optionImage } from '../../lib/storeKit';
+import { sizeGroupOf } from '../../lib/sizeFinder';
 import Icon, { Glyph } from './Icons';
 
 const HEX = /^#[0-9a-fA-F]{3,8}$/;
@@ -43,15 +44,55 @@ export function ProductCard({ p }) {
   const onSale = !rg.varies && saleActive(p) && p.compare_price > price;
   const off = onSale ? Math.round((1 - price / p.compare_price) * 100) : 0;
   const out = soldOut(p);
+  /* شبكة المقاسات: بتظهر بس لو المنتج له مجموعة مقاسات حقيقية، وكل الخيارات التانية متحددة،
+     وفيه مقاس واحد على الأقل متاح. مفيش لستة S-XXL جاهزة ومفيش اختراع. */
+  const groups = Array.isArray(p.variants) ? p.variants : [];
+  const sizeG = sizeGroupOf(p);
+  const sizeVals = sizeG && Array.isArray(sizeG.values) ? sizeG.values : [];
+  const othersOk = groups.every((g) => g === sizeG || (sg && g.name === sg.name && !!color));
+  const showSize = !out && !!sizeG && sizeVals.length > 0 && othersOk;
+  const sizeDead = showSize && !sizeVals.some((v) => !valueSoldOut(sizeG, v));
+  const [sheet, setSheet] = useState(false);
+  const [picked, setPicked] = useState('');
+  const [okSize, setOkSize] = useState('');
+  const [escOff, setEscOff] = useState(false);
+  const [hot, setHot] = useState(false);
+  useEffect(() => {
+    if (!okSize) return undefined;
+    const t = setTimeout(() => { setOkSize(''); setSheet(false); }, 2200);
+    return () => clearTimeout(t);
+  }, [okSize]);
+  useEffect(() => {
+    if (!sheet) return undefined;
+    const onDoc = (e) => { if (!(e.target && e.target.closest && e.target.closest('.pc-size'))) setSheet(false); };
+    document.addEventListener('pointerdown', onDoc, true);
+    return () => document.removeEventListener('pointerdown', onDoc, true);
+  }, [sheet]);
+  const pickSize = (v) => {
+    if (!sizeG || valueSoldOut(sizeG, v)) return;
+    const opts = { ...(sg && color ? { [sg.name]: color } : {}), [sizeG.name]: v };
+    const unit = unitPrice(p, opts);
+    const im = optionImage(p, opts) || front || '';
+    add({ product_id: p.id, title: p.title, image: im, price: unit, qty: 1, options: opts });
+    track('AddToCart', { value: unit, items: [{ id: p.id, title: p.title, price: unit, qty: 1 }] });
+    setPicked(v);
+    setOkSize(v);
+  };
   const quickAdd = () => {
     if (out) return;
+    if (showSize) { setSheet(true); setEscOff(false); return; }
     add({ product_id: p.id, title: p.title, image: front || '', price, qty: 1, options: {} });
     track('AddToCart', { value: price, items: [{ id: p.id, title: p.title, price, qty: 1 }] });
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
   };
   return (
-    <div className="pc">
+    <div className={'pc' + (showSize ? ' has-size' : '') + (hot ? ' hot' : '') + (escOff ? ' esc-hide' : '')}
+      onKeyDown={(e) => { if (e.key === 'Escape') { setSheet(false); setEscOff(true); } }}
+      onMouseEnter={() => { if (showSize) setHot(true); }}
+      onMouseLeave={() => { setHot(false); setEscOff(false); }}
+      onFocus={() => { if (showSize) setHot(true); }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHot(false); }}>
       <div className="pc-media">
       {canFlip ? (
         <div className={'pc-img pc-flip' + (flipped ? ' on' : '')} role="button" tabIndex={0} aria-pressed={flipped}
@@ -67,7 +108,23 @@ export function ProductCard({ p }) {
         </Link>
       )}
       {isNew ? <span className="pc-bdg">{tx('جديد')}</span> : null}
-      {out ? null : <button type="button" className={'pc-add' + (added ? ' ok' : '')} aria-label={tx('أضف للسلة')} title={tx('أضف للسلة')} onClick={quickAdd}><Icon name={added ? 'check' : 'cart'} size={17} /></button>}
+      {out ? null : sizeDead ? (
+        <Link href={`${base}/p/${p.id}`} className="pc-add" aria-label={tx('اختر المقاس')} title={tx('اختر المقاس')}><Icon name="cart" size={17} /></Link>
+      ) : (
+        <button type="button" className={'pc-add' + (added ? ' ok' : '') + (sheet ? ' on' : '')} aria-label={showSize ? tx('اختر المقاس') : tx('أضف للسلة')} title={showSize ? tx('اختر المقاس') : tx('أضف للسلة')} aria-expanded={showSize ? sheet : undefined} onClick={quickAdd}><Icon name={added ? 'check' : 'cart'} size={17} /></button>
+      )}
+      {showSize ? (
+        <div className={'pc-size' + (sheet ? ' on' : '')} role="group" aria-label={sizeG.name}>
+          {okSize ? <div className="pc-ok" role="status"><Icon name="check" size={14} />{tx('أُضيف للسلة')} · {sizeG.name} {okSize}</div> : null}
+          <div className="pc-szs">{sizeVals.map((v) => {
+            const so = valueSoldOut(sizeG, v);
+            return (
+              <button type="button" key={v} className={'pc-sz' + (picked === v ? ' on' : '') + (so ? ' so' : '')} disabled={so} aria-pressed={picked === v}
+                aria-label={so ? `${sizeG.name} ${v} - ${tx('نفد')}` : `${sizeG.name} ${v}`} title={so ? tx('نفد') : undefined} onClick={() => pickSize(v)}>{v}</button>
+            );
+          })}</div>
+        </div>
+      ) : null}
       </div>
       {sg ? (
         <div className="pc-sws" role="group" aria-label={sg.name}>

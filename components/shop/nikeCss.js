@@ -575,4 +575,33 @@ vercel-live-feedback{display:none!important}
 
 /* ================= 35) غرفة القياس: شارة في القائمة ================= */
 .spk[data-ob][data-ds] .nav-bdg{margin-inline-start:6px;font-style:normal;font-size:10px;font-weight:600;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink);padding:3px 7px;border-radius:999px}
+
+/* ================= 36) شبكة المقاسات على كارت المنتج =================
+   زي جيم شارك: هوفر على الكارت يطلع جريد المقاسات فوق آخر الصورة.
+   الأهم: الحاوية pointer-events:none والخلايا بس pointer-events:auto،
+   عشان لينك الكارت يفضل شغال في كل حتة ما عدا الخلايا نفسها. */
+.spk[data-ob][data-ds] .pc{position:relative}
+.spk[data-ob][data-ds] .pc-size{position:absolute;inset-inline:0;bottom:0;z-index:4;padding:7px;background:rgba(255,255,255,.97);border-top:1px solid var(--ln);opacity:0;pointer-events:none;transition:opacity .15s ease}
+/* مفيش visibility:hidden هنا: الخلية المخفية بالكامل مش بتاخد فوكس، فالكيبورد ما كانش هيفتح الجريد.
+   الإخفاء بالشفافية، والقفل بالمؤشر: الخلايا نفسها pointer-events:none لحد ما الجريد يبان. */
+.spk[data-ob][data-ds] .pc-size.on{opacity:1}
+.spk[data-ob][data-ds] .pc-size.on .pc-sz{pointer-events:auto}
+.spk[data-ob][data-ds] .pc.esc-hide .pc-size{opacity:0!important;pointer-events:none!important}
+/* الحالة بيديرها جافاسكريبت (.hot من ماوس إنتر/فوكس) مش @media(hover) —
+   أجهزة كتير بتبلّغ hover:none وهي فيها ماوس، وكانت هتفضل من غير جريد. */
+.spk[data-ob][data-ds] .pc.hot .pc-size{opacity:1}
+.spk[data-ob][data-ds] .pc.hot .pc-sz{pointer-events:auto}
+.spk[data-ob][data-ds] .pc.hot .pc-add{opacity:0;pointer-events:none}
+.spk[data-ob][data-ds] .pc-szs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln)}
+.spk[data-ob][data-ds] .pc-sz{pointer-events:none;min-height:34px;padding:0 2px;background:#fff;border:0;border-radius:0;color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:500;line-height:1;display:grid;place-items:center;cursor:pointer}
+.spk[data-ob][data-ds] .pc-sz:hover{background:var(--s2,var(--tint2,#F4F7FA))}
+.spk[data-ob][data-ds] .pc-sz.on,.spk[data-ob][data-ds] .pc-sz.on:hover{background:var(--navy);color:#fff}
+.spk[data-ob][data-ds] .pc-sz.so{color:var(--mut);opacity:.45;text-decoration:line-through;background:#fff;cursor:not-allowed}
+.spk[data-ob][data-ds] .pc-sz:focus-visible{outline:2px solid var(--navy);outline-offset:-3px}
+.spk[data-ob][data-ds] .pc-ok{display:flex;align-items:center;gap:5px;padding:0 2px 6px;font-size:11.5px;font-weight:600;color:var(--navy)}
+@media(max-width:640px){
+  .spk[data-ob][data-ds] .pc-size{padding:6px}
+  .spk[data-ob][data-ds] .pc-szs{grid-template-columns:repeat(4,minmax(38px,1fr))}
+  .spk[data-ob][data-ds] .pc-sz{min-height:40px;font-size:12px}
+}
 `;
