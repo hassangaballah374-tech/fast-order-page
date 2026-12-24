@@ -11,6 +11,7 @@ const GROUPS = [
   ['shipping', 'الشحن والتوصيل'],
   ['policies', 'الاسترجاع والاستبدال'],
   ['offer', 'عرض أول طلب'],
+  ['product', 'المنتج والمقاس'],
   ['protection', 'حماية الطلبات'],
   ['timing', 'توقيت النوافذ المنبثقة'],
   ['money', 'العملة'],
@@ -24,6 +25,8 @@ const LABEL = {
   returns_days: 'مدة الاسترجاع (أيام)',
   size_exchange: 'استبدال المقاس',
   first_code: 'كود أول طلب',
+  low_stock: 'آخر كام قطعة تتحسب «آخر كمية»',
+  size_unit: 'تحويل سم/بوصة في دليل المقاسات',
   protect_dup_hours: 'منع تكرار الطلب لنفس الرقم (ساعات)',
   protect_max_orders: 'أقصى عدد طلبات من نفس الرقم في اليوم',
   protect_min_fill: 'أقل مدة لملء الطلب (ثواني)',
@@ -45,6 +48,8 @@ const COND_LABEL = {
 const HINT = {
   currency_code: 'بيستخدم في البكسلات وبيانات جوجل. الافتراضي EGP.',
   announcement_en: 'اتركه فاضي والمتجر هيعرض نص الإعلان العربي زي ما هو.',
+  low_stock: 'المخزون بيتقرأ لكل مقاس من المنتج نفسه. قفله أو سيبه فاضي ومفيش أي سطر بيظهر.',
+  size_unit: 'بيضيف زرار سم/بوصة في دليل المقاسات. القياسات بتتخزن سم مرة واحدة.',
 };
 
 export function NumbersScreen() {
@@ -89,10 +94,10 @@ export function NumbersScreen() {
                     {HINT[d.k] ? <small className="hint">{tx(HINT[d.k])}</small> : null}
                   </div>
                   <div style={{ display: 'grid', gap: 6 }}>
-                    <input className={'in' + (text ? '' : ' num')} type={text ? 'text' : 'number'} min={text ? undefined : 0}
+                    {d.flag ? null : <input className={'in' + (text ? '' : ' num')} type={text ? 'text' : 'number'} min={text ? undefined : 0}
                       value={b.v !== undefined ? b.v : (d.v === '' ? '' : d.v)}
                       placeholder={d.v === '' ? '—' : String(d.v)}
-                      onChange={(e) => set(d.k, { v: e.target.value })} />
+                      onChange={(e) => set(d.k, { v: e.target.value })} />}
                     {d.cond || d.days ? (
                       <input className={'in' + (d.days ? ' num' : '')} type={d.days ? 'number' : 'text'} min={d.days ? 0 : undefined}
                         value={b.c || ''} placeholder={tx(COND_LABEL[d.k] || 'شرط (اختياري)')}

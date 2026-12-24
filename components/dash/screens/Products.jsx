@@ -229,6 +229,8 @@ function ProductEditor({ product, cats, products, api, onClose }) {
       const mh = asNumber(p.model_height);
       row.model_height = mh > 0 ? mh : null;
       row.model_size = String(p.model_size || '').trim().slice(0, 12) || null;
+      const gsm = asNumber(p.fabric_gsm);
+      row.fabric_gsm = gsm > 0 ? Math.round(gsm) : null;
       const clean = {};
       for (const v of sizeVals) {
         const c = asNumber((meas[v] || {}).chest);
@@ -334,6 +336,7 @@ function ProductEditor({ product, cats, products, api, onClose }) {
                 </Field>
                 <Field l={tx('طول الموديل (سم)')}><input className="in num" type="number" min="0" value={p.model_height ?? ''} onChange={(e) => set('model_height', e.target.value)} placeholder="178" /></Field>
                 <Field l={tx('المقاس اللي لابسه الموديل')}><input className="in" value={p.model_size || ''} onChange={(e) => set('model_size', e.target.value)} placeholder={tx('مثال: M')} /></Field>
+                <Field l={tx('وزن القماش (جرام)')} hint={tx('اختياري. يظهر مع القصّة تحت المقاسات')}><input className="in num" type="number" min="0" value={p.fabric_gsm ?? ''} onChange={(e) => set('fabric_gsm', e.target.value)} placeholder="400" /></Field>
                 <Field l={tx('ملاحظة عن القصّة')} hint={tx('اختياري. سطر قصير يظهر تحت المقاسات')} full><input className="in" maxLength={140} value={p.fit_note || ''} onChange={(e) => set('fit_note', e.target.value)} /></Field>
               </div>
               <h3 style={{ marginTop: 18 }}>{tx('قياسات القطعة (سم)')}</h3>
