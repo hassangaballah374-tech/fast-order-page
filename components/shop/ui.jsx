@@ -49,9 +49,14 @@ export function ProductCard({ p }) {
   const groups = Array.isArray(p.variants) ? p.variants : [];
   const sizeG = sizeGroupOf(p);
   const sizeVals = sizeG && Array.isArray(sizeG.values) ? sizeG.values : [];
-  const othersOk = groups.every((g) => g === sizeG || (sg && g.name === sg.name && !!color));
-  const showSize = !out && !!sizeG && sizeVals.length > 0 && othersOk;
+  /* canComplete: كل مجموعة خيارات على المنتج إما هي المقاسات (والجريد بيتولاها)
+     أو مجموعة ألوان الكارت قادر يختارها من السواتش. لو فيه مجموعة ناقصة، الكارت
+     مش قادر يكوّن سطر طلب سليم، فالدائرة بتودّي لصفحة المنتج بدل ما تضيف ناقص. */
+  const canComplete = groups.every((g) => g === sizeG || (sg && g.name === sg.name && !!color));
+  const blocked = !out && !canComplete;
+  const showSize = !out && !!sizeG && sizeVals.length > 0 && canComplete;
   const sizeDead = showSize && !sizeVals.some((v) => !valueSoldOut(sizeG, v));
+  const goProduct = blocked || sizeDead;
   const [sheet, setSheet] = useState(false);
   const [picked, setPicked] = useState('');
   const [okSize, setOkSize] = useState('');
@@ -81,8 +86,11 @@ export function ProductCard({ p }) {
   const quickAdd = () => {
     if (out) return;
     if (showSize) { setSheet(true); setEscOff(false); return; }
-    add({ product_id: p.id, title: p.title, image: front || '', price, qty: 1, options: {} });
-    track('AddToCart', { value: price, items: [{ id: p.id, title: p.title, price, qty: 1 }] });
+    const opts = { ...(sg && color ? { [sg.name]: color } : {}) };
+    const unit = unitPrice(p, opts);
+    const im = optionImage(p, opts) || front || '';
+    add({ product_id: p.id, title: p.title, image: im, price: unit, qty: 1, options: opts });
+    track('AddToCart', { value: unit, items: [{ id: p.id, title: p.title, price: unit, qty: 1 }] });
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
   };
@@ -108,8 +116,8 @@ export function ProductCard({ p }) {
         </Link>
       )}
       {isNew ? <span className="pc-bdg">{tx('جديد')}</span> : null}
-      {out ? null : sizeDead ? (
-        <Link href={`${base}/p/${p.id}`} className="pc-add" aria-label={tx('اختر المقاس')} title={tx('اختر المقاس')}><Icon name="cart" size={17} /></Link>
+      {out ? null : goProduct ? (
+        <Link href={`${base}/p/${p.id}`} className="pc-add" aria-label={sizeDead ? tx('اختر المقاس') : tx('اختر الخيارات')} title={sizeDead ? tx('اختر المقاس') : tx('اختر الخيارات')}><Icon name="cart" size={17} /></Link>
       ) : (
         <button type="button" className={'pc-add' + (added ? ' ok' : '') + (sheet ? ' on' : '')} aria-label={showSize ? tx('اختر المقاس') : tx('أضف للسلة')} title={showSize ? tx('اختر المقاس') : tx('أضف للسلة')} aria-expanded={showSize ? sheet : undefined} onClick={quickAdd}><Icon name={added ? 'check' : 'cart'} size={17} /></button>
       )}
