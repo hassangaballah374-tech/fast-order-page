@@ -208,6 +208,33 @@ export const DS_CSS = `
 .spk[data-mode="night"][data-ds] .sum{background:transparent}
 .spk[data-mode="night"][data-ds] .qty,.spk[data-mode="night"][data-ds] .chip,.spk[data-mode="night"][data-ds] .offer{background:transparent}
 
+
+/* ---------- 14) طرق عرض المنتجات البديلة (مدار / قوس / ممشى / استوديو / رف / خلط / شبكة المتجر) ----------
+   كل طريقة عرض ليها شخصيتها في الحركة، بس الأشرطة والتسميات والأزرار والبلاطات بتتكلم نفس لغة النظام:
+   نفس مقياس الخط، نفس المسافات، نفس الاستدارة، ونفس الأزرار الكبسولة. */
+.spk[data-ds] :where(.ob-bar,.sg-bar,.sh2-bar){padding-block:var(--s2);gap:var(--s2)}
+.spk[data-ds] :where(.ob-cnt,.ob-lbl,.ob-ends,.rl-tag,.st-act,.ob-gh){font-size:var(--t-xs);letter-spacing:0;color:var(--mut);font-weight:700;line-height:1.6}
+.spk[data-ds] .ob-lbl{margin-bottom:var(--s2)}
+.spk[data-ds] :where(.ob-lnk,.rl-more,.sg-more){font-size:var(--t-sm);font-weight:800;letter-spacing:0;color:var(--ink)}
+.spk[data-ds] :where(.ob-add,.sh2-btn,.lk-all,.rw-all){min-height:var(--tap);border-radius:var(--rd-pill);font-size:var(--t-sm);font-weight:800;letter-spacing:0}
+.spk[data-ds] :where(.ob-x,.ob-cartp,.rl-more,.st-x){display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:36px;border-radius:var(--rd-pill);font-size:var(--t-xs);font-weight:800;padding:0 var(--s4);letter-spacing:0}
+.spk[data-ds] .ob-x,.spk[data-ds] .ob-cartp{background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--ln3);color:var(--ink);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.spk[data-ds] :where(.ob-ph,.sh2-pic,.sg-i,.lk-main,.rl-pic){background:var(--plate);border-radius:var(--rd)}
+.spk[data-ds] .ob-ph{border-radius:var(--rd-lg)}
+.spk[data-ds] .sh2-pic{padding:5%;animation:none}
+.spk[data-ds] .sg-i{border:1px solid var(--ln3)}
+.spk[data-ds] :where(.sg-fav,.sg-plus){width:34px;height:34px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--ln3);box-shadow:none;color:var(--ink);font-size:16px}
+.spk[data-ds] .sg-bd :where(.sale,.so){font-size:10.5px;font-weight:800;padding:2px var(--s2);border-radius:var(--rd-pill)}
+.spk[data-ds] .sg-b{padding:var(--s2) var(--s2) var(--s4);gap:var(--s1)}
+.spk[data-ds] .sg-b :where(b,.sg-nm,.sg-t){font-size:var(--t-xs);font-weight:700;line-height:1.5}
+.spk[data-ds] .sh2-nm{font-size:var(--t-sm);font-weight:700;line-height:1.5;min-height:calc(2 * 1.5em)}
+.spk[data-ds] .sh2-grid{gap:clamp(10px,2.2vw,18px)}
+.spk[data-ds] .ob-stage{border-radius:var(--rd-lg)}
+.spk[data-ds] .ob-txt h2{font-size:var(--t-h1);letter-spacing:0}
+.spk[data-ds] .ob-price{font-size:var(--t-lg);letter-spacing:0}
+.spk[data-ds] :where(.rl-info,.ob-pick){padding-inline:var(--s4)}
+.spk[data-ds] .rl-info h3{font-size:var(--t-h3);letter-spacing:0}
+
 /* ---------- 13) التفاصيل الصغيرة ---------- */
 .spk[data-ds] .empty{padding:var(--s9) var(--s4);gap:var(--s3);display:flex;flex-direction:column;align-items:center}
 .spk[data-ds] .empty .ic{color:var(--mut);opacity:.7}
