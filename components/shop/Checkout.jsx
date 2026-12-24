@@ -8,6 +8,7 @@ import WaContact from './WaContact';
 import { fireInitiateCheckout } from './icGuard';
 import { loadEgAreas, OTHER_VILLAGE } from '../../lib/egAreas';
 import { GOVERNORATES, money, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
+import Icon from './Icons';
 
 const ss = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* تجاهل */ } };
 
@@ -187,7 +188,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
           if (!(z && z.eta) && !ship) return null;
           return (
             <p className="mut" style={{ fontSize: 13, marginTop: 6 }}>
-              {ship ? <>{tx('🚚 تكلفة الشحن:')} <b className="num">{ship}</b></> : null}
+              {ship ? <><Icon name="truck" size={15} /> {tx('تكلفة الشحن:')} <b className="num">{ship}</b></> : null}
               {ship && z && z.eta ? ' · ' : null}
               {z && z.eta ? <>{tx('مدة التوصيل المتوقعة:')} <b>{z.eta}</b></> : null}
             </p>
@@ -233,7 +234,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
       {cfg.shipping?.show_progress !== false && q && q.free_over > 0 ? (
         <div>
           <div className="prog"><i style={{ width: `${pct}%` }} /></div>
-          <p className="mut" style={{ fontSize: 13, marginTop: 4 }}>{remain > 0 ? tx('أضف {1} للحصول على شحن مجاني 🚚', [money(remain, cur)]) : tx('مبروك! الشحن مجاني 🎉')}</p>
+          <p className="mut" style={{ fontSize: 13, marginTop: 4 }}>{remain > 0 ? <><Icon name="truck" size={14} /> {tx('أضف {1} للحصول على شحن مجاني', [money(remain, cur)])}</> : <><Icon name="sparkle" size={14} /> {tx('مبروك! الشحن مجاني')}</>}</p>
         </div>
       ) : null}
 
@@ -250,7 +251,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
       {gateways.length ? (
         <div className="fld" role="radiogroup" aria-label={tx('طريقة الدفع')}>
           <label>{tx('طريقة الدفع')}</label>
-          {[['cod', tx('💵 الدفع عند الاستلام')], ...gateways.map((g) => [g, g === 'paymob' ? tx('💳 كارت أو محفظة إلكترونية') : g === 'instapay' ? tx('⚡ تحويل عبر انستا باي') : tx('🏪 كود دفع فوري')])].map(([k, label]) => (
+          {[['cod', tx('الدفع عند الاستلام')], ...gateways.map((g) => [g, g === 'paymob' ? tx('كارت أو محفظة إلكترونية') : g === 'instapay' ? tx('تحويل عبر انستا باي') : tx('🏪 كود دفع فوري')])].map(([k, label]) => (
             <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', border: `1.5px solid ${method === k ? 'var(--c, #0E8FC0)' : 'rgba(128,128,128,.3)'}`, borderRadius: 12, marginTop: 6, cursor: 'pointer', fontWeight: 700, fontSize: 14 }}>
               <input type="radio" name="pay-method" value={k} checked={method === k} onChange={() => setMethod(k)} />
               <span>{label}</span>
@@ -264,7 +265,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
       {tsKey ? <div ref={tsBox} style={{ marginBottom: 10 }} /> : null}
       <button className="b p blk" type="submit" disabled={busy || !live}>{busy ? tx('جاري إرسال الطلب...') : method === 'paymob' ? tx('ادفع الآن') : tx(buttonText || co.button_text || 'اطلب الآن')}</button>
       <WaContact label={tx('عندك سؤال؟ كلّم صاحب المتجر على واتساب')} text={tx('مرحباً، عندي سؤال قبل ما أكمل طلبي{1}', [items.length ? ` (${items.slice(0, 3).map((i) => i.title).join(tx('، '))})` : ''])} style={{ marginTop: 6 }} />
-      {co.trust_text ? <p className="mut center" style={{ fontSize: 13 }}>🔒 {tx(co.trust_text)}</p> : null}
+      {co.trust_text ? <p className="mut center" style={{ fontSize: 13 }}><Icon name="lock" size={13} /> {tx(co.trust_text)}</p> : null}
       {co.terms_text ? <p className="mut center" style={{ fontSize: 12 }}>{co.terms_text}</p> : null}
     </form>
   );

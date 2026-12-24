@@ -7,6 +7,7 @@ import { track } from './tracker';
 import Checkout from './Checkout'; 
 import { Blocks, soldOut } from './ui';
 import { money, effectivePrice } from '../../lib/storeKit';
+import Icon from './Icons';
 
 export default function CartView({ catalog = [], blocks = [] }) {
   const tx = useT();
@@ -29,7 +30,7 @@ export default function CartView({ catalog = [], blocks = [] }) {
   if (!cart.length) {
     return (
       <div className="wrap empty">
-        <div style={{ fontSize: 56 }}>🛒</div>
+        <div className="mc-empty-ic"><Icon name="cart" size={56} /></div>
         <h2>{tx('سلتك فارغة')}</h2>
         <p className="mut" style={{ margin: '8px 0 16px' }}>{tx('ابدأ بإضافة منتجات من المتجر')}</p>
         <Link className="b p" href={`${base}/products`}>{tx('تصفح المنتجات')}</Link>

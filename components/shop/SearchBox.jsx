@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useShop } from './StoreContext';
+import Icon from './Icons';
 
 /* بحث بملء الشاشة: آخر عمليات بحثك + الأكثر طلباً (من مبيعات المتجر الفعلية) + نتائج فورية.
    بيتفتح بالضغط على مربع البحث في الهيدر أو أيقونة البحث (موبايل / الشريط السفلي). */
@@ -104,7 +105,7 @@ export default function SearchBox() {
 
   return (
     <div className="sbx" ref={root}>
-      <button type="button" className="sbx-ic" aria-label={tx('بحث')} onClick={openIt}>🔍</button>
+      <button type="button" className="sbx-ic" aria-label={tx('بحث')} onClick={openIt}><Icon name="search" size={18} /></button>
       <form className="sbx-f" onSubmit={(e) => { e.preventDefault(); openIt(); }} role="search">
         <input className="sbx-in" readOnly onClick={openIt} onFocus={openIt} placeholder={tx('ابحث عن منتج...')} aria-label={tx('ابحث عن منتج')} autoComplete="off" />
       </form>
@@ -113,9 +114,9 @@ export default function SearchBox() {
         <div className="so so-sheet" role="dialog" aria-modal="true" aria-label={tx('بحث')}>
           <div className="so-top">
             <form className="so-f" onSubmit={submit} role="search">
-              <span className="so-mag" aria-hidden="true">🔍</span>
+              <span className="so-mag" aria-hidden="true"><Icon name="search" size={16} /></span>
               <input ref={inp} className="so-in" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('ابحث عن منتج...')} aria-label={tx('ابحث عن منتج')} autoComplete="off" enterKeyHint="search" />
-              {q ? <button type="button" className="so-clr" aria-label={tx('مسح')} onClick={() => { setQ(''); inp.current?.focus(); }}>✕</button> : null}
+              {q ? <button type="button" className="so-clr" aria-label={tx('مسح')} onClick={() => { setQ(''); inp.current?.focus(); }}><Icon name="close" size={15} /></button> : null}
             </form>
             <button type="button" className="so-x" onClick={closeIt}>{tx('إلغاء')}</button>
           </div>
@@ -130,7 +131,7 @@ export default function SearchBox() {
                       {recent.map((t) => (
                         <span key={t} className="so-chip">
                           <button type="button" onClick={() => go(t)}>{t}</button>
-                          <button type="button" className="so-cx" aria-label={tx('حذف')} onClick={() => dropRecent(t)}>✕</button>
+                          <button type="button" className="so-cx" aria-label={tx('حذف')} onClick={() => dropRecent(t)}><Icon name="close" size={13} /></button>
                         </span>
                       ))}
                     </div>
@@ -146,7 +147,7 @@ export default function SearchBox() {
             ) : (
               <section className="so-sec">
                 {items.length ? <div className="so-grid">{items.map((p) => <Card key={p.id} p={p} />)}</div> : <div className="so-em">{busy ? tx('جاري البحث...') : tx('لا توجد نتائج')}</div>}
-                <button type="button" className="so-all" onClick={() => go(term)}>{tx('عرض كل النتائج عن «{1}» ←', [term])}</button>
+                <button type="button" className="so-all" onClick={() => go(term)}>{tx('عرض كل النتائج عن «{1}»', [term])} <Icon name="chevronEnd" size={14} /></button>
               </section>
             )}
           </div>

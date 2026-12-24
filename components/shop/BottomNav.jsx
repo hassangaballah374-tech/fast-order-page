@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useShop } from './StoreContext';
 import { useFavs } from './favs';
 import { lockScroll } from './scrollLock';
+import Icon from './Icons';
 
 /* شريط التنقل السفلي للموبايل (زي التطبيقات): الرئيسية · الأقسام · البحث · المفضلة · السلة */
 const IC = {
@@ -86,15 +87,15 @@ export default function BottomNav() {
           <div className="bn-sc" onClick={() => setSheet(false)} />
           <div className="bn-pn">
             <div className="bn-gr" aria-hidden="true" />
-            <div className="bn-hd"><b>{tx('تسوّق حسب القسم')}</b><button type="button" onClick={() => setSheet(false)} aria-label={tx('إغلاق')}>✕</button></div>
+            <div className="bn-hd"><b>{tx('تسوّق حسب القسم')}</b><button type="button" onClick={() => setSheet(false)} aria-label={tx('إغلاق')}><Icon name="close" size={16} /></button></div>
             <div className="bn-cg">
               <Link href={`${base}/products`} className="bn-ct all">{tx('كل المنتجات')}</Link>
               {cats.map((c) => <Link key={c.id} href={`${base}/products?cat=${c.id}`} className="bn-ct">{c.name}</Link>)}
             </div>
             <div className="bn-lk">
-              {showLooks ? <Link href={`${base}/looks`}>{tx('👗 الإطلالات')}</Link> : null}
-              {showFit ? <Link href={`${base}/fitting`}>{tx('🪞 غرفة القياس')}</Link> : null}
-              <Link href={`${base}/track`}>{tx('📦 تتبع طلبك')}</Link>
+              {showLooks ? <Link href={`${base}/looks`}><Icon name="shirt" size={15} /> {tx('الإطلالات')}</Link> : null}
+              {showFit ? <Link href={`${base}/fitting`}><Icon name="mirror" size={15} /> {tx('غرفة القياس')}</Link> : null}
+              <Link href={`${base}/track`}><Icon name="box" size={15} /> {tx('تتبع طلبك')}</Link>
             </div>
           </div>
         </div>

@@ -359,6 +359,9 @@ export const DS_CSS = `
 /* الأزرار اللي جواها أيقونة: الأيقونة والنص جنب بعض بمسافة، مش فوق بعض */
 .spk[data-ds] :where(.b,.ob-add,.rl-act button,.ob-act button,.qk button){display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .spk[data-ds] :where(.b,.ob-add,.rl-act button,.ob-act button,.qk button) svg{flex:0 0 auto}
+/* أيقونة حالة الفراغ: نفس مقاس الإيموجي القديم، بلون باهت بدل ما تكون إيموجي */
+.spk[data-ds] .mc-empty-ic{display:grid;place-items:center;color:var(--mut);opacity:.55;margin-bottom:var(--s2)}
+.spk[data-ds] .mc-empty-ic svg{width:44px;height:44px}
 @media(max-width:999px){.spk[data-ds] .st{min-height:0}}
 
 /* ---------- 13) التفاصيل الصغيرة ---------- */

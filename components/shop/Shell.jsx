@@ -75,8 +75,8 @@ function SalesPopup() {
   if (!item) return null;
   return (
     <div className={`pop ${pc.position === 'bottom-end' ? 'bottom-end' : 'bottom-start'}`} role="status">
-      <button type="button" aria-label={tx('إغلاق')} onClick={() => setItem(null)}>✕</button>
-      🛍️ {fillTemplate(tx(pc.text), { name: item.name, gov: item.gov, product: item.product, ago: ago(item.at, tx) })}
+      <button type="button" aria-label={tx('إغلاق')} onClick={() => setItem(null)}><Icon name="close" size={16} /></button>
+      <Icon name="bag" size={15} /> {fillTemplate(tx(pc.text), { name: item.name, gov: item.gov, product: item.product, ago: ago(item.at, tx) })}
     </div>
   );
 }
@@ -114,7 +114,7 @@ function Downsell() {
         <h3>{tx(d.title)}</h3>
         <p className="mut">{tx(d.body)}</p>
         <div className="code num" dir="ltr">{d.coupon_code}</div>
-        <button type="button" className="b p blk" onClick={use}>{copied ? tx('تم النسخ ✓') : tx('استخدم الكود وكمّل طلبك')}</button>
+        <button type="button" className="b p blk" onClick={use}>{copied ? <><Icon name="check" size={14} /> {tx('تم النسخ')}</> : tx('استخدم الكود وكمّل طلبك')}</button>
         <button type="button" className="b blk" onClick={() => setOpen(false)}>{tx('لا، شكراً')}</button>
       </div>
     </div>
@@ -141,7 +141,7 @@ function WelcomeBack() {
   if (!msg) return null;
   return (
     <div className="welc" role="status">
-      <button type="button" aria-label={tx('إغلاق')} onClick={() => setMsg(null)}>✕</button>
+      <button type="button" aria-label={tx('إغلاق')} onClick={() => setMsg(null)}><Icon name="close" size={16} /></button>
       {tx(msg.text)}
       {msg.hasCart ? <> {tx('لديك طلب لم يكتمل،')} <Link href={`${base}/cart`}>{tx('أكمله الآن')}</Link>{msg.code ? <> {tx('واستخدم كود')} <b dir="ltr">{msg.code}</b></> : null}</> : null}
     </div>
@@ -174,22 +174,28 @@ export default function Shell({ children, footerExtra }) {
     if (!waOk) return undefined;
     const el = document.querySelector('.spk .waf');
     if (!el) return undefined;
-    const BLOCK = '.sg-p,.ob-price,.pc-p,.price,.ob-add,.pc-add,.b';
+    const BLOCK = '.sg-p,.ob-price,.pc-p,.price,.ob-add,.pc-add,.b,.sg-n,.pc-t,.rl2-info h3,.mc-nm';
     let raf = 0;
     const clear = () => el.style.removeProperty('--waf-lift');
-    const check = () => {
-      raf = 0;
-      clear();
+    const blockedNow = () => {
       const r = el.getBoundingClientRect();
-      if (!r.height) return;
-      const blocked = [...document.querySelectorAll(BLOCK)].some((n) => {
+      if (!r.height) return false;
+      return [...document.querySelectorAll(BLOCK)].some((n) => {
         if (n.closest('.waf')) return false;
         const q = n.getBoundingClientRect();
         if (!q.width || !q.height) return false;
         if (q.bottom < 0 || q.top > window.innerHeight) return false;
         return q.bottom > r.top && q.top < r.bottom && q.right > r.left && q.left < r.right;
       });
-      if (blocked) el.style.setProperty('--waf-lift', '62px');
+    };
+    /* خطوتين: سعر أو زرار شراء الأول، وبعدها اسم المنتج كمان */
+    const check = () => {
+      raf = 0;
+      clear();
+      for (let step = 0; step <= 2; step += 1) {
+        if (step) el.style.setProperty('--waf-lift', step * 62 + 'px');
+        if (!blockedNow()) return;
+      }
     };
     const onMove = () => { if (!raf) raf = requestAnimationFrame(check); };
     const t = setTimeout(check, 300);

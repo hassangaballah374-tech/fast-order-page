@@ -7,6 +7,7 @@ import { useShop, hit } from './StoreContext';
 import { track } from './tracker';
 import { money } from '../../lib/storeKit';
 import { lockScroll, unlockIfIdle } from './scrollLock';
+import Icon from './Icons';
 
 /* سلة جانبية: تُفتح بحدث 'spike:cart-open' (بعد "أضف للسلة" أو الضغط على أيقونة السلة) */
 export default function MiniCart() {
@@ -57,15 +58,15 @@ export default function MiniCart() {
     <div className="mc-wrap" role="dialog" aria-modal="true" aria-label={tx('السلة')}>
       <div className="mc-scrim" onClick={() => setOpen(false)} />
       <aside className="mc">
-        <div className="mc-hd"><b>{tx('🛒 سلتك')}</b><button type="button" onClick={() => setOpen(false)} aria-label={tx('إغلاق')}>✕</button></div>
+        <div className="mc-hd"><b><Icon name="cart" size={16} /> {tx('سلتك')}</b><button type="button" onClick={() => setOpen(false)} aria-label={tx('إغلاق')}><Icon name="close" size={16} /></button></div>
         {showP && cart.length > 0 && (
           <div className="mc-ship">
-            <span>{left > 0 ? <>{tx('فاضل')} <b className="num">{money(left, cur)}</b> {tx('وشحنك يبقى مجاني 🚚')}</> : <>{tx('🎉 مبروك! شحنك مجاني')}</>}</span>
+            <span>{left > 0 ? <>{tx('فاضل')} <b className="num">{money(left, cur)}</b> {tx('وشحنك يبقى مجاني')} <Icon name="truck" size={15} /></> : <><Icon name="sparkle" size={15} /> {tx('مبروك! شحنك مجاني')}</>}</span>
             <div className="mc-bar"><i style={{ width: `${pct}%` }} /></div>
           </div>
         )}
         <div className="mc-list">
-          {cart.length === 0 ? <div className="empty" style={{ padding: '40px 10px' }}><div style={{ fontSize: 44 }}>🛒</div>{tx('سلتك فارغة')}</div> : cart.map((i) => (
+          {cart.length === 0 ? <div className="empty" style={{ padding: '40px 10px' }}><div className="mc-empty-ic"><Icon name="cart" size={44} /></div>{tx('سلتك فارغة')}</div> : cart.map((i) => (
             <div className="mc-it" key={i.key}>
               {i.image ? <img src={i.image} alt="" /> : <div className="mc-ph" />}
               <div className="mc-b">

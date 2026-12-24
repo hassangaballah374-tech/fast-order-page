@@ -10,6 +10,7 @@ import { useFavs } from './favs';
 import { lockScroll } from './scrollLock';
 import WaIcon from './WaIcon';
 import { safeUrl, waLink, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
+import Icon, { iconFor } from './Icons';
 
 /* قائمة الموبايل: زر ☰ أعلى اليمين يفتح شريط جانبي فيه كل التنقل والأقسام والمفضلة والتواصل */
 export function useNightMode(slug) {
@@ -100,7 +101,7 @@ export default function MobileMenu({ nightToggle = true }) {
               <nav className="mm-links" aria-label={tx('التنقل')}>
                 {links.map(([h, ic, t, n]) => (
                   <Link key={h} href={h} className={isOn(h) ? 'on' : ''}>
-                    <span className="mm-ic">{ic}</span><span className="mm-t">{t}</span>
+                    <span className="mm-ic">{iconFor(ic) ? <Icon name={iconFor(ic)} size={18} /> : ic}</span><span className="mm-t">{t}</span>
                     {n > 0 ? <span className="mm-n num">{n}</span> : null}
                   </Link>
                 ))}
