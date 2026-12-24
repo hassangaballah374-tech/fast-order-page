@@ -584,7 +584,7 @@ export const SHOP_CSS = `
 .spk .rl2-sw{transform-origin:50% 0;width:100%}
 .spk .rl2-lift{position:relative;width:100%;height:var(--rl-bh,160px);transform-origin:50% 0;transition:transform .42s cubic-bezier(.22,1,.36,1);perspective:700px;margin-top:2px}
 .spk .rl2-hk{position:absolute;left:50%;top:-4px;width:34%;transform:translateX(-50%);z-index:3;pointer-events:none}
-.spk .rl2-in{position:absolute;inset:14% 6% 0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.22,1,.36,1);transform-origin:50% 0}
+.spk .rl2-in{position:absolute;inset:10% 6% 0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.22,1,.36,1);transform-origin:50% 0}
 .spk .rl2-f,.spk .rl2-b{position:absolute;inset:0;display:grid;place-items:start center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .spk .rl2-b{transform:rotateY(180deg)}
 .spk .rl2-f img,.spk .rl2-b img{width:100%;height:100%;object-fit:contain;object-position:50% 0;filter:drop-shadow(0 10px 12px rgba(60,40,25,.18));pointer-events:none}
@@ -593,8 +593,9 @@ export const SHOP_CSS = `
 .spk .rl2-tg::after{content:'';position:absolute;left:3px;top:50%;width:2.6px;height:2.6px;margin-top:-1.3px;border-radius:50%;background:color-mix(in srgb,var(--ink,#111) 30%,transparent)}
 .spk .rl2-hit{position:absolute;left:-10%;right:-10%;top:0;height:var(--rl-bh,160px);border:0;background:none;padding:0;cursor:inherit;z-index:6}
 .spk .rl2-hit:focus-visible{outline:2px solid #1A1716;outline-offset:-2px}
-.spk .rl2-bar{display:flex;justify-content:center;padding:4px 0 8px}
-.spk .rl2-pt{position:relative;width:140px;height:2px;background:#DCD4C8}.spk .rl2-pt i{position:absolute;top:0;height:100%;width:58%;background:#1A1716}
+.spk .rl2-bar{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 0 10px}
+.spk .rl2-bar i{width:5px;height:5px;border-radius:50%;background:color-mix(in srgb,var(--ink,#111) 24%,transparent);transition:width .3s,background .3s}
+.spk .rl2-bar i.on{width:16px;border-radius:3px;background:var(--ink,#111)}
 .spk .rl2-info{display:grid;gap:8px;max-width:560px;margin:0 auto;padding:6px 18px 0;text-align:center;justify-items:center}
 .spk .rl2-info h3{margin:0;font-size:19px;font-weight:600;color:#1A1716}
 .spk .rl2-info .ob-cnt{color:#8A7F72;font-size:12px;letter-spacing:.12em}

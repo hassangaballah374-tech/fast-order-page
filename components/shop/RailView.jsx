@@ -20,7 +20,7 @@ export default function RailView({ list = [] }) {
   const items = list.slice(0, 30);
   const n = items.length;
   const root = useRef(null); const zone = useRef(null); const pathMain = useRef(null); const pathSh = useRef(null); const pathHi = useRef(null);
-  const els = useRef([]); const swayEls = useRef([]); const thumb = useRef(null);
+  const els = useRef([]); const swayEls = useRef([]);
   const S = useRef({ cur: 0, target: 0, vel: 0, last: 0, dragging: false, hover: -1, sway: [], av: [], drag: null, moved: false, cdx: [], layout: { start: 0, gap: 100, w: 0, max: 0 } });
   const [hover, setHover] = useState(-1);
   const [pin, setPin] = useState(-1); /* آخر قطعة وقفت عليها: بتفضل مختارة عشان تقدر توصل لزر «للخلف» */
@@ -93,7 +93,6 @@ export default function RailView({ list = [] }) {
           sw.style.transform = `rotate(${s.sway[i]}deg)`;
         }
       }
-      if (thumb.current) thumb.current.style.insetInlineStart = `${(L.max ? s.cur / L.max : 0) * 42}%`;
       setCenter((c) => (c === best ? c : best));
       raf = requestAnimationFrame(frame);
     };
@@ -164,7 +163,9 @@ export default function RailView({ list = [] }) {
           );
         })}
       </div>
-      <div className="rl2-bar" aria-hidden="true"><span className="rl2-pt"><i ref={thumb} /></span></div>
+      <div className="rl2-bar" aria-hidden="true">{Array.from({ length: Math.min(n, 12) }, (_, d) => (
+        <i key={d} className={Math.round((active * (Math.min(n, 12) - 1)) / Math.max(1, n - 1)) === d ? 'on' : ''} />
+      ))}</div>
       <div className="rl2-info" key={p.id}>
         <div className="ob-cnt num" dir="ltr">{pad2(active + 1)} / {pad2(n)}</div>
         <h3>{p.title}</h3>
