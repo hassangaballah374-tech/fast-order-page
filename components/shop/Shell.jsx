@@ -171,7 +171,7 @@ export default function Shell({ children, footerExtra }) {
   return (
     <>
       <HitAndUtm />
-      {!live ? <div className="ann" style={{ background: '#b45309', color: '#fff' }}>{reason === 'inactive' ? tx('المتجر في وضع الإعداد: لم يتم تفعيله بعد، الطلبات متوقفة مؤقتاً') : tx('المتجر متوقف مؤقتاً عن استقبال الطلبات')}</div> : null}
+      {!live ? <div className="ann" style={{ background: '#b45309', color: '#fff' }}>{tx('المتجر متوقف مؤقتاً عن استقبال الطلبات حالياً. تقدر تتصفح المنتجات وتتواصل مع صاحب المتجر.')}</div> : null}
       {b.announcement ? <div className="ann">{annLink ? <a href={annLink}>{b.announcement}</a> : b.announcement}</div> : null}
       <header className="hd">
         <div className="wrap hd-in">
