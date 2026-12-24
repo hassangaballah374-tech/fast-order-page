@@ -127,7 +127,7 @@ export default function RailView({ list = [] }) {
     <div className="rl2" ref={root}>
       <div className="rl2-zone" ref={zone} tabIndex={0} role="listbox" aria-label={tx('المنتجات على الشماعة، استخدم الأسهم أو اسحب')}>
         <svg className="rl2-svg" aria-hidden="true" width="100%" height="100%">
-          <defs><linearGradient id="rl2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="rl2-s1" /><stop offset=".45" className="rl2-s2" /><stop offset="1" className="rl2-s3" /></linearGradient></defs>
+          <defs><linearGradient id="rl2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="rl2-s1" /><stop offset=".45" className="rl2-s2" /><stop offset="1" className="rl2-s3" /></linearGradient><linearGradient id="rl2wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="rl2-w1" /><stop offset=".42" className="rl2-w2" /><stop offset="1" className="rl2-w3" /></linearGradient><linearGradient id="rl2brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="rl2-b1" /><stop offset=".45" className="rl2-b2" /><stop offset="1" className="rl2-b3" /></linearGradient><radialGradient id="rl2csh"><stop offset="0" className="rl2-sh1" /><stop offset="1" className="rl2-sh2" /></radialGradient></defs>
           <path ref={pathSh} fill="none" stroke="rgba(80,60,35,.12)" strokeWidth="3" transform="translate(0 4)" />
           <path ref={pathMain} fill="none" stroke="url(#rl2g)" strokeWidth="5.2" strokeLinecap="round" />
           <path ref={pathHi} fill="none" stroke="rgba(255,247,226,.85)" strokeWidth="1.1" transform="translate(0 -1.3)" />
@@ -139,7 +139,14 @@ export default function RailView({ list = [] }) {
             <div key={it.id} className={'rl2-g' + (i === active ? ' on' : '')} ref={(el) => { els.current[i] = el; }} style={{ zIndex: i === active ? 5 : 1 }}>
               <div className="rl2-sw" ref={(el) => { swayEls.current[i] = el; }}>
                 <div className="rl2-lift" style={{ transform: face ? 'translateY(10px) scale(1.18)' : 'none' }}>
-                  <svg className="rl2-hk" viewBox="0 0 60 34" aria-hidden="true"><path d="M30 2c-4 0-6 3-6 6 0 2 1 3 3 4l-22 14c-2 1-1 4 1 4h48c2 0 3-3 1-4L33 12" fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  <svg className="rl2-hk" viewBox="0 0 88 46" aria-hidden="true">
+                    <ellipse className="rl2-hk-cs" cx="48.5" cy="7.6" rx="8.4" ry="2.6" fill="url(#rl2csh)" />
+                    <path className="rl2-hk-hook" d="M44 18.4 L44 12.4 C44 8.4 47 6.2 50.6 6.7 C54.2 7.2 54.9 11.7 51.5 12.8" fill="none" stroke="url(#rl2brass)" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" />
+                    <rect className="rl2-hk-neck" x="41.5" y="14.6" width="5" height="4.6" rx="2.2" fill="url(#rl2wood)" />
+                    <path className="rl2-hk-body" d="M44 17.4 C37.6 20.8 20.2 28 7.6 31.4 C5.8 31.9 5.1 33 5.6 34.5 C6.1 36 7.7 36.5 9.3 36 L44 24.6 L78.7 36 C80.3 36.5 81.9 36 82.4 34.5 C82.9 33 82.2 31.9 80.4 31.4 C67.8 28 50.4 20.8 44 17.4 Z" fill="url(#rl2wood)" />
+                    <path className="rl2-hk-hi" d="M44 19 C37.8 22.2 21.6 29 9.6 32.4" fill="none" strokeWidth="1.3" strokeLinecap="round" />
+                    <path className="rl2-hk-lo" d="M44 23.4 C30 28.4 18 32.4 9.8 34.8" fill="none" strokeWidth="1.2" strokeLinecap="round" />
+                  </svg>
                   <div className="rl2-in" style={{ transform: `rotateY(${(face ? 0 : -64) + (back ? 180 : 0)}deg)` }}>
                     <span className="rl2-f">{it.images[0] ? <img src={it.images[0]} alt="" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" draggable="false" /> : <Ph p={it} />}</span>
                     {it.images[1] ? <span className="rl2-b"><img src={it.images[1]} alt="" loading="lazy" decoding="async" draggable="false" /></span> : null}

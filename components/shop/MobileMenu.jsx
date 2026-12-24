@@ -91,12 +91,12 @@ export default function MobileMenu({ nightToggle = true }) {
           <aside className="mm-pn" role="dialog" aria-modal="true" aria-label={tx('القائمة')}>
             <div className="mm-top">
               <Link href={base} className="mm-logo">{(b.logo || cfg.contact?.owner_photo) ? <img src={b.logo || cfg.contact?.owner_photo} alt={name} /> : null}<span>{name}</span></Link>
-              <button type="button" className="mm-x" onClick={() => setOpen(false)} aria-label={tx('إغلاق')}>✕</button>
+              <button type="button" className="mm-x" onClick={() => setOpen(false)} aria-label={tx('إغلاق')}><Icon name="close" size={18} /></button>
             </div>
             <div className="mm-body">
               <form className="mm-search" onSubmit={go} role="search">
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('ابحث عن منتج...')} aria-label={tx('بحث')} enterKeyHint="search" />
-                <button type="submit" aria-label={tx('بحث')}>🔍</button>
+                <button type="submit" aria-label={tx('بحث')}><Icon name="search" size={17} /></button>
               </form>
               <nav className="mm-links" aria-label={tx('التنقل')}>
                 {links.map(([h, ic, t, n]) => (
@@ -112,7 +112,7 @@ export default function MobileMenu({ nightToggle = true }) {
                   <div className="mm-cats">
                     {cats.map((x) => (
                       <Link key={x.id} href={`${base}/products?cat=${x.id}`}>
-                        {x.image ? <img src={x.image} alt="" loading="lazy" /> : <span className="mm-ph">{String(x.name).trim().charAt(0)}</span>}
+                        {x.image ? <img src={x.image} alt="" loading="lazy" /> : <span className="mm-ph"><Icon name={iconFor(x.icon) || 'grid'} size={16} /></span>}
                         <span>{x.name}</span>
                       </Link>
                     ))}
@@ -132,7 +132,7 @@ export default function MobileMenu({ nightToggle = true }) {
               <div className="mm-row">
                 {nightToggle && mode.show ? (
                   <button type="button" className="mm-mode" onClick={mode.flip} aria-label={mode.night ? tx('الوضع النهاري') : tx('الوضع الليلي')} title={mode.night ? tx('الوضع النهاري') : tx('الوضع الليلي')}>
-                    <span>{mode.night ? '☀️' : '🌙'}</span>
+                    <Icon name={mode.night ? 'sun' : 'moon'} size={17} />
                   </button>
                 ) : null}
                 <LangToggle className="mm-mode" />

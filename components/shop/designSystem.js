@@ -362,6 +362,30 @@ export const DS_CSS = `
 /* أيقونة حالة الفراغ: نفس مقاس الإيموجي القديم، بلون باهت بدل ما تكون إيموجي */
 .spk[data-ds] .mc-empty-ic{display:grid;place-items:center;color:var(--mut);opacity:.55;margin-bottom:var(--s2)}
 .spk[data-ds] .mc-empty-ic svg{width:44px;height:44px}
+/* الشماعة: خشب ومعدن نحاسي، بتتظبط مع الثيم عشان تفضل خشب على الفاتح والليلي */
+.spk[data-ds] .rl2{
+  --rl-w1:color-mix(in srgb,#b07a44 56%,var(--card));
+  --rl-w2:color-mix(in srgb,#8a5a2b 74%,var(--card));
+  --rl-w3:color-mix(in srgb,#573618 68%,var(--card));
+  --rl-b1:color-mix(in srgb,#f2dcaa 58%,var(--card));
+  --rl-b2:color-mix(in srgb,#b08d57 76%,var(--card));
+  --rl-b3:color-mix(in srgb,#6f5326 64%,var(--card));
+  --rl-sh1:color-mix(in srgb,var(--ink) 38%,transparent);
+  --rl-sh2:color-mix(in srgb,var(--ink) 0%,transparent);
+}
+.spk[data-ds] .rl2-w1{stop-color:var(--rl-w1)}
+.spk[data-ds] .rl2-w2{stop-color:var(--rl-w2)}
+.spk[data-ds] .rl2-w3{stop-color:var(--rl-w3)}
+.spk[data-ds] .rl2-b1{stop-color:var(--rl-b1)}
+.spk[data-ds] .rl2-b2{stop-color:var(--rl-b2)}
+.spk[data-ds] .rl2-b3{stop-color:var(--rl-b3)}
+.spk[data-ds] .rl2-sh1{stop-color:var(--rl-sh1)}
+.spk[data-ds] .rl2-sh2{stop-color:var(--rl-sh2)}
+.spk[data-ds] .rl2-hk-hi{stroke:color-mix(in srgb,#fff 62%,var(--rl-w1));opacity:.55}
+.spk[data-ds] .rl2-hk-lo{stroke:color-mix(in srgb,#000 45%,var(--rl-w3));opacity:.42}
+/* الشماعة أكبر وواضحة، والكارت بيبدأ تحت كتفها عشان تبان وهي شايلاه */
+.spk[data-ds] .rl2-hk{width:62%;top:-21px}
+.spk[data-ds] .rl2-in{inset:17% 6% 0}
 @media(max-width:999px){.spk[data-ds] .st{min-height:0}}
 
 /* ---------- 13) التفاصيل الصغيرة ---------- */
