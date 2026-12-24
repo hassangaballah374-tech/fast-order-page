@@ -48,6 +48,8 @@ export function SizeFinder({ chart, values = [], onPick, onClose }) {
   const shop = useShop();
   const slug = (shop && shop.slug) || 'store';
   const shoes = chart.kind === 'shoes';
+  /* جدول بأرقام في الملابس = وسط بنطلون: التفضيل مايبيعش وسط أكبر */
+  const waistChart = !shoes && (chart.rows || []).length > 0 && (chart.rows || []).every((r) => /^\d+$/.test(String(r.size).trim()));
   const key = `spk_fit_${slug}_${shoes ? 's' : 'c'}`;
   const [step, setStep] = useState(0);
   const [inp, setInp] = useState(() => (shoes ? { foot: 26, width: 0, fit: 0 } : { h: 172, w: 72, chest: 0, stomach: 0, hips: 0, fit: 0 }));
@@ -150,7 +152,7 @@ export function SizeFinder({ chart, values = [], onPick, onClose }) {
                 <div className="sf-lbls">{res.scale.map((s, i) => <span key={s} className={i === res.bestIndex ? 'on' : ''}>{s}</span>)}</div>
               </div>
             )}
-            {res.alt && <p className="sf-d">{tx('بين مقاسين:')} <b>{res.size}</b> {tx('و')}<b>{res.alt}</b>. {inp.fit > 0 ? tx('وانت بتحب المريح، ممكن تاخد الأكبر.') : tx('لو بتحب مريح أكتر خد الأكبر.')}</p>}
+            {res.alt && <p className="sf-d">{tx('بين مقاسين:')} <b>{res.size}</b> {tx('و')}<b>{res.alt}</b>. {waistChart ? tx('الوسط بيتقاس بالجدول — خد الأقرب لوسطك.') : (inp.fit > 0 ? tx('وانت بتحب المريح، ممكن تاخد الأكبر.') : tx('لو بتحب مريح أكتر خد الأكبر.'))}</p>}
             {res.notes.map((n) => <p className="sf-note" key={n}>• {tx(n)}</p>)}
             {matched ? (
               <button type="button" className="sf-go" onClick={() => choose(matched)}>{tx('اختار المقاس {1}', [matched])}</button>
