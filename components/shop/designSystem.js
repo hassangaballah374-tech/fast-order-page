@@ -256,6 +256,10 @@ export const DS_CSS = `
 .spk[data-pal="1"][data-ds] .ft-bot{border-top-color:rgba(255,255,255,.18)}
 .spk[data-mode="night"][data-ds] .ft-brand p,.spk[data-mode="night"][data-ds] .ft-c{color:var(--mut)}
 
+/* شبكة المتجر: الاسم كان سطر واحد مقصوص بنقط، بقى سطرين زي كارت المنتج */
+.spk[data-ds] .sg-n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45;min-height:calc(2 * 1.45em)}
+.spk[data-ds] .sg-p{display:flex;align-items:baseline;gap:var(--s1);flex-wrap:wrap;row-gap:0}
+
 /* ---------- 13) التفاصيل الصغيرة ---------- */
 .spk[data-ds] .empty{padding:var(--s9) var(--s4);gap:var(--s3);display:flex;flex-direction:column;align-items:center}
 .spk[data-ds] .empty .ic{color:var(--mut);opacity:.7}

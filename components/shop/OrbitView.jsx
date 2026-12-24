@@ -13,6 +13,7 @@ import FlipPic from './FlipPic';
 import SizeHelp from './SizeFinder';
 import { chartFor, isSizeGroup } from '../../lib/sizeFinder';
 import { money, effectivePrice, unitPrice, overridePrice, priceRange, saleActive, splitImages } from '../../lib/storeKit';
+import Icon from './Icons';
 
 /* عرض «المدار»: المنتجات بتدور على مسار منحني، والعميل بيسحب العجلة (أو الشاشة) عشان يتنقل.
    ضغطة على مقاس = إضافة للسلة، وضغطة على المنتج الأوسط بتفتح العرض المركّز. */
@@ -254,7 +255,7 @@ export default function OrbitView({ list = [] }) {
           <div className="ob-cnt num" dir="ltr">{pad(idx + 1)} / {pad(n)}</div>
           <h2>{p.title}</h2>
           <PriceEl />
-          <Link className="ob-lnk" href={`${base}/p/${p.id}`}>{tx('عرض التفاصيل ←')}</Link>
+          <Link className="ob-lnk" href={`${base}/p/${p.id}`}>{tx('عرض التفاصيل')} <Icon name="chevronEnd" size={14} className="ic-rtl" /></Link>
         </div>
 
         <svg className="ob-curve" width={w} height={H} viewBox={`0 0 ${w} ${H}`} aria-hidden="true">
@@ -349,7 +350,7 @@ export default function OrbitView({ list = [] }) {
           </>
         ) : groups.length === 0 ? (
           <button type="button" className={'ob-add' + (justAdded ? ' ok' : '')} onClick={() => quickAdd(p)}>
-            {busy === `${p.id}|*` ? <span className="ob-spin" /> : justAdded ? tx('تمت الإضافة للسلة ✓') : tx('🛒 أضف للسلة')}
+            {busy === `${p.id}|*` ? <span className="ob-spin" /> : justAdded ? <>{<Icon name="check" size={15} />} {tx('تمت الإضافة للسلة')}</> : <><Icon name="cart" size={15} /> {tx('أضف للسلة')}</>}
           </button>
         ) : (
           <button type="button" className="ob-add" onClick={() => setFocus(true)}>{tx('اختر الخيارات')}</button>
@@ -359,7 +360,7 @@ export default function OrbitView({ list = [] }) {
 
       {focus && inPortal(
         <div className="ob-focus" role="dialog" aria-modal="true" aria-label={p.title}>
-          <button type="button" className="ob-x" onClick={() => setFocus(false)}>{tx('إغلاق ✕')}</button>
+          <button type="button" className="ob-x" onClick={() => setFocus(false)}>{tx('إغلاق')} <Icon name="close" size={15} /></button>
           <button type="button" className="ob-cartp" data-fly-target="1" onClick={openCart} aria-label={tx('السلة')}>🛒 <span className="num">{count}</span></button>
           <div className="ob-fgrid">
             <div className="ob-fimg">
@@ -387,7 +388,7 @@ export default function OrbitView({ list = [] }) {
                 </div>
               ))}
               <button type="button" className={'ob-add' + (justAdded ? ' ok' : '') + (needed.length || sold ? ' dis' : '')} onClick={addFocus} disabled={sold}>
-                {fAddBusy ? <span className="ob-spin" /> : justAdded ? tx('تمت الإضافة للسلة ✓') : needed.length ? tx('اختر {1}', [needed[0].name]) : tx('🛒 أضف للسلة')}
+                {fAddBusy ? <span className="ob-spin" /> : justAdded ? <><Icon name="check" size={15} /> {tx('تمت الإضافة للسلة')}</> : needed.length ? tx('اختر {1}', [needed[0].name]) : <><Icon name="cart" size={15} /> {tx('أضف للسلة')}</>}
               </button>
               <div className="ob-fl2">
                 {justAdded ? <button type="button" onClick={openCart}>{tx('عرض السلة ←')}</button> : null}
