@@ -26,6 +26,12 @@ import { money, effectivePrice, unitPrice, overridePrice, valueSoldOut, optionAv
 /* كلمات القصّة: المفتاح بيتخزن في المنتج، والعرض بيتترجم */
 const FIT_WORD = { regular: 'قصّة عادية', slim: 'قصّة ضيقة', oversized: 'قصّة أوفرسايز', relaxed: 'قصّة واسعة' };
 const fmtRange = (r) => (Array.isArray(r) && r.length ? `${r[0]}–${r[1]}` : '—');
+/* القياسات متخزنة سم مرة واحدة. التحويل للبوصة للعرض بس، وبيتقفل من شاشة الأرقام. */
+const toIn = (x) => Math.round((Number(x) / 2.54) * 10) / 10;
+const convRange = (r, unit) => {
+  if (!Array.isArray(r) || !r.length) return r;
+  return unit === 'in' ? r.map(toIn) : r;
+};
 
 function ReviewForm({ productId }) {
   const tx = useT();
@@ -84,6 +90,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   /* تنبيه مقاس نافد: بنسجل المقاس اللي العميل طلبه، ودليل المقاسات بيفتح جدول المتجر نفسه */
   const [notify, setNotify] = useState(null);
   const [guide, setGuide] = useState(false);
+  const [unit, setUnit] = useState('cm');
   const ovr = overridePrice(p, opts) > 0;
   const price = unitPrice(p, opts);
   const onSale = !ovr && saleActive(p) && p.compare_price > price;
@@ -241,9 +248,23 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
             const meas = isSize && p.measurements && typeof p.measurements === 'object' ? p.measurements : null;
             const hasMeas = !!meas && g.values.some((v) => meas[v] && (Number(meas[v].chest) > 0 || Number(meas[v].length) > 0));
             const fitType = p.fit_type || '';
+            /* آخر كمية: من مخزون المقاس نفسه، والحد من شاشة الأرقام. مقفول أو فاضي ⇒ مفيش سطر */
+            const lowMax = numVal(cfg, 'low_stock');
+            const stockOf = (v) => (g.stock && typeof g.stock === 'object' ? Number(g.stock[v]) : NaN);
+            const picked = opts[g.name] || '';
+            let lowLine = null;
+            if (isSize && lowMax) {
+              const ps = picked ? stockOf(picked) : NaN;
+              if (picked && Number.isFinite(ps) && ps > 0 && ps <= lowMax) lowLine = tx('آخر {1} متبقي', [ps]);
+              else if (!picked) {
+                const hit = g.values.map((v) => [v, stockOf(v)]).find(([, n]) => Number.isFinite(n) && n > 0 && n <= lowMax);
+                if (hit) lowLine = tx('آخر {1} متبقي في مقاس {2}', [hit[1], hit[0]]);
+              }
+            }
             const fitNote = p.fit_note || '';
             const mh = Number(p.model_height) > 0 ? Number(p.model_height) : 0;
             const ms = p.model_size || '';
+            const gsm = Number(p.fabric_gsm) > 0 ? Number(p.fabric_gsm) : 0;
             return (
               <div className={"opt" + (isSize ? ' opt-size' : ' opt-pick') + (sizeChart && isSize ? ' has-fig' : '')} key={g.name}>
                 {isSize ? (
@@ -281,6 +302,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
                         );
                       })}
                     </div>
+                    {lowLine ? <div className="sz-low">{lowLine}</div> : null}
                     {notify && notify.g === g.name ? <StockAlert slug={slug} pid={p.id} size={notify.v} onClose={() => setNotify(null)} /> : null}
                     {guide && sizeChart ? (
                       <div className="szg-ov" role="dialog" aria-modal="true" aria-label={sizeChart.name || tx('دليل المقاسات')} onClick={() => setGuide(false)}>
@@ -289,18 +311,28 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
                             <b>{sizeChart.name || tx('دليل المقاسات')}</b>
                             <button type="button" className="szg-x" onClick={() => setGuide(false)} aria-label={tx('إغلاق')}>✕</button>
                           </div>
+                          {numVal(cfg, 'size_unit') ? (
+                            <div className="szg-u" role="group" aria-label={tx('الوحدة')}>
+                              <button type="button" className={unit === 'cm' ? 'on' : ''} onClick={() => setUnit('cm')}>{tx('سم')}</button>
+                              <button type="button" className={unit === 'in' ? 'on' : ''} onClick={() => setUnit('in')}>{tx('بوصة')}</button>
+                            </div>
+                          ) : null}
                           <table className="szg-t">
                             <thead>
                               <tr>
                                 <th>{tx('المقاس')}</th>
-                                {sizeChart.kind === 'shoes' ? <th>{tx('طول القدم (سم)')}</th> : <><th>{tx('الطول (سم)')}</th><th>{tx('الوزن (كجم)')}</th></>}
+                                {sizeChart.kind === 'shoes'
+                                  ? <th>{unit === 'in' ? tx('طول القدم (بوصة)') : tx('طول القدم (سم)')}</th>
+                                  : <><th>{unit === 'in' ? tx('الطول (بوصة)') : tx('الطول (سم)')}</th><th>{tx('الوزن (كجم)')}</th></>}
                               </tr>
                             </thead>
                             <tbody>
                               {(sizeChart.rows || []).map((r) => (
                                 <tr key={r.size}>
                                   <td>{r.size}</td>
-                                  {sizeChart.kind === 'shoes' ? <td><span className="num szg-v" dir="ltr">{fmtRange(r.foot)}</span></td> : <><td><span className="num szg-v" dir="ltr">{fmtRange(r.h)}</span></td><td><span className="num szg-v" dir="ltr">{fmtRange(r.w)}</span></td></>}
+                                  {sizeChart.kind === 'shoes'
+                                    ? <td><span className="num szg-v" dir="ltr">{fmtRange(convRange(r.foot, unit))}</span></td>
+                                    : <><td><span className="num szg-v" dir="ltr">{fmtRange(convRange(r.h, unit))}</span></td><td><span className="num szg-v" dir="ltr">{fmtRange(r.w)}</span></td></>}
                                 </tr>
                               ))}
                             </tbody>
@@ -327,10 +359,11 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
                     </button>
                   ))}</div>
                 )}
-                {isSize && (fitType || fitNote || mh || ms) ? (
+                {isSize && (fitType || fitNote || mh || ms || gsm) ? (
                   <div className="fit-line">
                     {fitType || fitNote ? <p>{fitType ? <b>{tx(FIT_WORD[fitType] || fitType)}</b> : null}{fitType && fitNote ? ' · ' : ''}{fitNote ? <span>{fitNote}</span> : null}</p> : null}
                     {mh || ms ? <p className="mut">{[mh ? tx('طول الموديل {1} سم', [mh]) : '', ms ? tx('لابس مقاس {1}', [ms]) : ''].filter(Boolean).join(' · ')}</p> : null}
+                    {gsm ? <p className="mut">{tx('وزن القماش {1} جرام', [gsm])}</p> : null}
                   </div>
                 ) : null}
                 {sizeChart && isSize ? <SizeFigure chart={sizeChart} values={g.values} size={opts[g.name]} garment={p.fit || (cfg.fitting && cfg.fitting.items && cfg.fitting.items[String(p.id)]) || null} pid={p.id} /> : null}

@@ -768,6 +768,10 @@ vercel-live-feedback{display:none!important}
 .spk[data-ob][data-ds] .szg-t th{font-size:11px;font-weight:600;color:var(--mut);letter-spacing:.02em}
 .spk[data-ob][data-ds] .szg-t tr:last-child td{border-bottom:0}
 .spk[data-ob][data-ds] .szg-t .szg-v{display:inline-block;direction:ltr;unicode-bidi:isolate}
+.spk[data-ob][data-ds] .sz-low{margin:6px 0 0;font-size:12px;font-weight:600;color:var(--ink)}
+.spk[data-ob][data-ds] .szg-u{display:inline-flex;gap:2px;margin:0 0 10px;padding:2px;border:1px solid var(--ln);border-radius:999px}
+.spk[data-ob][data-ds] .szg-u button{background:none;border:0;border-radius:999px;padding:4px 10px;font-family:inherit;font-size:11.5px;font-weight:500;color:var(--mut);cursor:pointer}
+.spk[data-ob][data-ds] .szg-u button.on{background:var(--ink);color:var(--bg)}
 
 /* ================= 42) المقاس والقصّة: القياسات جوه شبكة المقاسات نفسها ================= */
 .spk[data-ob][data-ds] .sz-legend{margin:0 0 6px;font-size:11px;color:var(--mut);letter-spacing:.02em}
