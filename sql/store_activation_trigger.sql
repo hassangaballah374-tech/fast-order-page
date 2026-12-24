@@ -1,14 +1,20 @@
 -- ============================================================================
 -- تفعيل المتجر: المتجر الجديد يبدأ شغّال من لحظة إنشاء الصف
 -- ----------------------------------------------------------------------------
--- السبب: في تريجر على public.store_profiles بيمنع التاجر من تغيير is_active
--- (رسالته: "غير مسموح بتعديل الحقل is_active من حساب التاجر"، SQLSTATE 42501)،
--- وبيتصرف على INSERT بطريقة بتخلي المتجر الجديد مش مفعّل — فالطلب بيترفض
--- رغم إن الصف اتعمل ومعاه منحة الطلبات المجانية.
+-- المشكلة اللي اتأكدت من الداتابيز الحقيقية (24 ديسمبر 2026):
+--   تريجر trg_guard_store_profiles بينادي public.guard_store_profiles()،
+--   وعلى INSERT بيعمل new := jsonb_populate_record(... 'is_active', false ...)
+--   بالقوة لكل متجر جديد بيتعمل من المتصفح. يعني أي متجر بيسجل بيبدأ موقوف،
+--   وأي محاولة لتفعيله من السيرفر بعد كده بتصطدم بنفس التريجر.
+--   (ده مش RLS — السياسات مش بتقدر تكتب قيمة، والتريجر هو اللي بيكتبها.)
 --
--- الملف جزئين:
---   جزء 1: تشخيص (قراءة فقط) — شغّله الأول وشوف اسم الدالة وبوديها.
---   جزء 2: الإصلاح (CREATE OR REPLACE) — محتاج اسم الدالة الحقيقي من جزء 1.
+-- الحل: نفس الدالة، بس المتجر الجديد يتسجل شغّال + activated_at = now().
+--   الحماية القديمة زي ما هي: التاجر لسه مش قادر يغيّر is_active بنفسه على
+--   UPDATE، والأدمن والـ service role لسه بيعدّوا من غير قيود.
+--
+-- ملاحظة: في تريجر تاني على نفس الجدول اسمه trg_new_store_defaults
+--   بيدّي free_orders_left و free_orders_total من platform_kv.default_free_orders،
+--   وبيلف بعد guard_store_profiles (الترتيب أبجدي). مفيش تعارض بينهم.
 -- ============================================================================
 
 
@@ -16,11 +22,11 @@
 
 -- 1.1 التريجرات على الجدول + اسم الدالة اللي بينادي عليها
 select
-  t.tgname                as trigger_name,
-  t.tgenabled             as enabled,
+  t.tgname                 as trigger_name,
+  t.tgenabled              as enabled,
   pg_get_triggerdef(t.oid) as trigger_definition,
-  p.proname               as function_name,
-  p.prosrc                as function_source
+  p.proname                as function_name,
+  p.prosrc                 as function_source
 from pg_trigger t
 join pg_proc p on p.oid = t.tgfoid
 where t.tgrelid = 'public.store_profiles'::regclass
@@ -37,71 +43,66 @@ order by cmd, policyname;
 select column_name, data_type, column_default, is_nullable
 from information_schema.columns
 where table_schema = 'public' and table_name = 'store_profiles'
-  and column_name in ('is_active', 'activated_at', 'free_orders_total', 'free_orders_left')
-order by column_name;
-
--- 1.4 المتاجر اللي حالياً مش مفعّلة وملهاش تاريخ تفعيل (المتاجر اللي هيتأثر بها الإصلاح)
-select user_id, store_name, store_slug, is_active, activated_at, free_orders_total, created_at
-from public.store_profiles
-where is_active is not true
-order by created_at desc
-limit 50;
+  and column_name in ('is_active', 'activated_at', 'free_orders_total', 'free_orders_left');
 
 
--- ==================== جزء 2: الإصلاح (بعد قراءة جزء 1) ====================
+-- ============================ جزء 2: الإصلاح ==============================
+-- مكتوب على الدالة الحقيقية زي ما رجعت من الداتابيز. الفرق عن الأصل:
+--   سطر الـ INSERT بقى 'is_active', true ومعه 'activated_at', now().
 
--- ⚠️ قبل ما تشغّل ده:
---   * بدّل <TRIGGER_FUNCTION_NAME> باسم الدالة اللي ظهر في 1.1 (عمود function_name).
---   * لو دالة التريجر الأصلية بتعمل حاجات تانية غير is_active (مثلاً بتحط قيم
---     افتراضية للمنحة أو للـ activated_at)، رجّع السطور دي جوه الدالة زي ما هي،
---     وسيب الجزء الخاص بـ is_active زي ما هو تحت.
---   * لو فيه أكتر من تريجر على الجدول، شوف 1.1 وطبّق على اللي بيلمس is_active بس.
-
-create or replace function public.<TRIGGER_FUNCTION_NAME>()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
-as $$
+CREATE OR REPLACE FUNCTION public.guard_store_profiles()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
 declare
-  -- الخدمة (service_role) هي اللي بتكتب التفعيل من السيرفر، والتاجر لأ
-  v_service boolean := coalesce(auth.role(), '') = 'service_role';
+  k text;
+  o jsonb; n jsonb;
+  dflt text;
 begin
-  -- 1) متجر جديد: بيبدأ شغّال من لحظة إنشاء الصف
+  -- استدعاءات من داخل دوال/تريجرز تانية (الفوترة بالعمولة) والسيرفر والـ SQL Editor
+  if pg_trigger_depth() > 1 then return new; end if;
+  if auth.uid() is null then return new; end if;
+  if public.is_spike_admin() or auth.email() = 'hassanhosny2007@gmail.com' then return new; end if;
+  if exists (
+    select 1 from public.admin_users a
+    where a.email = auth.email()
+      and ((a.permissions ->> 'manage_finance') = 'true' or (a.permissions ->> 'manage_stores') = 'true')
+  ) then return new; end if;
+
   if tg_op = 'INSERT' then
-    if not v_service then
-      new.is_active := true;
-      new.activated_at := coalesce(new.activated_at, now());
+    -- متجر جديد: بيفتح فورًا وبياخد المنحة المجانية، والباقة starter والرصيد صفر
+    new := jsonb_populate_record(new, jsonb_build_object(
+      'is_active', true, 'plan_type', 'starter', 'wallet_balance_usd', 0,
+      'commission_usd', null, 'orders_used', 0, 'subscription_ends_at', null,
+      'activated_at', now()));
+    select value into dflt from public.platform_kv where key = 'default_free_orders';
+    if dflt ~ '^\d+$' then
+      new := jsonb_populate_record(new, jsonb_build_object('free_orders_left', dflt::int));
     end if;
     return new;
   end if;
 
-  -- 2) تحديث: التاجر ممنوع يغيّر is_active بنفسه (نفس الرسالة القديمة)
-  if tg_op = 'UPDATE' and new.is_active is distinct from old.is_active and not v_service then
-    raise exception 'غير مسموح بتعديل الحقل is_active من حساب التاجر'
-      using errcode = '42501';
-  end if;
-
+  o := to_jsonb(old); n := to_jsonb(new);
+  for k in select jsonb_object_keys(n) loop
+    if (k in ('id', 'user_id', 'is_active', 'plan_type', 'created_at', 'orders_used')
+        or k ~* '(wallet|balance|commission|free_orders|subscription|plan_|role|is_admin|verified|blocked|banned)')
+       and (o -> k) is distinct from (n -> k) then
+      raise exception 'غير مسموح بتعديل الحقل % من حساب التاجر', k using errcode = '42501';
+    end if;
+  end loop;
   return new;
 end;
-$$;
-
--- ملاحظة: CREATE OR REPLACE بيحافظ على التريجر نفسه (مش محتاج تعيد إنشاءه)،
--- لأن التريجر بينادي على الدالة بالاسم. لو الدالة اسمها اتغير، لازم:
---   drop trigger if exists <TRIGGER_NAME> on public.store_profiles;
---   create trigger <TRIGGER_NAME> before insert or update on public.store_profiles
---     for each row execute function public.<TRIGGER_FUNCTION_NAME>();
+$function$;
 
 
--- ==================== بعد الإصلاح: تحقق سريع ====================
+-- ============================ جزء 3: تحقق بعد التشغيل ====================
+-- سجّل حساب تاجر جديد وبعدها شوف آخر المتاجر:
 
--- المتاجر القديمة اللي لسه مش مفعّلة (لو عايز تفتحها مرة واحدة):
--- update public.store_profiles
--- set is_active = true, activated_at = coalesce(activated_at, now()),
---     free_orders_total = coalesce(nullif(free_orders_total, 0), 25),
---     free_orders_left  = coalesce(nullif(free_orders_total, 0), 25)
--- where is_active is not true;
+-- select store_slug, is_active, activated_at, free_orders_left, free_orders_total
+-- from public.store_profiles
+-- order by created_at desc
+-- limit 5;
 
--- ملاحظة مهمة: بعد الإصلاح، فرع الكود بيقدر يعتمد على القاعدة نفسها،
--- وشرط الأمان اللي في السيرفر (ensureProvisioned) بيفضل موجود كشبكة أمان
--- ومش بيتنفّذ أصلاً لو الصف اتعمل مفعّل.
+-- الرجوع لأي وقت: نفس الدالة بس 'is_active', false بدل true.
