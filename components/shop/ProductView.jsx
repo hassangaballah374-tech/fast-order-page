@@ -23,6 +23,7 @@ import { money, effectivePrice, unitPrice, overridePrice, valueSoldOut, optionAv
 
 /* كلمات القصّة: المفتاح بيتخزن في المنتج، والعرض بيتترجم */
 const FIT_WORD = { regular: 'قصّة عادية', slim: 'قصّة ضيقة', oversized: 'قصّة أوفرسايز', relaxed: 'قصّة واسعة' };
+const fmtRange = (r) => (Array.isArray(r) && r.length ? `${r[0]}–${r[1]}` : '—');
 
 function ReviewForm({ productId }) {
   const tx = useT();
@@ -78,6 +79,9 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   const [msg, setMsg] = useState('');
   const sold = soldOut(p);
   const [opts, setOpts] = useState({});
+  /* تنبيه مقاس نافد: بنسجل المقاس اللي العميل طلبه، ودليل المقاسات بيفتح جدول المتجر نفسه */
+  const [notify, setNotify] = useState(null);
+  const [guide, setGuide] = useState(false);
   const ovr = overridePrice(p, opts) > 0;
   const price = unitPrice(p, opts);
   const onSale = !ovr && saleActive(p) && p.compare_price > price;
@@ -239,7 +243,12 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
             const ms = p.model_size || '';
             return (
               <div className={"opt" + (isSize ? ' opt-size' : ' opt-pick') + (sizeChart && isSize ? ' has-fig' : '')} key={g.name}>
-                {isSize ? <b>{g.name}</b> : (
+                {isSize ? (
+                  <div className="sz-head">
+                    <b>{g.name}</b>
+                    {sizeChart ? <button type="button" className="sz-guide" onClick={() => setGuide(true)}>{tx('دليل المقاسات')}</button> : null}
+                  </div>
+                ) : (
                   <div className="opt-lbl"><span>{tx(g.name)}:</span> <b>{cur || tx('اختر')}</b></div>
                 )}
                 {isSize ? (
@@ -251,16 +260,51 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
                         const m = meas && meas[v] ? meas[v] : null;
                         const c = m && Number(m.chest) > 0 ? Number(m.chest) : null;
                         const l = m && Number(m.length) > 0 ? Number(m.length) : null;
-                        return (
-                          <button type="button" key={v} className={'sz-box' + (cur === v ? ' on' : '') + (so ? ' so' : '') + (c || l ? ' has-m' : '')} disabled={so}
+                        const box = (
+                          <button type="button" className={'sz-box' + (cur === v ? ' on' : '') + (so ? ' so' : '') + (c || l ? ' has-m' : '')} disabled={so}
                             aria-pressed={cur === v} aria-label={so ? `${v} - ${tx('نفد')}` : v} title={so ? tx('نفد') : undefined}
                             onClick={() => setOpts({ ...opts, [g.name]: v })}>
                             <span>{v}</span>
                             {c || l ? <small className="sz-m num">{c || '—'} · {l || '—'}</small> : null}
                           </button>
                         );
+                        /* المقاس النافد بيفضل ظاهر ومقفول، وجنبه «بلّغني» للمقاس ده بس */
+                        if (!so) return <React.Fragment key={v}>{box}</React.Fragment>;
+                        return (
+                          <div className="sz-cell" key={v}>
+                            {box}
+                            <button type="button" className="sz-notify" onClick={() => setNotify({ g: g.name, v })}>{tx('بلّغني')}</button>
+                          </div>
+                        );
                       })}
                     </div>
+                    {notify && notify.g === g.name ? <StockAlert slug={slug} pid={p.id} size={notify.v} onClose={() => setNotify(null)} /> : null}
+                    {guide && sizeChart ? (
+                      <div className="szg-ov" role="dialog" aria-modal="true" aria-label={sizeChart.name || tx('دليل المقاسات')} onClick={() => setGuide(false)}>
+                        <div className="szg-mod" onClick={(e) => e.stopPropagation()}>
+                          <div className="szg-h">
+                            <b>{sizeChart.name || tx('دليل المقاسات')}</b>
+                            <button type="button" className="szg-x" onClick={() => setGuide(false)} aria-label={tx('إغلاق')}>✕</button>
+                          </div>
+                          <table className="szg-t">
+                            <thead>
+                              <tr>
+                                <th>{tx('المقاس')}</th>
+                                {sizeChart.kind === 'shoes' ? <th>{tx('طول القدم (سم)')}</th> : <><th>{tx('الطول (سم)')}</th><th>{tx('الوزن (كجم)')}</th></>}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {(sizeChart.rows || []).map((r) => (
+                                <tr key={r.size}>
+                                  <td>{r.size}</td>
+                                  {sizeChart.kind === 'shoes' ? <td><span className="num szg-v" dir="ltr">{fmtRange(r.foot)}</span></td> : <><td><span className="num szg-v" dir="ltr">{fmtRange(r.h)}</span></td><td><span className="num szg-v" dir="ltr">{fmtRange(r.w)}</span></td></>}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    ) : null}
                   </>
                 ) : withImg ? (
                   <div className="sw-row" role="group" aria-label={g.name}>

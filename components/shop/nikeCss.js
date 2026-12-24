@@ -716,6 +716,30 @@ vercel-live-feedback{display:none!important}
   .spk[data-ob][data-ds] .hd-in{height:64px;gap:10px}
 }
 
+
+/* ================= 43) المقاس النافد: «بلّغني» + دليل المقاسات ================= */
+.spk[data-ob][data-ds] .sz-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.spk[data-ob][data-ds] .sz-head b{font-weight:600}
+.spk[data-ob][data-ds] .sz-guide{background:none;border:0;padding:0;font-family:inherit;font-size:12px;font-weight:500;color:var(--ink);opacity:.8;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.spk[data-ob][data-ds] .sz-guide:hover{opacity:1}
+.spk[data-ob][data-ds] .sz-cell{display:flex;flex-direction:column;gap:3px;min-width:0}
+.spk[data-ob][data-ds] .sz-cell .sz-box{width:100%}
+.spk[data-ob][data-ds] .sz-notify{background:none;border:0;padding:0;font-family:inherit;font-size:10.5px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer;opacity:.9}
+.spk[data-ob][data-ds] .sz-notify:hover{opacity:1}
+.spk[data-ob][data-ds] .sa.sa-sz{position:relative;margin:10px 0 0;padding:12px;border-style:solid}
+.spk[data-ob][data-ds] .sa.sa-sz form{display:grid;gap:8px}
+.spk[data-ob][data-ds] .sa .sa-x{position:absolute;top:6px;inset-inline-end:8px;background:none;border:0;font-size:14px;line-height:1;color:var(--mut);cursor:pointer}
+.spk[data-ob][data-ds] .szg-ov{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,20,30,.42)}
+.spk[data-ob][data-ds] .szg-mod{width:min(440px,100%);max-height:80vh;overflow:auto;background:var(--bg);border:1px solid var(--ln);border-radius:16px;padding:16px}
+.spk[data-ob][data-ds] .szg-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.spk[data-ob][data-ds] .szg-h b{font-size:15px}
+.spk[data-ob][data-ds] .szg-x{background:none;border:0;font-size:16px;line-height:1;color:var(--mut);cursor:pointer;padding:4px}
+.spk[data-ob][data-ds] .szg-t{width:100%;border-collapse:collapse;font-size:13px}
+.spk[data-ob][data-ds] .szg-t th,.spk[data-ob][data-ds] .szg-t td{padding:8px 6px;border-bottom:1px solid var(--ln);text-align:start}
+.spk[data-ob][data-ds] .szg-t th{font-size:11px;font-weight:600;color:var(--mut);letter-spacing:.02em}
+.spk[data-ob][data-ds] .szg-t tr:last-child td{border-bottom:0}
+.spk[data-ob][data-ds] .szg-t .szg-v{display:inline-block;direction:ltr;unicode-bidi:isolate}
+
 /* ================= 42) المقاس والقصّة: القياسات جوه شبكة المقاسات نفسها ================= */
 .spk[data-ob][data-ds] .sz-legend{margin:0 0 6px;font-size:11px;color:var(--mut);letter-spacing:.02em}
 .spk[data-ob][data-ds] .sz-box.has-m{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:6px 4px}
