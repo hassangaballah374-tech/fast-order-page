@@ -213,7 +213,7 @@ function Section({ s, ctx }) {
         </section>
       );
     case 'countdown':
-      return Number(d.minutes) > 0 ? <section className="lp-sec lp-n"><Reveal><Countdown id={`${ctx.slug}_${fn.slug}_${s.id}`} minutes={Number(d.minutes)} label={d.label} /></Reveal></section> : null;
+      return <section className="lp-sec lp-n"><Reveal><Countdown id={`${ctx.slug}_${fn.slug}_${s.id}`} minutes={Number(d.minutes) || 60} label={d.label} /></Reveal></section>;
     case 'cta':
       return (
         <section className="lp-sec lp-n">
@@ -293,8 +293,7 @@ export default function LandingView({ funnel: fnProp, product: p, flow }) {
   const st = fn.settings || {};
   const price = effectivePrice(p);
   const onSale = saleActive(p) && p.compare_price > price;
-  const scarTh = Number(cfg.scarcity?.threshold) || 0;
-  const scarce = !!(cfg.scarcity?.enabled && scarTh > 0 && p.track_stock && p.stock_quantity > 0 && p.stock_quantity <= scarTh);
+  const scarce = !!(cfg.scarcity?.enabled && p.track_stock && p.stock_quantity > 0 && p.stock_quantity <= (Number(cfg.scarcity.threshold) || 5));
   const scarText = cfg.scarcity?.text || tx('باقي {n} قطع فقط!');
   const [light, setLight] = useState('');
   const sections = useMemo(() => {
