@@ -59,14 +59,13 @@ export const SHOP_CSS = `
 .spk .ti i{font-style:normal;font-size:26px}
 .spk .ti b{display:block;font-size:14px}.spk .ti small{color:var(--mut);font-size:12px}
 
-.spk .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.spk .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));grid-auto-rows:1fr;align-items:stretch;gap:12px}
 .spk .cat{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:12px;text-align:center;font-weight:800;font-size:14px}
 .spk .cat img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:calc(var(--r) - 6px);margin-bottom:8px}
 .spk .cat .ph{width:100%;aspect-ratio:1;border-radius:calc(var(--r) - 6px);margin-bottom:8px;background:var(--ln);display:flex;align-items:center;justify-content:center;font-size:32px}
 .spk .cat.act{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}
-/* قسم من غير صورة: بلاطة مقصودة باسم القسم على سطح الثيم، مش مربع فاضي */
-.spk .cats .cat .ph.tx svg{color:var(--c);opacity:.9}
 .spk .cat .cn{display:block}
+/* قسم من غير صورة: نفس مساحة البلاطة اللي فيها صورة، والاسم جوّاها على لون الثيم، مش مربع فاضي ومش اسم مقصوص */
 
 .spk .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media(min-width:700px){.spk .grid{grid-template-columns:repeat(3,1fr);gap:16px}}

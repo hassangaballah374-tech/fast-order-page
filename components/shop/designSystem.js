@@ -50,6 +50,8 @@ export const DS_CSS = `
 @media(min-width:700px){.spk[data-ds] .grid{gap:var(--s4)}}
 .spk[data-ds] .trust{gap:var(--s2)}
 .spk[data-ds] .cats{gap:var(--s3)}
+/* قسم من غير صورة: البلاطة نفسها هي السطح الملوّن والاسم في نصّها، مفيش عنصر جوّاها بيسيب فراغ تحتها */
+.spk .cats .cat.noimg{background:var(--c)!important;color:var(--onc)!important;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;font-family:var(--font-display);font-weight:800;font-size:clamp(14px,4.2vw,20px);line-height:1.3;overflow-wrap:anywhere;word-break:break-word}
 .spk[data-ds] .pv{padding-block:var(--s6);gap:var(--s6)}
 .spk[data-ds] .cl{padding-block:var(--s5);gap:var(--s6)}
 .spk[data-ds] .info>*+*{margin-top:var(--s3)}
