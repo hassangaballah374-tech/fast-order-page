@@ -18,7 +18,7 @@ import { useBrand } from '../BrandContext';
 import MobileMenu, { useNightMode } from './MobileMenu';
 import Icon from './Icons';
 import { fillTemplate, ago, safeUrl, waLink, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
-import { numText, numCond, currencyCode } from '../../lib/siteNumbers';
+import { numVal, numText, numCond, currencyCode } from '../../lib/siteNumbers';
 
 const sget = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
 const sset = (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* تجاهل */ } };
@@ -51,8 +51,12 @@ function SalesPopup() {
   const [item, setItem] = useState(null);
   const stop = useRef(false);
   const skip = /\/(cart|thank-you)/.test(path || '');
+  /* التوقيت من شاشة الأرقام: خانة فاضية أو مفتاح مقفول = مفيش نافذة خالص. */
+  const delay = numVal(cfg, 'popup_delay');
+  const gap = numVal(cfg, 'popup_interval');
+  const maxPer = numVal(cfg, 'popup_max');
   useEffect(() => {
-    if (!pc.enabled || skip) return undefined;
+    if (!pc.enabled || skip || !delay) return undefined;
     stop.current = false;
     const timers = [];
     (async () => {
@@ -63,17 +67,17 @@ function SalesPopup() {
         if (!items.length || stop.current) return;
         let shown = 0;
         const next = () => {
-          if (stop.current || shown >= (Number(pc.max_per_visit) || 5)) return;
+          if (stop.current || shown >= (maxPer || 1)) return;
           setItem(items[shown % items.length]);
           shown += 1;
           timers.push(setTimeout(() => setItem(null), 6000));
-          timers.push(setTimeout(next, (Number(pc.interval) || 18) * 1000));
+          if (gap) timers.push(setTimeout(next, gap * 1000));
         };
-        timers.push(setTimeout(next, (Number(pc.delay) || 6) * 1000));
+        timers.push(setTimeout(next, delay * 1000));
       } catch { /* تجاهل */ }
     })();
     return () => { stop.current = true; timers.forEach(clearTimeout); };
-  }, [slug, pc.enabled, skip]);
+  }, [slug, pc.enabled, skip, delay, gap, maxPer]);
   if (!item) return null;
   return (
     <div className={`pop ${pc.position === 'bottom-end' ? 'bottom-end' : 'bottom-start'}`} role="status">
@@ -91,6 +95,7 @@ function Downsell() {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const relevant = /\/(p\/|cart|f\/)/.test(path || '');
+  const dsDelay = numVal(cfg, 'downsell_delay');
   useEffect(() => {
     if (!d.enabled || !d.coupon_code || !relevant || sget(`spike_ds_${slug}`)) return undefined;
     const fire = () => { if (!sget(`spike_ds_${slug}`)) { sset(`spike_ds_${slug}`, '1'); setOpen(true); } };
@@ -100,9 +105,10 @@ function Downsell() {
       document.addEventListener('mouseout', onOut);
       return () => document.removeEventListener('mouseout', onOut);
     }
-    const t = setTimeout(fire, (Number(d.delay_seconds) || 25) * 1000);
+    if (!dsDelay) return undefined; /* مفيش رقم ⇒ مفيش ظهور تلقائي */
+    const t = setTimeout(fire, dsDelay * 1000);
     return () => clearTimeout(t);
-  }, [slug, d.enabled, d.coupon_code, d.trigger, d.delay_seconds, relevant]);
+  }, [slug, d.enabled, d.coupon_code, d.trigger, dsDelay, relevant]);
   if (!open) return null;
   const use = () => {
     try { localStorage.setItem(`spike_coupon_${slug}`, d.coupon_code); } catch { /* تجاهل */ }

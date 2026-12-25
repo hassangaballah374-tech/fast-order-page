@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useShop, hit } from './StoreContext';
 import { track } from './tracker';
 import { money } from '../../lib/storeKit';
+import { numVal } from '../../lib/siteNumbers';
 import { lockScroll, unlockIfIdle } from './scrollLock';
 import Icon from './Icons';
 
@@ -49,7 +50,7 @@ export default function MiniCart() {
   const inCart = new Set(cart.map((i) => String(i.product_id)));
   const sugg = recs.filter((p) => !inCart.has(String(p.id))).slice(0, 4);
   const sub = cart.reduce((a, i) => a + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
-  const free = Number(cfg.shipping?.free_over) || 0;
+  const free = numVal(cfg, 'free_ship') || 0;
   const showP = free > 0 && cfg.shipping?.show_progress !== false;
   const left = Math.max(0, free - sub);
   const pct = free ? Math.min(100, (sub / free) * 100) : 0;

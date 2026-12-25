@@ -130,8 +130,8 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
     if (!live) { setErr(tx('الطلبات متوقفة مؤقتاً في هذا المتجر. تواصل مع صاحب المتجر.')); return; }
     if (!items.length) { setErr(emptyMsg || tx('السلة فارغة')); return; }
     if (f.name.trim().length < 2) { bad('name', tx('اكتب اسمك بالكامل'), 'co-name'); return; }
-    if (!isValidEgPhone(normalizePhone(f.phone))) { bad('phone', tx('رقم الموبايل غير صحيح (مثال: 01012345678)'), 'co-phone'); return; }
-    if (f.phone2.trim() && !isValidEgPhone(normalizePhone(f.phone2))) { bad('phone2', tx('رقم الموبايل الإضافي غير صحيح (مثال: 01012345678)'), 'co-phone2'); return; }
+    if (!isValidEgPhone(normalizePhone(f.phone))) { bad('phone', tx('رقم الموبايل غير صحيح (اكتب 11 رقم يبدأوا بـ 01)'), 'co-phone'); return; }
+    if (f.phone2.trim() && !isValidEgPhone(normalizePhone(f.phone2))) { bad('phone2', tx('رقم الموبايل الإضافي غير صحيح (اكتب 11 رقم يبدأوا بـ 01)'), 'co-phone2'); return; }
     if (!f.governorate) { bad('governorate', tx('اختر المحافظة'), 'co-gov'); return; }
     if (useAreas && centers.length) {
       /* القرية اختيارية: لو اختار «أخرى» لازم يكتب اسمها */
@@ -260,9 +260,9 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
             <div className="sum">
               <div><span>{tx('المنتجات')}</span><b className="num">{money(q.subtotal, cur)}</b></div>
               {q.discount > 0 ? <div><span>{tx('الخصم')}</span><b className="num">- {money(q.discount, cur)}</b></div> : null}
-              <div><span>{tx('الشحن')}</span><b className="num">{q.shipping > 0 ? money(q.shipping, cur) : (f.governorate ? tx('مجاني') : tx('يظهر بعد اختيار المحافظة'))}</b></div>
+              <div><span>{tx('الشحن')}</span><b className="num">{q.shipping_pending ? tx('يتأكد على واتساب') : q.shipping > 0 ? money(q.shipping, cur) : (f.governorate ? tx('مجاني') : tx('يظهر بعد اختيار المحافظة'))}</b></div>
               {q.cod_fee > 0 && method === 'cod' ? <div><span>{tx('رسوم الدفع عند الاستلام')}</span><b className="num">{money(q.cod_fee, cur)}</b></div> : null}
-              <div className="tot"><span>{tx('الإجمالي')}</span><b className="num">{money(method === 'cod' ? q.total : Math.max(0, q.total - (q.cod_fee || 0)), cur)}</b></div>
+              <div className="tot"><span>{q.shipping_pending ? tx('الإجمالي قبل الشحن') : tx('الإجمالي')}</span><b className="num">{money(method === 'cod' ? q.total : Math.max(0, q.total - (q.cod_fee || 0)), cur)}</b></div>
             </div>
           ) : <div className="sum"><div><span>{tx('الإجمالي')}</span><b>—</b></div></div>}
         </section>

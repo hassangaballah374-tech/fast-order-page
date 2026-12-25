@@ -116,7 +116,9 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   const waOk = cfg.whatsapp?.enabled && cfg.whatsapp?.show_on_product !== false && isValidEgPhone(wa);
   const tryAI = !!(cfg.fitting?.enabled && cfg.fitting?.ai?.enabled && (cfg.fitting?.models || []).length && (p.images || [])[0]);
   const tryModel = !!(cfg.fitting?.enabled && ((cfg.fitting?.models || []).length || cfg.fitting?.builtin !== false) && cfg.fitting?.items?.[String(p.id)]?.image);
-  const scarce = cfg.scarcity?.enabled && p.track_stock && p.stock_quantity > 0 && p.stock_quantity <= (Number(cfg.scarcity.threshold) || 5);
+  /* الشرط من خانة التاجر: مفيش رقم ⇒ مفيش سطر «آخر كمية» */
+  const scarTh = numVal(cfg, 'scarcity_threshold') || 0;
+  const scarce = !!cfg.scarcity?.enabled && scarTh > 0 && p.track_stock && p.stock_quantity > 0 && p.stock_quantity <= scarTh;
   const item = useMemo(() => ({ key: p.id, product_id: p.id, title: p.title, image: colorImg || p.images[0] || '', price, qty, options: opts }), [p.id, qty, opts, price, colorImg]);
   const sent = useRef({ scroll: false });
   useEffect(() => {
@@ -399,7 +401,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
             <label className="bump">
               <input type="checkbox" checked={bumpOn} onChange={(e) => setBumpOn(e.target.checked)} />
               {bumpProd.images[0] ? <img src={bumpProd.images[0]} alt="" /> : null}
-              <span><b>{p.upsell.text || tx('أضف {1} بخصم {2}%', [bumpProd.title, bumpPct])}</b><small>{bumpProd.title} · <span className="num">{money(bumpPrice, cur)}</span></small></span>
+              <span><b>{p.upsell.text || (bumpPct > 0 ? tx('أضف {1} بخصم {2}%', [bumpProd.title, bumpPct]) : tx('أضف {1}', [bumpProd.title]))}</b><small>{bumpProd.title} · <span className="num">{money(bumpPrice, cur)}</span></small></span>
             </label>
           )}
 

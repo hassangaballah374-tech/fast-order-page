@@ -70,7 +70,7 @@ export async function POST(req) {
 
   const phoneOk = isValidEgPhone(phone);
   if (name.length < 2) return fail(T('اكتب اسمك بالكامل'));
-  if (prot.validate_phone && !phoneOk) return fail(T('رقم الموبايل غير صحيح (مثال: 01012345678)'));
+  if (prot.validate_phone && !phoneOk) return fail(T('رقم الموبايل غير صحيح (اكتب 11 رقم يبدأوا بـ 01)'));
   if (!governorate) return fail(T('اختر المحافظة'));
   if (detailLen < 6) return fail(T('اكتب العنوان بالتفصيل'));
 
@@ -137,6 +137,7 @@ export async function POST(req) {
   if (otpHit) { risk += 40; flags.push('otp_blocked'); }
   const nl = netLevel(netRes?.error ? null : (netRes?.data || [])[0]);
   if (nl === 'high') { risk += 35; flags.push('network_high'); } else if (nl === 'mid') { risk += 15; flags.push('network_returns'); }
+  if (priced.shippingPending) flags.push('shipping_pending'); /* الشحن بيتأكد على واتساب */
   risk = Math.min(100, risk);
   if (heldUntil) { flags.push('duplicate_hold'); risk = Math.min(100, risk + 20); }
   if ((cfg.verify.flag_risk && risk >= (Number(cfg.verify.threshold) || 40)) || otpHit) flags.push('needs_verify');

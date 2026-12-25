@@ -335,7 +335,7 @@ function OrderView({ order: o, onClose, onStatus, onBosta, onManual, onPrint, on
           <h3>{tx('🧾 الحساب')}</h3>
           <div className="pls"><p>{tx('المنتجات')}</p><b className="num">{money(o.subtotal, cur)}</b></div>
           {Number(o.discount) > 0 && <div className="pls"><p>{tx('خصم')} {o.coupon_code ? `(${o.coupon_code})` : ''}</p><b className="num ok">- {money(o.discount, cur)}</b></div>}
-          <div className="pls"><p>{tx('الشحن')}</p><b className="num">{money(o.shipping_cost, cur)}</b></div>
+          <div className="pls"><p>{tx('الشحن')}</p><b className="num">{Array.isArray(o.flags) && o.flags.includes('shipping_pending') ? tx('يتأكد على واتساب') : money(o.shipping_cost, cur)}</b></div>
           {Number(o.cod_fee) > 0 && <div className="pls"><p>{tx('رسوم الدفع عند الاستلام')}</p><b className="num">{money(o.cod_fee, cur)}</b></div>}
           <div className="pls"><p><b>{tx('الإجمالي (يُحصَّل من العميل)')}</b></p><b className="num" style={{ fontSize: 18 }}>{money(o.total_price, cur)}</b></div>
           <div className="pls"><p>{tx('التكلفة')}</p><b className="num">{money(o.cost_total, cur)}</b></div>

@@ -76,7 +76,7 @@ export default function CartView({ catalog = [], blocks = [] }) {
             <label className="bump">
               <input type="checkbox" checked={!!activeBump} onChange={(e) => setBump(e.target.checked ? { product_id: bumpProd.id } : null)} />
               {bumpProd.images[0] ? <img src={bumpProd.images[0]} alt="" /> : null}
-              <span><b>{host.upsell.text || tx('أضف {1} بخصم {2}%', [bumpProd.title, bumpPct])}</b><small>{bumpProd.title} · <span className="num">{money(Math.round(effectivePrice(bumpProd) * (1 - bumpPct / 100)), cur)}</span></small></span>
+              <span><b>{host.upsell.text || (bumpPct > 0 ? tx('أضف {1} بخصم {2}%', [bumpProd.title, bumpPct]) : tx('أضف {1}', [bumpProd.title]))}</b><small>{bumpProd.title} · <span className="num">{money(Math.round(effectivePrice(bumpProd) * (1 - bumpPct / 100)), cur)}</span></small></span>
             </label>
           )}
 
