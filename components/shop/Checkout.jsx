@@ -130,8 +130,8 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
     if (!live) { setErr(tx('الطلبات متوقفة مؤقتاً في هذا المتجر. تواصل مع صاحب المتجر.')); return; }
     if (!items.length) { setErr(emptyMsg || tx('السلة فارغة')); return; }
     if (f.name.trim().length < 2) { bad('name', tx('اكتب اسمك بالكامل'), 'co-name'); return; }
-    if (!isValidEgPhone(normalizePhone(f.phone))) { bad('phone', tx('رقم الموبايل غير صحيح (مثال: 01012345678)'), 'co-phone'); return; }
-    if (f.phone2.trim() && !isValidEgPhone(normalizePhone(f.phone2))) { bad('phone2', tx('رقم الموبايل الإضافي غير صحيح (مثال: 01012345678)'), 'co-phone2'); return; }
+    if (!isValidEgPhone(normalizePhone(f.phone))) { bad('phone', tx('رقم الموبايل غير صحيح (اكتب 11 رقم يبدأوا بـ 01)'), 'co-phone'); return; }
+    if (f.phone2.trim() && !isValidEgPhone(normalizePhone(f.phone2))) { bad('phone2', tx('رقم الموبايل الإضافي غير صحيح (اكتب 11 رقم يبدأوا بـ 01)'), 'co-phone2'); return; }
     if (!f.governorate) { bad('governorate', tx('اختر المحافظة'), 'co-gov'); return; }
     if (useAreas && centers.length) {
       /* القرية اختيارية: لو اختار «أخرى» لازم يكتب اسمها */

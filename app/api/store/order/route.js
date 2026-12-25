@@ -70,7 +70,7 @@ export async function POST(req) {
 
   const phoneOk = isValidEgPhone(phone);
   if (name.length < 2) return fail(T('اكتب اسمك بالكامل'));
-  if (prot.validate_phone && !phoneOk) return fail(T('رقم الموبايل غير صحيح (مثال: 01012345678)'));
+  if (prot.validate_phone && !phoneOk) return fail(T('رقم الموبايل غير صحيح (اكتب 11 رقم يبدأوا بـ 01)'));
   if (!governorate) return fail(T('اختر المحافظة'));
   if (detailLen < 6) return fail(T('اكتب العنوان بالتفصيل'));
 
