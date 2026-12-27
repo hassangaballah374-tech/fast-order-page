@@ -104,7 +104,7 @@ export default function Dash({ p, s, ec, daily, range, setRange, onGo, alerts = 
         />
         <Kpi
           label="CPA مقابل التعادل" value={a.cpa} format={(v) => fmt(v)}
-          sub={`التعادل ${money(ec.beCpa, s)}`}
+          sub={`التعادل ${money(ec.beCpa, s)}${s.vatOn ? ' · أساس Meta' : ''}`}
           pill={cpaChange === null ? null : `${Math.abs(cpaChange).toFixed(0)}%`}
           pillDown={cpaChange !== null && cpaChange > 0}
           icon="target" accent="teal" i={3}
@@ -264,7 +264,8 @@ export default function Dash({ p, s, ec, daily, range, setRange, onGo, alerts = 
             ['ROAS بعد المرتجع', xr(a.roasAfter), `التعادل ${xr(ec.beRoasAfter)}`],
             ['Hook rate', pct(a.hook), `Hold ${pct(a.hold)}`],
             ['CTR', pct(a.ctr), `CPM ${money(a.cpm, s)}`],
-            ['تكلفة الطلب قبل المرتجع', money(a.cpaBase, s), 'من غير ضريبة'],
+            ['CPA أساس Meta', money(a.cpa, s), 'نفس رقم Ads Manager'],
+            ['التكلفة النقدية للطلب', money(a.cpaCash, s), s.vatOn ? `مع ضريبة ${Math.round(s.vatRate)}%` : 'من غير ضريبة'],
             ['الإيراد (المتسلّم)', money(a.rev, s), 'سعر البيع × المتسلّم'],
             ['نسبة التسليم', pct(delivRatio), `مرتجع ${pct(a.orders ? a.ret / a.orders : NaN)}`],
             ['إضافة للسلة', pct(a.atcRate), `من ${fmt(a.clicks)} ضغطة`],

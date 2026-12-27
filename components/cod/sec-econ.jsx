@@ -123,7 +123,7 @@ export function Cost({ p, s, ec, onSave }) {
           </div>
           <div className="spacer" />
           <div className="row" style={{ gap: 8 }}>
-            <Badge tone={ec.beCpa > 0 ? 'v-good' : 'v-stop'}>أقصى CPA قبل الخسارة {ec.beCpa > 0 ? money(ec.beCpa, s) : 'غير مربح'}</Badge>
+            <Badge tone={ec.beCpa > 0 ? 'v-good' : 'v-stop'}>أقصى CPA قبل الخسارة {ec.beCpa > 0 ? money(ec.beCpa, s) : 'غير مربح'}{s.vatOn ? ' (أساس Meta)' : ''}</Badge>
             <Badge tone="purple">CPA آمن بهامش {Math.round(ec.margin * 100)}%: {ec.safeCpa > 0 ? money(ec.safeCpa, s) : 'غير مربح'}</Badge>
           </div>
         </div>
@@ -136,7 +136,7 @@ export function Cost({ p, s, ec, onSave }) {
             ['أقل سعر يغطي الإعلان', Number.isFinite(ec.floor) ? money(ec.floor, s) : '—', 'بالـCPA والهامش'],
             ['طلبات تغطي التكاليف الثابتة', Number.isFinite(ec.beUnits) ? `${fmt(Math.ceil(ec.beUnits))} طلب` : 'غير مربح', 'متسلّمة'],
             ['الإيراد بعد المرتجع لكل طلب', money(ec.revD, s), `مرتجع ${pct(ec.r)}`],
-            ['تكلفة الإعلان لكل طلب', money(ec.adPaid, s), `مع ضريبة ${Math.round(ec.vat * 100)}%`],
+            ['تكلفة الإعلان النقدية لكل طلب', money(ec.adPaid, s), ec.vat ? `مع ضريبة ${Math.round(ec.vat * 100)}%` : 'من غير ضريبة'],
           ].map(([l, v, sub], i) => (
             <div className="mini" key={i} style={{ padding: '10px 11px' }}><span>{l}</span><b>{v}</b><span style={{ marginTop: 2 }}>{sub}</span></div>
           ))}
