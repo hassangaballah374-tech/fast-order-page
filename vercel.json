@@ -10,6 +10,10 @@
     {
       "path": "/api/cron/expire-payments",
       "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cod/cron/sync",
+      "schedule": "0 5 * * *"
     }
   ]
 }
