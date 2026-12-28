@@ -7,7 +7,7 @@ import { Crud, ConfigForm, FieldsGrid, CompressToggle } from '../forms';
 import { fromLocalInput, toLocalInput } from '../forms';
 import { LinkBox, MultiProductPick, asNumber } from '../bits';
 import { downloadCsvFile, fday, fdate } from '../shared';
-import { money, toCSV, parseCSV, saleActive, applyOffer, comboKey, priceMode as priceModeOf } from '../../../lib/storeKit';
+import { money, toCSV, parseCSV, saleActive, applyOffer, comboKey, hasOptionPricing } from '../../../lib/storeKit';
 import { supabase } from '../../../lib/supabase';
 import { readTableFile } from '../../../lib/xlsxRead';
 import { parseProductRows, planImport, insertPayload, updatePatch, TEMPLATE_HEAD, TEMPLATE_ROWS } from '../../../lib/productImport';
@@ -137,7 +137,12 @@ function ProductEditor({ product, cats, products, api, onClose }) {
   const [groups, setGroups] = useState(() => (Array.isArray(product.variants) ? product.variants : []).map((g) => ({ stock: g.stock && typeof g.stock === 'object' ? g.stock : {}, prices: g.prices && typeof g.prices === 'object' ? g.prices : {}, imgs: g.images && typeof g.images === 'object' ? g.images : {}, name: g.name || '', text: (g.values || []).join(tx('، ')) })));
   /* التسعير التفصيلي: مفتاح «سعر واحد للكل» / «سعر لكل خيار»، وأسعار التركيبات (مقاس+لون...).
      الافتراضي بيحترم سلوك المنتجات القديمة: لو فيه أي سعر خيار يبقى تفصيلي. */
-  const [pmode, setPmode] = useState(() => (priceModeOf(product) === 'options' ? 'options' : 'single'));
+  /* أي منتج عنده سعر قيمة أو تركيبة محفوظة بيفتح على «سعر لكل خيار»، وإلا «سعر واحد للكل».
+     modeTouched بيمنع إن الوضع يتكتب على المنتج لمجرد إنه اتفتح واتحفظ من غير تعديل. */
+  const hasStoredOptionPricing = hasOptionPricing(product);
+  const [pmode, setPmode] = useState(() => (hasStoredOptionPricing ? 'options' : 'single'));
+  const [modeTouched, setModeTouched] = useState(false);
+  const pickMode = (m) => { setPmode(m); setModeTouched(true); };
   const [combos, setCombos] = useState(() => ({ ...(product.combo_prices && typeof product.combo_prices === 'object' ? product.combo_prices : {}) }));
   const [bulkPrice, setBulkPrice] = useState('');
   /* كل التركيبات الممكنة من الخيارات اللي ليها اسم وقيم (بحد أقصى 120 صف) */
@@ -247,7 +252,8 @@ function ProductEditor({ product, cats, products, api, onClose }) {
 
     const row = {
       title, description: String(p.description || '').trim(), price, compare_price: cmp || null, cost_price: asNumber(p.cost_price),
-      price_mode: pmode, combo_prices: cleanCombos,
+      /* الوضع بيتكتب بس لو التاجر غيّره بنفسه — غير كده بيفضل زي ما هو (auto للمنتجات القديمة) */
+      price_mode: modeTouched ? pmode : (product.price_mode || 'auto'), combo_prices: cleanCombos,
       sku: String(p.sku || '').trim() || null, category_id: p.category_id || null, status: p.status, featured: !!p.featured,
       track_stock: !!p.track_stock, stock_quantity: Math.max(0, parseInt(p.stock_quantity, 10) || 0),
       sale_ends_at: cmp ? (p.sale_ends_at || null) : null, sort_order: parseInt(p.sort_order, 10) || 0,
@@ -319,14 +325,17 @@ function ProductEditor({ product, cats, products, api, onClose }) {
           <div className="card" style={{ padding: 10, marginBottom: 12 }}>
             <b>{tx('طريقة التسعير')}</b>
             <div className="row" style={{ gap: 8, marginTop: 8, marginBottom: 0 }}>
-              <button type="button" className={'btn sm' + (pmode === 'single' ? ' p' : '')} onClick={() => setPmode('single')}>{tx('سعر واحد للكل')}</button>
-              <button type="button" className={'btn sm' + (pmode === 'options' ? ' p' : '')} onClick={() => setPmode('options')}>{tx('سعر لكل خيار')}</button>
+              <button type="button" className={'btn sm' + (pmode === 'single' ? ' p' : '')} onClick={() => pickMode('single')}>{tx('سعر واحد للكل')}</button>
+              <button type="button" className={'btn sm' + (pmode === 'options' ? ' p' : '')} onClick={() => pickMode('options')}>{tx('سعر لكل خيار')}</button>
             </div>
             <small className="hint" style={{ display: 'block', marginTop: 8 }}>
               {pmode === 'single'
-                ? tx('كل المقاسات والألوان بنفس السعر الأساسي ({1}). المخزون لكل قيمة لسه بيتحدد تحت.', [money(asNumber(price) || 0, cur)])
-                : tx('تقدر تحدد سعر لكل قيمة، وسعر لكل تركيبة (مقاس+لون) لو مختلف. أي خانة تسيبها فاضية تاخد السعر الأساسي ({1}).', [money(asNumber(price) || 0, cur)])}
+                ? tx('كل المقاسات والألوان بنفس السعر الأساسي ({1}). خانة السعر جنب كل قيمة مقفولة — فعّل «سعر لكل خيار» لو عايز سعر مختلف.', [money(asNumber(price) || 0, cur)])
+                : tx('اكتب سعر كل قيمة جنبها. أي خانة تسيبها فاضية تاخد السعر الأساسي ({1}).', [money(asNumber(price) || 0, cur)])}
             </small>
+            {pmode === 'single' && hasStoredOptionPricing ? (
+              <small className="hint" style={{ display: 'block', marginTop: 6, color: '#b45309' }}>⚠️ {tx('المنتج ده عنده أسعار خيارات محفوظة. لو حفظت على «سعر واحد للكل» هتتلغي في المتجر.')}</small>
+            ) : null}
           </div>
           {groups.map((g, i) => (
             <React.Fragment key={i}>
@@ -338,18 +347,19 @@ function ProductEditor({ product, cats, products, api, onClose }) {
               {valuesOf(g.text).length > 0 && (
                 <div className="vprice" style={{ margin: '-2px 0 14px', padding: 10, border: '1px dashed var(--bd, #ccc)', borderRadius: 10 }}>
                   <small className="hint" style={{ display: 'block', marginBottom: 8 }}>{pmode === 'options'
-                    ? tx('💰 مخزون وسعر لكل قيمة. أول خانة = المخزون (0 = نفد)، التانية = السعر (اختياري).', [])
-                    : tx('💰 مخزون لكل قيمة (0 = نفد). السعر واحد للكل من خانة السعر الأساسي.', [])}</small>
+                    ? tx('💰 مخزون وسعر لكل قيمة. أول خانة = المخزون (0 = نفد)، والتانية = السعر.', [])
+                    : tx('💰 مخزون لكل قيمة (0 = نفد). خانة السعر مقفولة لأن السعر واحد للكل.', [])}</small>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {valuesOf(g.text).map((v) => (
                       <label key={v} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
                         <b style={{ minWidth: 28 }}>{v}</b>
                         <input className="in" inputMode="numeric" style={{ width: 74, fontSize: 16 }} placeholder={tx('مخزون')} aria-label={tx('مخزون {1}', [v])} value={(g.stock || {})[v] ?? ''}
                           onChange={(e) => { const val = e.target.value.replace(/[^0-9]/g, ''); setGroups((gs) => gs.map((x, k) => (k === i ? { ...x, stock: { ...(x.stock || {}), [v]: val } } : x))); }} />
-                        {pmode === 'options' ? (
-                          <input className="in" inputMode="decimal" style={{ width: 90, fontSize: 16 }} placeholder={String(asNumber(price) || '')} aria-label={tx('سعر {1}', [v])} value={(g.prices || {})[v] ?? ''}
-                            onChange={(e) => { const val = e.target.value; setGroups((gs) => gs.map((x, k) => (k === i ? { ...x, prices: { ...(x.prices || {}), [v]: val } } : x))); }} />
-                        ) : null}
+                        <span className="mut" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>{tx('سعر {1}', [String(g.name || '').trim() || tx('الخيار')])}</span>
+                        <input className="in" inputMode="decimal" style={{ width: 90, fontSize: 16 }} placeholder={String(asNumber(price) || '')} disabled={pmode !== 'options'}
+                          title={pmode !== 'options' ? tx('السعر الأساسي هو المستخدم ({1})', [money(asNumber(price) || 0, cur)]) : ''}
+                          aria-label={tx('سعر {1} {2}', [String(g.name || '').trim() || tx('الخيار'), v])} value={(g.prices || {})[v] ?? ''}
+                          onChange={(e) => { const val = e.target.value; setGroups((gs) => gs.map((x, k) => (k === i ? { ...x, prices: { ...(x.prices || {}), [v]: val } } : x))); }} />
                       </label>
                     ))}
                   </div>
@@ -363,7 +373,7 @@ function ProductEditor({ product, cats, products, api, onClose }) {
           {pmode === 'options' && comboRows.length > 1 ? (
             <div className="card" style={{ padding: 10, marginTop: 12 }}>
               <b>{tx('سعر لكل تركيبة (اختياري)')}</b>
-              <p className="mut" style={{ fontSize: 12.5, margin: '4px 0 8px' }}>{tx('لو التركيبة الكاملة (مقاس + لون) سعرها مختلف، اكتبه هنا. اللي تسيبه فاضي هياخد سعر القيمة اللي اتحدد، أو السعر الأساسي.')}</p>
+              <p className="mut" style={{ fontSize: 12.5, margin: '4px 0 8px' }}>{tx('اللي مش متعلّم (فاضي) بياخد سعر القيمة، ولو القيمة كمان فاضية بياخد السعر الأساسي.')}</p>
               <div className="row" style={{ marginBottom: 8 }}>
                 <input className="in num" inputMode="decimal" style={{ maxWidth: 130 }} placeholder={tx('سعر للكل')} value={bulkPrice} onChange={(e) => setBulkPrice(e.target.value)} />
                 <button type="button" className="btn sm" onClick={fillCombos}>{tx('املأ الكل')}</button>
