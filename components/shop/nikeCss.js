@@ -803,9 +803,17 @@ vercel-live-feedback{display:none!important}
    (الباقي من الشاشة بعد اللي فوقه)، والكارت والقوس اتظبطوا يحلوا في المساحة دي. */
 .spk .arc-card{top:var(--arc-top,24%)}
 .spk .arc-ghost{display:none}
-.spk .arc-buy{padding:9px 12px;gap:4px}
-.spk .arc-buy h3{font-size:14.5px;margin:0}
-.spk .arc-buy .ob-cnt{font-size:10.5px}
+.spk .arc-buy{padding:8px 12px;gap:3px}
+.spk .arc-buy h3{font-size:13.5px;margin:0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.spk .arc-buy .ob-cnt{font-size:10px}
+.spk .arc-buy .ob-price{font-size:16px}
+.spk .arc-buy .rl-act{gap:8px}
+.spk .arc-buy .rl-act button,.spk .arc-buy .ob-lnk{font-size:12px;padding:6px 10px}
+.spk .arc-buy .ob-pick{margin:0;padding:0}
+.spk .arc-buy .ob-lbl{display:none}
+.spk .arc-buy .ob-sz button{padding:7px 6px;font-size:12.5px;min-width:44px;border-radius:9px}
+.spk .arc-buy .ob-add{padding:9px 16px;font-size:13px}
+.spk .arc-g{left:5%;right:5%;top:3%;height:82%}
 .spk .wrap.sec.slim{padding:12px 0}
 .spk .wrap.sec.slim .sh{margin-bottom:8px}
 .spk .wrap.sec.slim .tabs{margin-bottom:8px}
