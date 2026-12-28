@@ -512,6 +512,15 @@ vercel-live-feedback{display:none!important}
 .spk[data-ob][data-ds] .cat-nm{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:11px 13px 13px}
 .spk[data-ob][data-ds] .cat-nm b{font-size:14px;font-weight:600;color:var(--navy)}
 .spk[data-ob][data-ds] .cat-nm small{font-size:12px;font-weight:500;color:var(--mut);white-space:nowrap}
+/* اسم القسم: جوه الصورة تحت، في النص، واضح */
+.spk[data-ob][data-ds] .cat{position:relative}
+.spk[data-ob][data-ds] .cat-nm{position:absolute;inset-inline:0;bottom:0;justify-content:center;align-items:center;text-align:center;padding:26px 12px 12px;background:linear-gradient(to top,rgba(8,12,16,.72),rgba(8,12,16,.28) 55%,rgba(8,12,16,0))}
+.spk[data-ob][data-ds] .cat-nm b{color:#fff;font-weight:700;font-size:15px;line-height:1.3;text-shadow:0 1px 3px rgba(0,0,0,.55);white-space:normal;overflow:visible;text-overflow:clip}
+.spk[data-ob][data-ds] .cat-nm small{display:none}
+@media(max-width:640px){
+  .spk[data-ob][data-ds] .cat-nm{flex-direction:row;padding:22px 10px 10px}
+  .spk[data-ob][data-ds] .cat-nm b{font-size:13.5px}
+}
 
 /* ================= 30) الهيرو: صورة واحدة وتكوين واحد ================= */
 .spk[data-ob][data-ds] .hero2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center;background:var(--s2,var(--tint2,#F4F7FA));border-radius:22px;overflow:hidden;padding:clamp(18px,2.4vw,34px)}
