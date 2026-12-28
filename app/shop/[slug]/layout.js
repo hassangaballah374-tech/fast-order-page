@@ -83,11 +83,11 @@ export default async function ShopLayout({ children, params }) {
   const radius = TK.radius;
   const cols = Math.max(2, Math.min(4, Number(b.columns) || 4));
   const style = {
-    '--c': color, '--onc': onColor(color), '--bg': th.bg, '--card': th.card, '--ink': th.ink, '--mut': th.mut, '--ln': th.ln,
+    '--c': TK.color, '--onc': onColor(TK.color), '--bg': TK.bg, '--card': th.card, '--ink': TK.ink, '--mut': th.mut, '--ln': th.ln,
     ...(th.pal ? { '--tint': th.tint, '--tint2': th.tint2, '--deep': th.deep } : {}),
     ...(night ? { '--n-bg': night.bg, '--n-card': night.card, '--n-ink': night.ink, '--n-mut': night.mut, '--n-ln': night.ln, '--n-tint': night.tint, '--n-tint2': night.tint2, '--n-deep': night.deep, '--n-c': night.c, '--n-onc': night.onc, '--n-btn': night.c, '--n-onbtn': night.onc } : {}),
     ...themeVars, ...palVars,
-    ...(customColor ? { '--btn': color, '--onbtn': onColor(color) } : {}),
+    ...(customColor ? { '--btn': TK.color, '--onbtn': onColor(TK.color) } : {}),
     '--r': `${radius}px`, '--cols': cols, '--font': `'${font}'`, '--font-display': `'${font}'`, '--font-body': `'${bodyFont}'`, colorScheme: th.dark ? 'dark' : 'light',
   };
   const cls = `spk ${b.card_style === 'outline' ? 'outline' : b.card_style === 'flat' ? 'flat' : 'soft'}`;
