@@ -96,7 +96,9 @@ export default async function ShopLayout({ children, params }) {
     ...(annC ? { '--ann-bg': annC, '--ann-ink': onColor(annC) } : {}),
     '--r': `${radius}px`, '--cols': cols, '--cols-sm': colsSm, '--font': `'${font}'`, '--font-display': `'${font}'`, '--font-body': `'${bodyFont}'`, colorScheme: th.dark ? 'dark' : 'light',
   };
-  const cls = `spk ${b.card_style === 'outline' ? 'outline' : b.card_style === 'flat' ? 'flat' : 'soft'}${annC ? ' ann-custom' : ''}`;
+  /* الهيرو مخفي: كلاس على الغلاف عشان أول قسم يطلع لفوق ومايسيبش فراغ مكان الهيرو */
+  const heroOff = b.hero_hide === 'hide';
+  const cls = `spk ${b.card_style === 'outline' ? 'outline' : b.card_style === 'flat' ? 'flat' : 'soft'}${annC ? ' ann-custom' : ''}${heroOff ? ' hero-off' : ''}`;
   const inFrame = headers().get('sec-fetch-dest') === 'iframe';
   const gtm = store.live && !inFrame && GTM_RE.test(String(cfg.tracking.gtm_id || '').trim()) ? String(cfg.tracking.gtm_id).trim() : '';
   const pubCfg = publicCfg(cfg);

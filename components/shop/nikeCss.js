@@ -900,4 +900,11 @@ vercel-live-feedback{display:none!important}
    الشريط الترويجي (كود أول طلب) مش داخل معاه. */
 .spk.ann-custom .ann:not(.promo){background:var(--ann-bg);color:var(--ann-ink)}
 .spk.ann-custom .ann:not(.promo) a{color:inherit}
+
+/* ================= 47) نصوص الهوية بلون المتجر + الهيرو المخفي =================
+   ١) اسم المتجر في الهيدر وعناوين الأقسام بلون المتجر الأساسي بدل الأسود.
+   ٢) لما الهيرو يتخفي، أول قسم في الصفحة ياخد مكانه على طول من غير فراغ فوقه. */
+.spk .hd .logo,.spk .hd .logo span{color:color-mix(in srgb,var(--c) 60%,var(--ink))!important}
+.spk .sh h2{color:color-mix(in srgb,var(--c) 60%,var(--ink))!important}
+.spk.hero-off main>.sec:first-child{padding-top:0}
 `;
