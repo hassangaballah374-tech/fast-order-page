@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { loadStore, publicCfg, getPages, getCategories, getPixels, getZonesPublic, getBlocks, onColor } from '../../../lib/storeData';
 import { themeById, FONTS, GTM_RE } from '../../../lib/storeKit';
-import { packCss, patternCss, themeTokens } from '../../../lib/themes100';
+import { packCss, patternCss, themeTokens, designFor } from '../../../lib/themes100';
 import { SHOP_CSS } from '../../../components/shop/style';
 import { SYS_CSS } from '../../../components/shop/systemCss';
 import { DS_CSS } from '../../../components/shop/designSystem';
@@ -96,6 +96,8 @@ export default async function ShopLayout({ children, params }) {
   const pubCfg = publicCfg(cfg);
   /* مفتاح Turnstile العام (اختياري): لو مش متسجّل، نموذج الطلب بيشتغل عادي من غير ويدجت */
   pubCfg.turnstile = { site_key: turnstileSiteKey() };
+  /* ترتيب صفحة المنتج الخاص بالثيم (مثلاً shopcom): الشاشة بتقراه عشان تعرف أي ليّاوت ترسم */
+  pubCfg.themeLayout = designFor(th.id).layout || '';
   if (store.whatsapp_button === false) pubCfg.whatsapp = { ...pubCfg.whatsapp, enabled: false };
   /* بوابات الدفع الأونلاين المفعّلة (أسماء فقط، من غير أي مفاتيح) */
   pubCfg.payments = [];
