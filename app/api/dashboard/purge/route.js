@@ -1,15 +1,15 @@
 import { NextResponse } from 'next/server';
 import { adminClient, userFromRequest, isAdminUser, staffAllows } from '../../../../lib/supabaseAdmin';
-import { purgeStoreData, isDay } from '../../../../lib/purge';
+import { purgeStoreData, isDay, cleanTypes } from '../../../../lib/purge';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const bad = (error, status = 400) => NextResponse.json({ ok: false, error }, { status });
 
-/* حذف بيانات متجر في مدى تاريخ.
+/* حذف بيانات متجر في مدى تاريخ، للأنواع اللي المستخدم اختارها بس.
    بيتنفذ بالسيرفر (service role) عشان الحذف ميفشلش بصمت لو الـRLS ماسمحش،
-   وبنرجّع عدد الصفوف المحذوفة في كل جدول عشان الرسالة تقول الحقيقة. */
+   وبنرجّع عدد الصفوف المحذوفة في كل نوع عشان الرسالة تقول الحقيقة. */
 export async function POST(req) {
   let sb;
   try { sb = adminClient(); } catch { return bad('السيرفر غير مهيأ', 500); }
@@ -29,21 +29,16 @@ export async function POST(req) {
   if (!isDay(from) || !isDay(to) || from > to) return bad('حدّد مدى تاريخ صحيح');
   if ((Date.parse(to) - Date.parse(from)) / 86400000 > 366) return bad('المدى أطول من سنة');
 
-  const dryRun = body.dry_run === true;
+  const types = cleanTypes(body.types);
+  if (!types.length) return bad('اختار نوع بيانات واحد على الأقل');
   const productId = body.product_id ? String(body.product_id) : null;
+  if (productId && !types.includes('productStats')) return bad('اختار إحصائيات المنتجات');
+
+  const dryRun = body.dry_run === true;
 
   try {
-    const res = await purgeStoreData(sb, {
-      storeId,
-      from,
-      to,
-      includeOrders: body.orders !== false && !productId,
-      includeCarts: body.carts !== false && !productId,
-      includeStats: body.stats !== false,
-      productId,
-      dryRun,
-    });
-    return NextResponse.json({ ok: true, dry_run: dryRun, from, to, ...res });
+    const res = await purgeStoreData(sb, { storeId, from, to, types, productId, dryRun });
+    return NextResponse.json({ ok: true, dry_run: dryRun, from, to, types, ...res });
   } catch (e) {
     return bad(e?.message || 'تعذر الحذف', 500);
   }
