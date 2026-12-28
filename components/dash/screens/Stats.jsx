@@ -103,7 +103,7 @@ export function StatsScreen() {
   return (
     <>
       <PageHead title={tx('لوحة الإحصائيات')} sub={tx('أرقامك الحقيقية من متجرك')}><RangeBar r={r} custom /></PageHead>
-      <PurgeStats uid={uid} table="store_daily_stats" label={tx('إحصائيات المتجر (زيارات / سلة / بدء شراء)')} onDone={daily.reload} />
+      <PurgeStats uid={uid} onDone={() => { daily.reload(); orders.refresh(); aband.reload(); }} />
       {!loading && <TodayPanel orders={orders.rows} aband={aband.rows} products={products.rows} go={go} cur={cur} />}
       {err && <div className="card errbox">⚠️ {err}<br /><small>{tx('شغّل ملف spike_store_all.sql في Supabase ثم أعد تحميل الصفحة.')}</small></div>}
 

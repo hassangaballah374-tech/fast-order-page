@@ -79,7 +79,7 @@ export function ProductStatsScreen() {
         {prod && <small className="mut" style={{ display: 'block', marginTop: 6 }}>{tx('السعر: {1}', [money(Number(prod.price) || 0, cur)])}</small>}
       </div>
 
-      <PurgeStats uid={uid} table="store_product_stats" match={sel ? { product_id: sel } : null} label={`إحصائيات «${prod?.title || tx('المنتج')}»`} onDone={stats.reload} />
+      <PurgeStats uid={uid} productId={sel || null} label={`إحصائيات «${prod?.title || tx('المنتج')}»`} onDone={stats.reload} />
 
       <div className="grid3 kpis">
         <K label={tx('مشاهدات المنتج')} value={tx('{1} مشاهدة', [fmtN(d.views)])} spark={d.viewsS} />
