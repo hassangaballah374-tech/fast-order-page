@@ -81,14 +81,16 @@ export default async function ShopLayout({ children, params }) {
   /* قيم الثيم الفعلية من مصدر واحد: نفس الدالة اللي شاشة الثيمات بتعرضها */
   const TK = themeTokens(th, b);
   const radius = TK.radius;
-  const cols = Math.max(2, Math.min(4, Number(b.columns) || 4));
+  /* عدد أعمدة المنتجات: لحد 8 زي ما التاجر بيختار، وعندنا نسخة أضيق للشاشات الأصغر */
+  const cols = Math.max(2, Math.min(8, Number(b.columns) || 4));
+  const colsSm = Math.max(2, Math.min(6, cols));
   const style = {
     '--c': TK.color, '--onc': onColor(TK.color), '--bg': TK.bg, '--card': th.card, '--ink': TK.ink, '--mut': th.mut, '--ln': th.ln,
     ...(th.pal ? { '--tint': th.tint, '--tint2': th.tint2, '--deep': th.deep } : {}),
     ...(night ? { '--n-bg': night.bg, '--n-card': night.card, '--n-ink': night.ink, '--n-mut': night.mut, '--n-ln': night.ln, '--n-tint': night.tint, '--n-tint2': night.tint2, '--n-deep': night.deep, '--n-c': night.c, '--n-onc': night.onc, '--n-btn': night.c, '--n-onbtn': night.onc } : {}),
     ...themeVars, ...palVars,
     ...(customColor ? { '--btn': TK.color, '--onbtn': onColor(TK.color) } : {}),
-    '--r': `${radius}px`, '--cols': cols, '--font': `'${font}'`, '--font-display': `'${font}'`, '--font-body': `'${bodyFont}'`, colorScheme: th.dark ? 'dark' : 'light',
+    '--r': `${radius}px`, '--cols': cols, '--cols-sm': colsSm, '--font': `'${font}'`, '--font-display': `'${font}'`, '--font-body': `'${bodyFont}'`, colorScheme: th.dark ? 'dark' : 'light',
   };
   const cls = `spk ${b.card_style === 'outline' ? 'outline' : b.card_style === 'flat' ? 'flat' : 'soft'}`;
   const inFrame = headers().get('sec-fetch-dest') === 'iframe';

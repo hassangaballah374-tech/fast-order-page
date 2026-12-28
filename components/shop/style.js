@@ -69,7 +69,9 @@ export const SHOP_CSS = `
 
 .spk .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media(min-width:700px){.spk .grid{grid-template-columns:repeat(3,1fr);gap:16px}}
-@media(min-width:1000px){.spk .grid{grid-template-columns:repeat(var(--cols),1fr)}}
+@media(min-width:1000px){.spk .grid{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}}
+/* عدد كبير من الأعمدة على شاشة أضيق بيدبّق الكروت، فبنستخدم 6 كحد أقصى تحت 1440 */
+@media(min-width:1000px) and (max-width:1439px){.spk .grid{grid-template-columns:repeat(var(--cols-sm,4),minmax(0,1fr))}}
 .spk .pc{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;position:relative}
 .spk.soft .pc{box-shadow:0 10px 24px -16px rgba(0,0,0,.35);border-color:transparent}
 .spk.outline .pc{border-width:2px}

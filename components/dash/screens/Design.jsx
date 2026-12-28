@@ -159,7 +159,7 @@ export function ThemesScreen() {
         { k: 'radius', l: tx('استدارة الزوايا (px)'), type: 'number', min: 0, max: 30 },
         { k: 'btn_shape', l: tx('شكل الزرار'), type: 'select', options: [['', tx('زي الثيم')], ...Object.entries(BTN_SHAPES).map(([k, v]) => [k, tx(v)])] },
         { k: 'btn_size', l: tx('حجم الزرار'), type: 'select', options: [['', tx('زي الثيم')], ...Object.entries(BTN_SIZES).map(([k, v]) => [k, tx(v)])] },
-        { k: 'columns', l: tx('عدد أعمدة المنتجات (موبايل: عمودان دائماً)'), type: 'select', options: [['2', '2'], ['3', '3'], ['4', '4']] },
+        { k: 'columns', l: tx('عدد أعمدة المنتجات (موبايل: عمودان دائماً)'), type: 'select', options: [['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7'], ['8', '8']] },
         { k: 'card_style', l: tx('شكل كارت المنتج'), type: 'select', options: [['soft', tx('ظل ناعم')], ['flat', tx('مسطح')], ['outline', tx('إطار')]] },
         { k: 'tagline', l: tx('شعار نصي قصير'), ph: tx('أفضل المنتجات بأفضل سعر') },
         { k: 'logo', l: tx('الشعار (Logo)'), type: 'image', folder: 'brand' },
