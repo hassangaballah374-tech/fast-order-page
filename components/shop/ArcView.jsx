@@ -27,6 +27,24 @@ export default function ArcView({ list = [] }) {
   const focusRef = useRef(false);
   focusRef.current = focus;
 
+  /* المعرض على قد الشاشة: بنقيس المسافة من أول الصفحة للمعرض، ونسيبه ياخد الباقي من الشاشة،
+     عشان كارت التفاصيل اللي تحت يبان كامل من غير سكرول. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+    const fit = () => {
+      const top = root.getBoundingClientRect().top + window.scrollY;
+      const h = Math.max(360, Math.min(880, Math.round(window.innerHeight - top - 8)));
+      root.style.height = `${h}px`;
+    };
+    fit();
+    /* بعد تحميل الصور والخطوط ارتفاع اللي فوق بيثبت، فبنعيد القياس مرة */
+    const t = setTimeout(fit, 300);
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', fit);
+    return () => { clearTimeout(t); window.removeEventListener('resize', fit); window.removeEventListener('orientationchange', fit); };
+  }, [n]);
+
   const go = useCallback((d) => { st.current.target = Math.round(st.current.target) + d; }, []);
   const toIndex = useCallback((i) => {
     const s = st.current; const cur = mod(Math.round(s.target), n);
@@ -46,7 +64,9 @@ export default function ArcView({ list = [] }) {
       if (!s.drag) s.pos += (s.target - s.pos) * (reduce ? 1 : 0.11);
       s.intro = Math.min(1, s.intro + 0.012); const ie = 1 - Math.pow(1 - s.intro, 3);
       s.sx += (s.px - s.sx) * 0.06; s.sy += (s.py - s.sy) * 0.06;
-      const CW = Math.min(phone ? Math.min(W * 0.3, 150) : W * 0.148, H * 0.33);
+      /* عرض الكارت بيتحدد بالمساحة الفاضية فوق كارت التفاصيل، مش بارتفاع الشاشة كلها،
+         عشان القوس ما يدخلش تحت الكارت لما الشاشة تبقى قصيرة */
+      const CW = Math.max(84, Math.min(phone ? Math.min(W * 0.3, 150) : W * 0.148, (H - 235) * 0.53));
       root.style.setProperty('--arc-cw', `${CW}px`);
       const N = n;
       for (let i = 0; i < N; i += 1) {
