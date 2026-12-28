@@ -128,7 +128,7 @@ export default function ThankYouView({ flow }) {
       ) : null}
       <div className="card ty-sum">
         <div className="ty-rw"><span className="mut">{tx('رقم الطلب')}</span><span className="ty-no"><b className="num">#{o.order_no}</b><button type="button" onClick={() => { try { navigator.clipboard.writeText(String(o.order_no)); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* تجاهل */ } }}>{copied ? tx('تم النسخ ✓') : tx('نسخ')}</button></span></div>
-        {[...(o.items || []), ...(o.upsells || [])].filter((i) => i && i.title).map((i, k) => <div className="ty-rw" key={k}><span>{i.title} × <span className="num">{i.qty || 1}</span></span></div>)}
+        {[...(o.items || []), ...(o.upsells || [])].filter((i) => i && i.title).map((i, k) => <div className="ty-rw" key={k}><span>{i.title} × <span className="num">{i.qty || 1}</span>{Array.isArray(i.bundle) && i.bundle.length ? <small className="mut" style={{ display: 'block' }}>{i.bundle.map((b) => b.title).join(' + ')}</small> : null}</span></div>)}
         <div className="ty-rw"><span className="mut">{o.pay ? tx('الإجمالي') : tx('الإجمالي · الدفع عند الاستلام')}</span><b className="num">{money((Number(o.total) || 0) + (Number(o.extra) || 0), cur)}</b></div>
       </div>
       <div className="nxt">

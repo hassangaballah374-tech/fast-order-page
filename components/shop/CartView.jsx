@@ -53,13 +53,19 @@ export default function CartView({ catalog = [], blocks = [] }) {
             <div className="ci" key={i.key}>
               {i.image ? <img src={i.image} alt="" /> : <div style={{ width: 70, height: 70, borderRadius: 12, background: 'var(--ln)' }} />}
               <div className="ci-b">
-                <Link href={`${base}/p/${i.product_id}`}><b>{i.title}</b></Link>
-                {Object.keys(i.options || {}).length ? <span className="mut" style={{ fontSize: 13 }}>{Object.values(i.options).join(' / ')}</span> : null}
+                <Link href={i.bundle_id ? `${base}/b/${i.bundle_id}` : `${base}/p/${i.product_id}`}><b>{i.title}</b></Link>
+                {i.bundle_id ? (
+                  <span className="mut" style={{ fontSize: 13 }}>
+                    {(i.bundle || []).length
+                      ? i.bundle.map((x) => `${x.title}${Number(x.qty) > 1 ? ` ×${x.qty}` : ''}`).join(' + ')
+                      : tx('باقة {1} قطع', [0])}
+                  </span>
+                ) : Object.keys(i.options || {}).length ? <span className="mut" style={{ fontSize: 13 }}>{Object.values(i.options).join(' / ')}</span> : null}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 6 }}>
                   <div className="qty">
                     <button type="button" onClick={() => setQty(i.key, i.qty - 1)} disabled={i.qty <= 1} aria-label={tx('إنقاص')}>−</button>
                     <span className="num">{i.qty}</span>
-                    <button type="button" onClick={() => setQty(i.key, i.qty + 1)} aria-label={tx('زيادة')}>+</button>
+                    <button type="button" onClick={() => setQty(i.key, i.qty + 1)} disabled={i.qty >= (Number(i.max_qty) || 50)} aria-label={tx('زيادة')}>+</button>
                   </div>
                   <button type="button" className="b sm" onClick={() => remove(i.key)}>{tx('حذف')}</button>
                 </div>

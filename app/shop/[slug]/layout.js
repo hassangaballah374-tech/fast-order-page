@@ -1,7 +1,7 @@
 import React from 'react';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { loadStore, publicCfg, getPages, getCategories, getPixels, getZonesPublic, getBlocks, onColor } from '../../../lib/storeData';
+import { loadStore, publicCfg, getPages, getCategories, getPixels, getZonesPublic, getBlocks, getBundleCount, onColor } from '../../../lib/storeData';
 import { themeById, FONTS, GTM_RE } from '../../../lib/storeKit';
 import { fontHref } from '../../../lib/themes100';
 import { SHOP_CSS } from '../../../components/shop/style';
@@ -46,8 +46,8 @@ export default async function ShopLayout({ children, params }) {
   if (!ctx) notFound();
   const { sb, store, sid, cfg } = ctx;
 
-  const [pages, categories, pixels, zones, blocks] = await Promise.all([
-    getPages(sb, sid), getCategories(sb, sid), getPixels(sb, sid), getZonesPublic(sb, sid), getBlocks(sb, sid),
+  const [pages, categories, pixels, zones, blocks, bundleCount] = await Promise.all([
+    getPages(sb, sid), getCategories(sb, sid), getPixels(sb, sid), getZonesPublic(sb, sid), getBlocks(sb, sid), getBundleCount(sb, sid),
   ]);
 
   const b = cfg.brand;
@@ -102,7 +102,7 @@ export default async function ShopLayout({ children, params }) {
        <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={fontHref(font)} />
-      <StoreProvider slug={store.store_slug} name={store.store_name || ''} cfg={pubCfg} pages={footerPages} categories={categories} zones={zones} live={store.live} reason={store.reason}>
+      <StoreProvider slug={store.store_slug} name={store.store_name || ''} cfg={pubCfg} pages={footerPages} categories={categories} zones={zones} live={store.live} reason={store.reason} hasBundles={bundleCount > 0 && cfg.bundles.enabled !== false}>
         <Tracker pixels={store.live && !inFrame ? pixels : []} gtm={gtm} />
         <Shell footerExtra={<Blocks list={blocks.filter((x) => x.placement === 'footer')} />}>{children}</Shell>
       </StoreProvider>

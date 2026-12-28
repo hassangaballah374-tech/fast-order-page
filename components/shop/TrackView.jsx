@@ -88,7 +88,8 @@ export default function TrackView() {
           ) : null}
           <hr style={{ border: 0, borderTop: '1px solid var(--ln)', margin: '14px 0' }} />
           {(res.items || []).map((i, k) => (
-            <p key={k}>{i.title} × <span className="num">{i.qty}</span>{i.options && Object.keys(i.options).length ? <span className="mut"> ({Object.values(i.options).join(' / ')})</span> : null}</p>
+            <p key={k}>{i.title} × <span className="num">{i.qty}</span>{i.options && Object.keys(i.options).length ? <span className="mut"> ({Object.values(i.options).join(' / ')})</span> : null}
+              {Array.isArray(i.bundle) && i.bundle.length ? <span className="mut"> — {i.bundle.map((b) => `${b.title}${Number(b.qty) > 1 ? ` ×${b.qty}` : ''}`).join(' + ')}</span> : null}</p>
           ))}
           <p style={{ marginTop: 10 }}>{tx('الإجمالي:')} <b className="num">{Math.round(res.total)} {cur}</b> {tx('· الدفع عند الاستلام')}</p>
           <WaContact label={tx('كلّم صاحب المتجر عن طلبك')} text={tx('مرحباً، عايز أستفسر عن طلبي رقم #{1}', [res.order_no])} style={{ marginTop: 12 }} />

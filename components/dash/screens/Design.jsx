@@ -139,6 +139,7 @@ const SECTION_FIELDS = {
   featured: [{ k: 'title', l: 'العنوان' }, { k: 'subtitle', l: 'نص فرعي' }, { k: 'limit', l: 'عدد المنتجات', type: 'number', min: 2, max: 24 }],
   bestsellers: [{ k: 'title', l: 'العنوان' }, { k: 'subtitle', l: 'نص فرعي' }, { k: 'limit', l: 'عدد المنتجات', type: 'number', min: 2, max: 24 }],
   newest: [{ k: 'title', l: 'العنوان' }, { k: 'subtitle', l: 'نص فرعي' }, { k: 'limit', l: 'عدد المنتجات', type: 'number', min: 2, max: 24 }],
+  bundles: [{ k: 'title', l: 'العنوان' }, { k: 'subtitle', l: 'نص فرعي' }, { k: 'limit', l: 'عدد الباقات', type: 'number', min: 2, max: 24 }],
   testimonials: [{ k: 'title', l: 'العنوان' }, { k: 'subtitle', l: 'نص فرعي' }, { k: 'limit', l: 'عدد التقييمات', type: 'number', min: 2, max: 12 }],
   blocks: [{ k: 'title', l: 'عنوان (اختياري)' }, { k: 'placement', l: 'عرض عناصر الـ UI Blocks التي موضعها', type: 'select', options: [['home_top', 'أعلى الرئيسية'], ['home_bottom', 'أسفل الرئيسية']] }],
   newsletter: [{ k: 'title', l: 'العنوان' }, { k: 'subtitle', l: 'نص فرعي' }],

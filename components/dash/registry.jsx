@@ -40,6 +40,7 @@ const base = {
   newsletter: L(O, 'NewsletterScreen'),
 
   products: L(P, 'ProductsScreen'),
+  bundles: L(() => import('./screens/Bundles'), 'BundlesScreen'),
   product_stats: L(() => import('./screens/ProductStats'), 'ProductStatsScreen'),
   inventory: L(P, 'InventoryScreen'),
   stockalerts: L(() => import('./screens/StockAlerts'), 'StockAlertsScreen'),

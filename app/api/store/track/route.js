@@ -45,7 +45,10 @@ export async function POST(req) {
       order_no: data.order_no, status: data.status, total: data.total_price, courier: data.courier, tracking_number: data.tracking_number,
       created_at: data.created_at, updated_at: data.updated_at, governorate: data.governorate, history,
       first_name: String(data.customer_name || '').split(' ')[0],
-      items: (Array.isArray(data.items) ? data.items : []).map((i) => ({ title: i.title, qty: i.qty, options: i.options })),
+      items: (Array.isArray(data.items) ? data.items : []).map((i) => ({
+        title: i.title, qty: i.qty, options: i.options,
+        ...(Array.isArray(i.bundle) && i.bundle.length ? { bundle: i.bundle.map((b) => ({ title: b.title, qty: b.qty })) } : {}),
+      })),
     },
   });
 }

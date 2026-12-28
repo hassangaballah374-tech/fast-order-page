@@ -30,7 +30,7 @@ export async function POST(req) {
   return NextResponse.json({
     ok: true, subtotal: priced.subtotal, discount: priced.discount, shipping: priced.shipping, cod_fee: priced.codFee, total: priced.total,
     free_over: priced.freeOver || 0, remaining_free: remainingFree,
-    lines: priced.lines.map((l) => ({ product_id: l.product_id, title: l.title, qty: l.qty, line_total: l.line_total, saved: l.saved, offer: l.offer, bump: !!l.bump })),
+    lines: priced.lines.map((l) => ({ product_id: l.product_id, bundle_id: l.bundle_id || null, title: l.title, qty: l.qty, line_total: l.line_total, saved: l.saved, offer: l.offer, bump: !!l.bump, pieces: l.pieces || null, bundle: l.bundle ? l.bundle.map((b) => ({ product_id: b.product_id, title: b.title, qty: b.qty })) : null })),
     coupon: priced.coupon ? { code: priced.coupon.code, freeShip: priced.coupon.freeShip } : null, couponMsg,
   });
 }

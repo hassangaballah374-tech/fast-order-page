@@ -9,6 +9,7 @@ import { liveLooks } from '../../lib/looks';
 import LooksView from './LooksView';
 import FittingRoom from './FittingRoom';
 import { liveShowcases } from '../../lib/showcases';
+import BundleCard from './BundleCard';
 import { fittingReady } from '../../lib/fitting';
 import { getT } from '../../lib/i18n/server';
 
@@ -26,7 +27,7 @@ function Grid({ list }) {
 }
 
 /* يعرض أقسام الصفحة الرئيسية بالترتيب الذي حدده التاجر */
-export default function HomeSections({ cfg, base, products, categories, reviews, blocks, bestIds }) {
+export default function HomeSections({ cfg, base, products, categories, reviews, blocks, bestIds, bundles = [] }) {
   const { T } = getT();
   const sections = (cfg.home.sections || []).filter((s) => s && s.enabled !== false && HOME_SECTION_TYPES[s.type]);
   const handled = new Set(sections.filter((s) => s.type === 'blocks').map((s) => s.placement || 'home_top'));
@@ -84,6 +85,17 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
           const lk = liveLooks(cfg, products);
           if (!lk.length) return null;
           return <section className="wrap sec" key={key}><LooksView looks={lk} title={s.title || cfg.looks?.title || ''} /></section>;
+        }
+        if (s.type === 'bundles') {
+          const list = (bundles || []).filter((b) => b.show_home).slice(0, lim);
+          if (!list.length) return null;
+          return (
+            <section className="wrap sec" key={key}>
+              <Head s={s} />
+              <div className="grid">{list.map((b) => <BundleCard key={b.id} b={b} />)}</div>
+              <div className="center" style={{ marginTop: 12 }}><a className="b" href={`${base}/bundles`}>{T('كل الباقات ←')}</a></div>
+            </section>
+          );
         }
         if (s.type === 'trust') {
           const items = lines(s.items);

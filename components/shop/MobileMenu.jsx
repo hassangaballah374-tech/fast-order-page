@@ -34,7 +34,7 @@ export function useNightMode(slug) {
 
 export default function MobileMenu({ nightToggle = true }) {
   const tx = useT();
-  const { slug, name, cfg, base, count, pages, categories } = useShop();
+  const { slug, name, cfg, base, count, pages, categories, hasBundles } = useShop();
   const path = usePathname();
   const favs = useFavs(slug);
   const mode = useNightMode(slug);
@@ -60,12 +60,14 @@ export default function MobileMenu({ nightToggle = true }) {
 
   const cats = (categories || []).filter((x) => x && x.enabled !== false && x.name);
   const showLooks = cfg.looks?.enabled !== false && (cfg.looks?.items || []).length;
+  const showBundles = hasBundles && cfg.bundles?.enabled !== false;
   const showFit = cfg.fitting?.enabled && ((cfg.fitting?.models || []).length || cfg.fitting?.builtin !== false) && Object.keys(cfg.fitting?.items || {}).length;
   const links = [
     [base, '🏠', tx('الرئيسية')],
     [`${base}/products`, '🛍️', tx('كل المنتجات')],
     [`${base}/favorites`, '♥', tx('المفضلة'), favs.ids.length],
     [`${base}/cart`, '🛒', tx('السلة'), count],
+    ...(showBundles ? [[`${base}/bundles`, '🎁', tx('الباقات')]] : []),
     ...(showLooks ? [[`${base}/looks`, '✨', tx('الإطلالات')]] : []),
     ...(showFit ? [[`${base}/fitting`, '👕', tx('غرفة القياس')]] : []),
     [`${base}/track`, '📦', tx('تتبع طلبك')],

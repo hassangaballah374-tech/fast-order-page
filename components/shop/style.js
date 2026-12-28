@@ -1119,4 +1119,14 @@ html[dir="ltr"] .spk .mm-pn,[dir="ltr"] .spk .mm-pn{animation-name:mms-l}
 .spk .hd::before{content:"";position:absolute;inset-inline:0;bottom:100%;height:320px;background:inherit;pointer-events:none}
 .spk .bn::after{content:"";position:absolute;inset-inline:0;top:100%;height:320px;background:inherit;pointer-events:none}
 .spk .stk::after{content:"";position:absolute;inset-inline:0;top:100%;height:320px;background:inherit;pointer-events:none}
+
+/* ===== صفحة الباقة (باقات المنتجات) ===== */
+.spk .bnd-pv{display:grid;gap:22px;padding:22px 0;grid-template-columns:minmax(0,1fr)}
+.spk .bnd-main{width:100%;aspect-ratio:1;border-radius:var(--r);overflow:hidden;background:var(--ln);border:1px solid var(--ln)}
+.spk .bnd-main img{width:100%;height:100%;object-fit:cover;display:block}
+.spk .bnd-th{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+.spk .bnd-th button{width:64px;height:64px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;background:none;cursor:pointer;flex:none}
+.spk .bnd-th button.act{border-color:var(--c)}
+.spk .bnd-th img{width:100%;height:100%;object-fit:cover;display:block}
+@media(min-width:1000px){.spk .bnd-pv{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:34px;align-items:start}}
 `;

@@ -89,12 +89,14 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
     return () => window.removeEventListener('spike-coupon', load);
   }, [slug]);
 
-  const itemsKey = JSON.stringify(items.map((i) => [i.product_id, i.qty, i.options])) + (bump?.product_id || '');
+  const itemsKey = JSON.stringify(items.map((i) => [i.product_id || i.bundle_id, i.qty, i.options])) + (bump?.product_id || '');
+  /* الباقة بتتبعت بمعرّفها (bundle_id) والسيرفر بيرجع سعرها ومحتواها */
+  const linePayload = (i) => (i.bundle_id ? { bundle_id: i.bundle_id, qty: i.qty } : { product_id: i.product_id, qty: i.qty, options: i.options });
   useEffect(() => {
     if (!items.length) { setQ(null); return undefined; }
     const t = setTimeout(async () => {
       try {
-        const r = await fetch('/api/store/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, items: items.map((i) => ({ product_id: i.product_id, qty: i.qty, options: i.options })), bump: bump || undefined, governorate: f.governorate, coupon: appliedCode }) });
+        const r = await fetch('/api/store/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, items: items.map(linePayload), bump: bump || undefined, governorate: f.governorate, coupon: appliedCode }) });
         const j = await r.json();
         if (j.ok) { setQ(j); setQMsg(appliedCode ? j.couponMsg : ''); setErr(''); } else { setQ(null); setErr(j.error || ''); }
       } catch { /* تجاهل */ }
@@ -115,7 +117,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
     if (lastCart.current === sig) return;
     lastCart.current = sig;
     try {
-      fetch('/api/store/cart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ slug, phone, name: f.name, items: items.map((i) => ({ product_id: i.product_id, title: i.title, qty: i.qty, price: i.price })), total: q?.total || 0, utm: getUtm(slug) }) });
+      fetch('/api/store/cart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ slug, phone, name: f.name, items: items.map((i) => ({ product_id: i.product_id, bundle_id: i.bundle_id || undefined, title: i.title, qty: i.qty, price: i.price })), total: q?.total || 0, utm: getUtm(slug) }) });
     } catch { /* تجاهل */ }
   };
 
@@ -142,7 +144,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
       const r = await fetch('/api/store/order', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          slug, customer: f, items: items.map((i) => ({ product_id: i.product_id, qty: i.qty, options: i.options })),
+          slug, customer: f, items: items.map(linePayload),
           bump: bump || undefined, coupon: appliedCode || undefined, payment: method !== 'cod' && gateways.includes(method) ? method : undefined, ts: tsToken || undefined, utm: { ...getUtm(slug), ...(funnel ? { funnel } : {}), ...(flow ? { flow: flow.slug } : {}), ...(abTag() ? { ab: abTag() } : {}) }, flow: flow || undefined, hp, t: Math.round((Date.now() - t0.current) / 1000),
         }),
       });
@@ -165,7 +167,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
         <div>{items.map((i) => (
           <div className="ci" key={i.key || i.product_id} style={{ marginBottom: 6 }}>
             {i.image ? <img src={i.image} alt="" /> : null}
-            <div className="ci-b"><b>{i.title}</b><span className="mut">{Object.values(i.options || {}).join(' / ')} × <span className="num">{i.qty}</span></span></div>
+            <div className="ci-b"><b>{i.title}</b><span className="mut">{i.bundle_id ? tx('باقة {1} قطع', [(i.bundle || []).reduce((a, x) => a + (Number(x.qty) || 1), 0)]) : Object.values(i.options || {}).join(' / ')} × <span className="num">{i.qty}</span></span></div>
           </div>
         ))}</div>
       )}

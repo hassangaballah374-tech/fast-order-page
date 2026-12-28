@@ -15,7 +15,9 @@ import { supabase } from '../../../lib/supabase';
 const PER = 25;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const itemsText = (o) => (Array.isArray(o.items) ? o.items : []).map((i) => `${i.title}${i.options && Object.keys(i.options).length ? ` (${Object.values(i.options).join('/')})` : ''} ×${i.qty}`).join('، ');
+/* محتوى الباقة بيتكتب جنب اسمها عشان التاجر يشوف بيبيع إيه بالظبط */
+const bundleInside = (i) => (Array.isArray(i.bundle) && i.bundle.length ? ` [${i.bundle.map((b) => `${b.title}${Number(b.qty) > 1 ? ` ×${b.qty}` : ''}`).join(' + ')}]` : '');
+const itemsText = (o) => (Array.isArray(o.items) ? o.items : []).map((i) => `${i.title}${i.options && Object.keys(i.options).length ? ` (${Object.values(i.options).join('/')})` : ''}${bundleInside(i)} ×${i.qty}`).join('، ');
 
 function printWaybills(list, storeName, cur, tx) {
   const w = window.open('', '_blank');
@@ -348,8 +350,9 @@ function OrderView({ order: o, onClose, onStatus, onBosta, onManual, onPrint, on
         {items.map((i, k) => (
           <div className="pls" key={k}>
             {i.image ? <img src={i.image} alt="" className="thumb" /> : <span className="thumb ph">🖼️</span>}
-            <p><b>{i.title}</b>{i.bump && <> <Badge c="#e08f4f">Order Bump</Badge></>}
-              <small>{i.options && Object.keys(i.options).length ? Object.entries(i.options).map(([a, b]) => `${a}: ${b}`).join(' · ') : ''}{i.offer ? ` · ${i.offer}` : ''}</small></p>
+            <p><b>{i.title}</b>{i.bump && <> <Badge c="#e08f4f">Order Bump</Badge></>}{Array.isArray(i.bundle) && i.bundle.length ? <> <Badge c="#0E8FC0">{tx('باقة {1} قطع', [i.bundle.reduce((a, b) => a + (Number(b.qty) || 1), 0)])}</Badge></> : null}
+              <small>{i.options && Object.keys(i.options).length ? Object.entries(i.options).map(([a, b]) => `${a}: ${b}`).join(' · ') : ''}{i.offer ? ` · ${i.offer}` : ''}</small>
+              {Array.isArray(i.bundle) && i.bundle.length ? <small className="mut" style={{ display: 'block' }}>{i.bundle.map((b) => `${b.title}${Number(b.qty) > 1 ? ` ×${b.qty}` : ''}${b.options && Object.keys(b.options).length ? ` (${Object.values(b.options).join('/')})` : ''}`).join(' + ')}</small> : null}</p>
             <span className="num">×{i.qty}</span><b className="num">{money(i.line_total, cur)}</b>
           </div>
         ))}

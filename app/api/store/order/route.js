@@ -105,7 +105,7 @@ export async function POST(req) {
   const recentList = recent || [];
   let heldUntil = null;
   const dupHours = Number(prot.block_duplicate_hours) || 0;
-  const myIds = priced.lines.map((l) => l.product_id).sort().join(',');
+  const myIds = priced.lines.map((l) => (l.bundle_id ? `bundle:${l.bundle_id}` : l.product_id)).sort().join(',');
   if (dupHours > 0) {
     const dup = recentList.find((o) => o.status !== 'cancelled' && new Date(o.created_at) > new Date(since(dupHours))
       && (Array.isArray(o.items) ? o.items.map((i) => String(i.product_id)).sort().join(',') : '') === myIds);
@@ -197,9 +197,9 @@ export async function POST(req) {
     sb.rpc('bump_store_stat', { p_store: sid, p_visits: 0, p_carts: 0, p_checkouts: 0, p_cross: priced.lines.some((l) => l.bump) ? 1 : 0 }),
   ]);
 
-  /* إحصائيات الشراء لكل منتج */
+  /* إحصائيات الشراء لكل منتج (سطر الباقة بيتوزّع على قطعه) */
   try {
-    for (const l of priced.lines) await sb.rpc('bump_product_stat', { p_store: String(sid), p_product: String(l.product_id), p_views: 0, p_carts: 0, p_checkouts: 0, p_purchases: 1, p_units: l.qty, p_revenue: l.line_total });
+    for (const l of priced.statLines || priced.lines) await sb.rpc('bump_product_stat', { p_store: String(sid), p_product: String(l.product_id), p_views: 0, p_carts: 0, p_checkouts: 0, p_purchases: 1, p_units: l.qty, p_revenue: l.revenue != null ? l.revenue : l.line_total });
   } catch { /* لا نوقف الطلب */ }
 
   /* اختبار A/B: نسب الطلب للنسخة اللي الزائر شافها */

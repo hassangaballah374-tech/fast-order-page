@@ -20,7 +20,7 @@ const HIDE = /\/shop\/[^/]+\/(f|flow|ab|thank-you)(\/|$)/;
 
 export default function BottomNav() {
   const tx = useT();
-  const { slug, base, cfg, count, categories } = useShop();
+  const { slug, base, cfg, count, categories, hasBundles } = useShop();
   const path = usePathname() || '';
   const favs = useFavs(slug);
   const [sheet, setSheet] = useState(false);
@@ -53,6 +53,7 @@ export default function BottomNav() {
   const onCartPage = /\/(cart|checkout)/.test(path);
   const cats = (categories || []).filter((x) => x && x.enabled !== false && x.name);
   const showLooks = cfg.looks?.enabled !== false && (cfg.looks?.items || []).length;
+  const showBundles = hasBundles && cfg.bundles?.enabled !== false;
   const showFit = cfg.fitting?.enabled && ((cfg.fitting?.models || []).length || cfg.fitting?.builtin !== false) && Object.keys(cfg.fitting?.items || {}).length;
 
   const openSearch = () => {
@@ -88,6 +89,7 @@ export default function BottomNav() {
               {cats.map((c) => <Link key={c.id} href={`${base}/products?cat=${c.id}`} className="bn-ct">{c.name}</Link>)}
             </div>
             <div className="bn-lk">
+              {showBundles ? <Link href={`${base}/bundles`}>{tx('🎁 الباقات')}</Link> : null}
               {showLooks ? <Link href={`${base}/looks`}>{tx('👗 الإطلالات')}</Link> : null}
               {showFit ? <Link href={`${base}/fitting`}>{tx('🪞 غرفة القياس')}</Link> : null}
               <Link href={`${base}/track`}>{tx('📦 تتبع طلبك')}</Link>

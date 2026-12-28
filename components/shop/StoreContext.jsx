@@ -9,6 +9,8 @@ const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); re
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* تجاهل */ } };
 
 export const lineKey = (pid, options) => `${pid}|${Object.keys(options || {}).sort().map((k) => `${k}=${options[k]}`).join(';')}`;
+/* سطر السلة: منتج عادي = المنتج + خياراته، باقة = الباقة نفسها (سطر واحد مهما كانت قطعها) */
+export const cartKey = (item) => (item && item.bundle_id ? `bundle:${item.bundle_id}` : lineKey(item && item.product_id, item && item.options));
 
 /* ---------- UTM والإحالة: آخر مصدر خلال 30 يوم ---------- */
 export function captureUtm(slug) {
@@ -30,7 +32,7 @@ export function getUtm(slug) {
   return rest;
 }
 
-export function StoreProvider({ slug, name, cfg, pages, categories, zones, live = true, reason = 'ok', children }) {
+export function StoreProvider({ slug, name, cfg, pages, categories, zones, live = true, reason = 'ok', hasBundles = false, children }) {
   const tx = useT();
   const base = `/shop/${slug}`;
   const ckey = `spike_cart_${slug}`;
@@ -58,11 +60,15 @@ export function StoreProvider({ slug, name, cfg, pages, categories, zones, live 
 
   const add = useCallback((item) => {
     const list = read(ckey, []);
-    const key = lineKey(item.product_id, item.options);
+    const key = cartKey(item);
     const i = list.findIndex((x) => x.key === key);
     const qty = Math.max(1, Math.min(50, parseInt(item.qty, 10) || 1));
     if (i >= 0) list[i] = { ...list[i], qty: Math.min(50, list[i].qty + qty), price: item.price };
-    else list.push({ key, product_id: String(item.product_id), title: item.title, image: item.image || '', price: Number(item.price) || 0, qty, options: item.options || {} });
+    else list.push({
+      key, product_id: item.product_id ? String(item.product_id) : null, bundle_id: item.bundle_id ? String(item.bundle_id) : null,
+      title: item.title, image: item.image || '', price: Number(item.price) || 0, qty, options: item.options || {},
+      ...(item.bundle ? { bundle: item.bundle } : {}),
+    });
     commit(list);
   }, [ckey, commit]);
 
@@ -78,8 +84,8 @@ export function StoreProvider({ slug, name, cfg, pages, categories, zones, live 
   const count = cart.reduce((a, x) => a + (Number(x.qty) || 0), 0);
   const value = useMemo(() => ({
     slug, name, cfg, base, cur: tx(cfg.currency || 'ج.م'), pages, categories, zones,
-    cart, count, add, setQty, remove, clear, bump, setBump, ready, live, reason,
-  }), [slug, name, cfg, base, pages, categories, zones, live, reason, cart, count, add, setQty, remove, clear, bump, setBump, ready, tx]);
+    cart, count, add, setQty, remove, clear, bump, setBump, ready, live, reason, hasBundles,
+  }), [slug, name, cfg, base, pages, categories, zones, live, reason, hasBundles, cart, count, add, setQty, remove, clear, bump, setBump, ready, tx]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

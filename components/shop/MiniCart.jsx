@@ -69,8 +69,10 @@ export default function MiniCart() {
             <div className="mc-it" key={i.key}>
               {i.image ? <img src={i.image} alt="" /> : <div className="mc-ph" />}
               <div className="mc-b">
-                <Link href={`${base}/p/${i.product_id}`}><b>{i.title}</b></Link>
-                {Object.keys(i.options || {}).length ? <small className="mut">{Object.values(i.options).join(' / ')}</small> : null}
+                <Link href={i.bundle_id ? `${base}/b/${i.bundle_id}` : `${base}/p/${i.product_id}`}><b>{i.title}</b></Link>
+                {i.bundle_id
+                  ? <small className="mut">{(i.bundle || []).map((x) => x.title).join(' + ')}</small>
+                  : Object.keys(i.options || {}).length ? <small className="mut">{Object.values(i.options).join(' / ')}</small> : null}
                 <div className="mc-q">
                   <div className="qty">
                     <button type="button" onClick={() => setQty(i.key, i.qty - 1)} disabled={i.qty <= 1} aria-label={tx('إنقاص')}>−</button>
