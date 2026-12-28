@@ -825,7 +825,9 @@ vercel-live-feedback{display:none!important}
 .spk .optrail{display:none}
 .spk .fit-desk{display:none}
 @media(min-width:1000px){
-  .spk .pv{grid-template-columns:minmax(0,1.55fr) auto minmax(0,1fr)}
+  /* العمود بيتحسب من نفسه: فيه خيارات = عمود ضيق في النص، مفيش = الصورة تاخد المكان كله */
+  .spk .pv:has(> .optrail){grid-template-columns:minmax(0,1.55fr) auto minmax(0,1fr)}
+  .spk .pv:not(:has(> .optrail)){grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
   .spk .optrail{display:flex;flex-direction:column;gap:14px;align-items:center;padding-top:4px;align-self:start;position:sticky;top:86px}
   .spk .ot-g{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:76px}
   .spk .ot-n{font-size:10.5px;font-weight:700;color:var(--mut);max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -858,6 +860,8 @@ vercel-live-feedback{display:none!important}
 @media(min-width:1000px){
   /* الأعمدة من اليمين للشمال: بيانات (1) ← خيارات (2) ← صورة (3) ← ثامبنيلز (4) */
   .spk[data-p="shopcom"] .pv{grid-template-columns:420px 84px minmax(0,1fr) 66px;column-gap:18px;align-items:start}
+  .spk[data-p="shopcom"] .pv:not(:has(> .optrail)){grid-template-columns:420px minmax(0,1fr) 66px}
+  .spk[data-p="shopcom"] .pv:not(:has(> .optrail)) .gal{grid-column:2/4}
   .spk[data-p="shopcom"] .info{grid-column:1;grid-row:1;position:static;max-height:none;overflow:visible;padding-inline-end:0}
   .spk[data-p="shopcom"] .optrail{grid-column:2;grid-row:1;position:static;padding-top:2px}
   .spk[data-p="shopcom"] .gal{grid-column:3/5;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:12px;align-items:start}
