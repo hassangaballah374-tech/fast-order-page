@@ -868,4 +868,15 @@ vercel-live-feedback{display:none!important}
   .spk[data-p="shopcom"] .gal-nav{grid-column:1;justify-content:center}
   .spk[data-p="shopcom"] .gal-main{max-width:100%!important;aspect-ratio:1/1;height:auto}
 }
+.spk[data-p="shopcom"] .kp-shopcard{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid var(--ln);border-radius:16px;background:var(--card);text-decoration:none;color:var(--ink)}
+.spk[data-p="shopcom"] .kp-shopcard img,.spk[data-p="shopcom"] .kp-shopcard .kp-logo{width:36px;height:36px;border-radius:999px;object-fit:cover;display:grid;place-items:center;background:var(--c);color:var(--onc);font-weight:800;flex:none}
+.spk[data-p="shopcom"] .kp-shopname{display:flex;flex-direction:column;gap:2px;min-width:0}
+.spk[data-p="shopcom"] .kp-shopname b{font-size:13.5px;font-weight:800}
+.spk[data-p="shopcom"] .kp-shopname small{font-size:11.5px;color:var(--mut)}
+.spk[data-p="shopcom"] .kp-shopcard i{margin-inline-start:auto;font-style:normal;font-size:18px;color:var(--mut)}
+.spk[data-p="shopcom"] .stk.kp-stk{gap:8px;padding:10px 12px;background:#fff;border-top:1px solid var(--ln);align-items:center}
+.spk[data-p="shopcom"] .stk.kp-stk .num{font-size:15px;font-weight:800;flex:none;color:var(--ink)}
+.spk[data-p="shopcom"] .stk.kp-stk .kp-ask{flex:none;display:grid;place-items:center;width:48px;height:44px;border-radius:12px;background:#141414;color:#fff;text-decoration:none;font-size:12px;font-weight:800}
+.spk[data-p="shopcom"] .stk.kp-stk .b.p{flex:1;height:44px;border-radius:999px;background:var(--c);color:var(--onc);font-weight:800;font-size:14px}
+@media(min-width:1000px){.spk[data-p="shopcom"] .stk.kp-stk{display:none}}
 `;

@@ -93,6 +93,8 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   const [unit, setUnit] = useState('cm');
   /* ثيم «أدوات مطبخ» (shop.com): ترتيب صفحة المنتج مختلف، وكل التغييرات مشروطة بيه */
   const kitchen = cfg.themeLayout === 'shopcom';
+  /* توفر الخيار المختار — لازم يتعرّف قبل leftStock لأن البادج بيعتمد عليه */
+  const oav = optionAvail(p, opts);
   /* المخزون الباقي للعرض: مخزون الخيار المختار لو اتحدد، وإلا مخزون المنتج */
   const shareIt = async () => {
     try {
@@ -105,7 +107,6 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   const price = unitPrice(p, opts);
   const rg = priceRange(p);
   const onSale = !ovr && saleActive(p) && p.compare_price > price;
-  const oav = optionAvail(p, opts);
   /* مخزون الاختيار الحالي نفسه: لو القيمة أو التركيبة اللي اختارها العميل خلصت، الصفحة تقول كده
      وتقفل الشراء، بدل ما تعرض رقم خيار تاني */
   const selGone = oav !== null && oav <= 0;
@@ -478,6 +479,13 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
               <button type="button" className="kp-pill" onClick={shareIt}>{tx('مشاركة')}</button>
             </div>
           ) : null}
+          {kitchen ? (
+            <Link href={base} className="kp-shopcard">
+              {cfg.brand && cfg.brand.logo ? <img src={cfg.brand.logo} alt="" /> : <span className="kp-logo">{String(name || '').trim().slice(0, 1)}</span>}
+              <span className="kp-shopname"><b>{name}</b><small>{tx('زيارة المتجر')}</small></span>
+              <i aria-hidden="true">‹</i>
+            </Link>
+          ) : null}
           <LookBlock product={cross[0]} />
           {(tryAI || tryModel || waOk) ? (
             <div className="pdp-tools">
@@ -517,6 +525,13 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
         </div>
       )}
     
+      {kitchen && catalog.length ? (
+        <section className="sec">
+          <div className="sh"><h2>{tx('منتجات مقترحة')}</h2></div>
+          <div className="grid">{catalog.map((x) => <ProductCard key={x.id} p={x} />)}</div>
+        </section>
+      ) : null}
+
       {viewedList.length > 0 && (
         <section className="sec">
           <div className="sh"><h2>{tx('شاهدت مؤخراً')}</h2></div>
@@ -540,12 +555,18 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
 
       <Blocks list={blocks.filter((b) => b.placement === 'product_bottom')} />
 
-      {!sold && (
+      {!sold && (kitchen ? (
+        <div className={stkOn ? 'stk kp-stk on' : 'stk kp-stk'}>
+          <b className="num">{money(offer.total, cur)}</b>
+          {waOk ? <a className="kp-ask" target="_blank" rel="noopener noreferrer" href={waLink(wa, tx('استفسار عن: {1}', [p.title]))} onClick={() => track('Contact', {})}>{tx('اسأل')}</a> : null}
+          <button type="button" className="b p" onClick={buyNow} disabled={selGone}>{tx('أضف للسلة')}</button>
+        </div>
+      ) : (
         <div className={stkOn ? 'stk on' : 'stk'}>
           <b className="num">{money(offer.total, cur)}</b>
           <button type="button" className="b p" onClick={buyNow} disabled={selGone}>{tx('اطلب الآن')}</button>
         </div>
-      )}
+      ))}
       <div style={{ height: 70 }} className="stk-sp" />
     </div>
   );
