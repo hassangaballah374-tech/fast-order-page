@@ -110,7 +110,7 @@ function ThemeGrid({ draft, set }) {
               </div>
               <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
                 <i style={{ flex: 1, height: 12, borderRadius: 4, background: t.deep }} />
-                <i title={tx('النسخة الليلية')} style={{ width: 34, height: 12, borderRadius: 4, background: t.n.bg, border: `1px solid ${t.n.ln}`, boxShadow: `inset -14px 0 0 ${t.n.c}` }} />
+                <i title={tx('النسخة الليلية')} style={{ width: 34, height: 12, borderRadius: 4, background: (t.n && t.n.bg) || t.deep || t.bg, border: `1px solid ${(t.n && t.n.ln) || t.ln}`, boxShadow: `inset -14px 0 0 ${(t.n && t.n.c) || t.color}` }} />
               </div>
             </div>
             <b style={{ display: 'block', marginTop: 8 }}>{t.icon} {label(t)}</b>
