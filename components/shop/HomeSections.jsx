@@ -5,7 +5,7 @@ import Icon, { Glyph } from './Icons';
 import { safeUrl, HOME_SECTION_TYPES } from '../../lib/storeKit';
 import { orderByIds } from '../../lib/storeData';
 import BrowseView from './BrowseView';
-import { pickStyle } from '../../lib/browse';
+import { designFor } from '../../lib/themes100';
 import { liveLooks } from '../../lib/looks';
 import LooksView from './LooksView';
 import FittingRoom from './FittingRoom';
@@ -30,6 +30,11 @@ function Grid({ list, cols }) {
 export default function HomeSections({ cfg, base, products, categories, reviews, blocks, bestIds }) {
   const { T, lang } = getT();
   const sections = (cfg.home.sections || []).filter((s) => s && s.enabled !== false && HOME_SECTION_TYPES[s.type]);
+  /* شكل عرض المنتجات في الهوم: اختيار التاجر بيفضل زي ما هو (حتى لو شماعة أو مدار)،
+     والافتراضي كروت إلا لو الثيم عنده شبكة بطاقات خاصة بيه. الشكل المسرحي بيتعرض في صفحة المنتجات. */
+  const D = designFor(cfg.brand.theme);
+  const chosenBrowse = (cfg.browse && cfg.browse.style) || '';
+  const homeBrowse = chosenBrowse || (['store', 'grid'].includes(D.browse) ? D.browse : 'grid');
   const handled = new Set(sections.filter((s) => s.type === 'blocks').map((s) => s.placement || 'home_top'));
   const topBlocks = blocks.filter((b) => b.placement === 'home_top');
   const bottomBlocks = blocks.filter((b) => b.placement === 'home_bottom');
@@ -152,7 +157,7 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
           return (
             <section className="sec" key={key} id={id}>
               <div className="wrap"><Head s={s} /></div>
-              {id ? <BrowseView style={pickStyle(cfg, '', '')} list={list} /> : <div className="wrap"><Grid list={list} cols={Math.max(2, Math.min(list.length, 4))} /></div>}
+              {id ? <BrowseView style={homeBrowse} list={list} /> : <div className="wrap"><Grid list={list} cols={Math.max(2, Math.min(list.length, 4))} /></div>}
               <div className="wrap center" style={{ marginTop: 18 }}><Link href={`${base}/products`} className="more">{T('عرض كل المنتجات ←')}</Link></div>
             </section>
           );
