@@ -295,11 +295,13 @@ export const NK_CSS = `
 .spk[data-ob][data-ds] .gal-main{background:var(--plate)}
 .spk[data-ob][data-ds] .gal-main img{object-fit:contain;padding:0;width:100%;height:100%}
 .spk[data-ob][data-ds] .gal-stack .gs-i{aspect-ratio:1/1;overflow:hidden;background:var(--plate)}
+.spk[data-ob][data-ds] .gal-stack{max-width:560px;margin-inline:auto}
+.spk[data-ob][data-ds] .gal-stack .gs-i{max-height:560px}
 .spk[data-ob][data-ds] .gal-stack .gs-i img{object-fit:contain}
 .spk[data-ob][data-ds] .gal-th button{background:var(--plate)}
 .spk[data-ob][data-ds] .gal-th button img{object-fit:cover;padding:0}
 .spk[data-ob][data-ds] .gal-main{aspect-ratio:1/1;overflow:hidden}
-@media(min-width:940px){.spk[data-ob][data-ds] .gal-main{aspect-ratio:1/1;height:auto;max-width:620px;margin-inline:auto}}
+@media(min-width:940px){.spk[data-ob][data-ds] .gal-main{aspect-ratio:1/1;height:auto;max-width:560px;margin-inline:auto}}
 
 /* ---------- 19) صف المقاسات: صف واحد بترتيب تصاعدي من الشمال ---------- */
 .spk[data-ob][data-ds] .opt.has-fig>.chips{direction:ltr;grid-template-columns:repeat(5,minmax(0,1fr))}
