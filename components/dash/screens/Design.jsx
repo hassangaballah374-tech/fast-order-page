@@ -100,7 +100,7 @@ function ThemeGrid({ draft, set }) {
         {ind.map((t) => (
           <button key={t.id} type="button" className={'thm' + (draft.theme === t.id ? ' act' : '')} onClick={() => pickTheme(t)} aria-label={tx(t.name)}>
             <div style={{ background: t.bg, border: `1px solid ${t.ln}`, borderRadius: 10, padding: 8, display: 'grid', gap: 6 }}>
-              <div style={{ background: t.tint, borderRadius: 8, padding: '10px 8px', display: 'grid', gap: 5 }}>
+              <div style={{ background: t.tint || t.card || t.bg, borderRadius: 8, padding: '10px 8px', display: 'grid', gap: 5 }}>
                 <i style={{ display: 'block', height: 7, width: '62%', borderRadius: 4, background: t.ink }} />
                 <i style={{ display: 'block', height: 5, width: '40%', borderRadius: 4, background: t.mut }} />
                 <i style={{ display: 'block', height: 12, width: 44, borderRadius: Math.min(10, t.radius), background: t.color }} />
@@ -109,11 +109,14 @@ function ThemeGrid({ draft, set }) {
                 {[1, 2, 3].map((k) => <i key={k} style={{ flex: 1, height: 26, borderRadius: Math.min(8, t.radius), background: t.card, border: `1px solid ${t.ln}` }} />)}
               </div>
               <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
-                <i style={{ flex: 1, height: 12, borderRadius: 4, background: t.deep }} />
-                <i title={tx('النسخة الليلية')} style={{ width: 34, height: 12, borderRadius: 4, background: (t.n && t.n.bg) || t.deep || t.bg, border: `1px solid ${(t.n && t.n.ln) || t.ln}`, boxShadow: `inset -14px 0 0 ${(t.n && t.n.c) || t.color}` }} />
+                <i style={{ flex: 1, height: 12, borderRadius: 4, background: t.deep || t.color }} />
+                <i title={tx('النسخة الليلية')} style={{ width: 52, height: 22, borderRadius: 5, background: (t.n && t.n.bg) || t.deep || t.bg, border: `1px solid ${(t.n && t.n.ln) || t.ln}`, display: 'flex', alignItems: 'center', gap: 3, padding: '0 4px' }}>
+                  <i style={{ width: 16, height: 6, borderRadius: 2, background: (t.n && t.n.card) || t.card }} />
+                  <i style={{ width: 8, height: 8, borderRadius: 99, background: (t.n && t.n.c) || t.color }} />
+                </i>
               </div>
             </div>
-            <b style={{ display: 'block', marginTop: 8 }}>{t.icon} {label(t)}</b>
+            <b style={{ display: 'block', marginTop: 8 }}>{t.icon || '🏷️'} {label(t)}</b>
             <small className="mut" style={{ display: 'block' }}>{tx(t.desc)}</small>
           </button>
         ))}
