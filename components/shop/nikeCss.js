@@ -293,12 +293,13 @@ export const NK_CSS = `
 
 /* ---------- 18) صورة المنتج: تملأ الإطار (زي صفحات المرجع) ---------- */
 .spk[data-ob][data-ds] .gal-main{background:var(--plate)}
-.spk[data-ob][data-ds] .gal-main img{object-fit:cover;padding:0;width:100%;height:100%}
-.spk[data-ob][data-ds] .gal-stack .gs-i img{object-fit:cover}
+.spk[data-ob][data-ds] .gal-main img{object-fit:contain;padding:0;width:100%;height:100%}
+.spk[data-ob][data-ds] .gal-stack .gs-i{aspect-ratio:1/1;overflow:hidden;background:var(--plate)}
+.spk[data-ob][data-ds] .gal-stack .gs-i img{object-fit:contain}
 .spk[data-ob][data-ds] .gal-th button{background:var(--plate)}
 .spk[data-ob][data-ds] .gal-th button img{object-fit:cover;padding:0}
 .spk[data-ob][data-ds] .gal-main{aspect-ratio:1/1;overflow:hidden}
-@media(min-width:940px){.spk[data-ob][data-ds] .gal-main{aspect-ratio:auto;height:620px}}
+@media(min-width:940px){.spk[data-ob][data-ds] .gal-main{aspect-ratio:1/1;height:auto;max-width:620px;margin-inline:auto}}
 
 /* ---------- 19) صف المقاسات: صف واحد بترتيب تصاعدي من الشمال ---------- */
 .spk[data-ob][data-ds] .opt.has-fig>.chips{direction:ltr;grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -786,13 +787,12 @@ vercel-live-feedback{display:none!important}
    على الكمبيوتر المعرض المرصوص محدود بارتفاع الشاشة بعد الهيدر وشريط الإعلان،
    وعلى الموبايل الصورة كاملة العرض بارتفاع ثابت تقريبًا. object-fit: contain عشان المنتج ما يتقصش. */
 @media(min-width:1000px){
-  .spk .gal-stack{max-height:calc(100vh - 220px);max-height:calc(100dvh - 220px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
-  .spk .gal-stack::-webkit-scrollbar{width:6px}
-  .spk .gal-stack::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 22%,transparent);border-radius:999px}
+  .spk .gal-stack{max-height:none;overflow:visible}
+  .spk .gs-i{aspect-ratio:1/1;overflow:hidden;background:var(--plate)}
   .spk .gs-i img{object-fit:contain}
 }
 @media(max-width:999px){
-  .spk .gal-main{aspect-ratio:auto;height:clamp(240px,42vh,420px);height:clamp(240px,42dvh,420px)}
+  .spk .gal-main{aspect-ratio:1/1;height:auto;max-height:46vh}
   .spk .gal-main img,.spk .gal-main .pc-face img{object-fit:contain}
 }
 `;
