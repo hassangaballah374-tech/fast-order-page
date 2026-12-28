@@ -124,11 +124,9 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
                   const inCat = products.filter((x) => String(x.category_id || '') === String(c.id));
                   const shot = c.image || (inCat.find((x) => (x.images || [])[0]) || { images: [] }).images[0] || '';
                   return (
-                    <Link key={c.id} href={`${base}/products?cat=${c.id}`} className="cat">
-                      <div className="cat-im">
-                        {shot ? <img src={shot} alt={c.name} loading="lazy" /> : <div className="ph"><Icon name="tag" size={26} /></div>}
-                      </div>
-                      <span className="cat-nm"><b>{c.name}</b>{inCat.length ? <small className="num">{inCat.length} {T(inCat.length === 1 ? 'منتج' : 'منتجات')}</small> : null}</span>
+                    <Link key={c.id} href={`${base}/products?cat=${c.id}`} className={'cat' + (shot ? '' : ' noimg')} aria-label={c.name}>
+                      {shot ? <img src={shot} alt={c.name} loading="lazy" /> : null}
+                      {shot ? <span className="cn">{c.name}</span> : <span className="ctn">{c.name}</span>}
                     </Link>
                   );
                 })}
