@@ -894,4 +894,10 @@ vercel-live-feedback{display:none!important}
 .spk .grid>div:has(>.pc){display:flex;flex-direction:column;min-width:0}
 .spk .grid>a:has(>.pc){display:flex;flex-direction:column;min-width:0;text-decoration:none;color:inherit}
 .spk .grid>div:has(>.pc)>.pc,.spk .grid>a:has(>.pc)>.pc{flex:1 1 auto}
+
+/* ================= 45) لون شريط الإعلان من إعدادات المتجر =================
+   بيتفعّل بس لما التاجر يختار لون (كلاس ann-custom)، وإلا كل ثيم بيلبس الشريط زي ما هو.
+   الشريط الترويجي (كود أول طلب) مش داخل معاه. */
+.spk.ann-custom .ann:not(.promo){background:var(--ann-bg);color:var(--ann-ink)}
+.spk.ann-custom .ann:not(.promo) a{color:inherit}
 `;

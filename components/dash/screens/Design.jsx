@@ -167,6 +167,7 @@ export function ThemesScreen() {
         { k: 'banner', l: tx('صورة غلاف افتراضية'), type: 'image', folder: 'brand' },
         { k: 'announcement', l: tx('شريط إعلان أعلى المتجر'), ph: tx('شحن مجاني فوق 500 جنيه 🚚'), full: true },
         { k: 'announcement_link', l: tx('رابط الإعلان (اختياري)'), type: 'ltr' },
+        { k: 'ann_color', l: tx('لون شريط الإعلان (اتركه فارغاً للون الثيم)'), type: 'color' },
       ]}
       validate={(d) => (d.announcement_link && !safeUrl(d.announcement_link) ? tx('رابط الإعلان لازم يبدأ بـ https:// أو /') : '')}
     >
