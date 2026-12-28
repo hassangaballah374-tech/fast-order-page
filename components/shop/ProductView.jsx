@@ -72,7 +72,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   const tx = useT();
   const { lang } = useLang();
   const en = lang === 'en';
-  const { slug, cfg, cur, base, add, setBump: saveBump, pages } = useShop();
+  const { slug, cfg, cur, base, add, setBump: saveBump, pages, name } = useShop();
   const router = useRouter();
   const [img, setImg] = useState(0);
   const [spinOn, setSpinOn] = useState(false);
@@ -91,6 +91,17 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   const [notify, setNotify] = useState(null);
   const [guide, setGuide] = useState(false);
   const [unit, setUnit] = useState('cm');
+  /* ثيم «أدوات مطبخ» (shop.com): ترتيب صفحة المنتج مختلف، وكل التغييرات مشروطة بيه */
+  const kitchen = cfg.themeLayout === 'shopcom';
+  /* المخزون الباقي للعرض: مخزون الخيار المختار لو اتحدد، وإلا مخزون المنتج */
+  const leftStock = p.track_stock ? (oav !== null ? oav : Number(p.stock_quantity)) : null;
+  const shareIt = async () => {
+    try {
+      const url = typeof window !== 'undefined' ? window.location.href : '';
+      if (typeof navigator !== 'undefined' && navigator.share) await navigator.share({ title: p.title, url });
+      else { await navigator.clipboard.writeText(url); setMsg(tx('اتنسخ لينك المنتج')); }
+    } catch (e) { /* العميل قفل المشاركة */ }
+  };
   const ovr = overridePrice(p, opts) > 0;
   const price = unitPrice(p, opts);
   const rg = priceRange(p);
@@ -263,7 +274,15 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
         ) : null}
 
         <div className="info">
+          {kitchen ? (
+            <div className="kp-store">
+              {cfg.brand && cfg.brand.logo ? <img src={cfg.brand.logo} alt="" /> : <span className="kp-logo">{String(name || '').trim().slice(0, 1)}</span>}
+              <b>{name}</b>
+              {stats.count > 0 ? <span className="kp-rate"><Stars value={stats.avg} /> <span className="num" dir="ltr">{Number(stats.avg).toFixed(1)}</span> <small className="num" dir="ltr">({stats.count})</small></span> : null}
+            </div>
+          ) : null}
           <h1>{p.title} <button type="button" className={'pc-fav big' + (fav.has(p.id) ? ' on' : '')} aria-label={tx('المفضلة')} onClick={() => fav.toggle(p.id)}>{fav.has(p.id) ? '♥' : '♡'}</button></h1>
+          {kitchen && leftStock !== null && leftStock > 0 && leftStock <= 5 ? <div className="kp-badge">{tx('باقي {1} بس', [leftStock])}</div> : null}
           {stats.count > 0 && <div><Stars value={stats.avg} /> <span className="mut" style={{ fontSize: 13 }}>{tx('({1} تقييم)', [stats.count])}</span></div>}
           <div className="price">
             {/* قبل ما يختار الخيارات: لو الأسعار بتختلف بين المقاسات/الألوان بنقول «من» */}
@@ -453,6 +472,12 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
             <button type="button" className="b p blk" onClick={buyNow} disabled={sold || selGone}><Icon name="bolt" size={17} /> {tx('اطلب الآن')}</button>
             <button type="button" className="b blk" onClick={addToCart} disabled={sold || selGone}><Icon name="cart" size={17} /> {tx('أضف للسلة')}</button>
           </div>
+          {kitchen ? (
+            <div className="kp-pills">
+              <button type="button" className={'kp-pill' + (fav.has(p.id) ? ' on' : '')} onClick={() => fav.toggle(p.id)}>{fav.has(p.id) ? '♥' : '♡'} {tx('حفظ')}</button>
+              <button type="button" className="kp-pill" onClick={shareIt}>{tx('مشاركة')}</button>
+            </div>
+          ) : null}
           <LookBlock product={cross[0]} />
           {(tryAI || tryModel || waOk) ? (
             <div className="pdp-tools">

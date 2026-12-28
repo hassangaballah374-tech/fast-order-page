@@ -844,4 +844,28 @@ vercel-live-feedback{display:none!important}
   .spk .fit-desk .mut{margin-top:2px;font-size:12.5px;color:var(--mut)}
 }
 
+/* ================= 43) ثيم «أدوات مطبخ»: ترتيب صفحة المنتج زي shop.com =================
+   كله مشروط بـ data-p="shopcom" فمفيش أي ثيم تاني بيتأثر.
+   الشمال: ثامبنيلز رأسية ← صورة مربعة كبيرة ← عمود الخيارات ← البيانات على اليمين. */
+.spk[data-p="shopcom"] .kp-store{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;color:var(--mut)}
+.spk[data-p="shopcom"] .kp-store img,.spk[data-p="shopcom"] .kp-logo{width:34px;height:34px;border-radius:999px;object-fit:cover;display:grid;place-items:center;background:var(--c);color:var(--onc);font-weight:800}
+.spk[data-p="shopcom"] .kp-store b{color:var(--ink);font-size:14px}
+.spk[data-p="shopcom"] .kp-rate{display:inline-flex;align-items:center;gap:4px;margin-inline-start:auto;font-size:12px}
+.spk[data-p="shopcom"] .kp-badge{display:inline-block;margin:6px 0 2px;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,#ef4444 14%,var(--bg));color:#b91c1c;font-size:12px;font-weight:800}
+.spk[data-p="shopcom"] .kp-pills{display:flex;gap:10px;margin-top:10px}
+.spk[data-p="shopcom"] .kp-pill{flex:1 1 0;border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.spk[data-p="shopcom"] .kp-pill.on{color:#b91c1c;border-color:color-mix(in srgb,#ef4444 40%,var(--ln))}
+@media(min-width:1000px){
+  /* الأعمدة من اليمين للشمال: بيانات (1) ← خيارات (2) ← صورة (3) ← ثامبنيلز (4) */
+  .spk[data-p="shopcom"] .pv{grid-template-columns:420px 84px minmax(0,1fr) 66px;column-gap:18px;align-items:start}
+  .spk[data-p="shopcom"] .info{grid-column:1;grid-row:1;position:static;max-height:none;overflow:visible;padding-inline-end:0}
+  .spk[data-p="shopcom"] .optrail{grid-column:2;grid-row:1;position:static;padding-top:2px}
+  .spk[data-p="shopcom"] .gal{grid-column:3/5;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:12px;align-items:start}
+  .spk[data-p="shopcom"] .gal-mw{display:block;grid-column:1}
+  .spk[data-p="shopcom"] .gal-stack{display:none}
+  .spk[data-p="shopcom"] .gal-th{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:8px;margin-top:0;overflow:visible;max-height:none}
+  .spk[data-p="shopcom"] .gal-th button{flex:0 0 auto;width:64px;height:64px}
+  .spk[data-p="shopcom"] .gal-nav{grid-column:1;justify-content:center}
+  .spk[data-p="shopcom"] .gal-main{max-width:100%!important;aspect-ratio:1/1;height:auto}
+}
 `;
