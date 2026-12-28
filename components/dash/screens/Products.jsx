@@ -7,14 +7,14 @@ import { Crud, ConfigForm, FieldsGrid, CompressToggle } from '../forms';
 import { fromLocalInput, toLocalInput } from '../forms';
 import { LinkBox, MultiProductPick, asNumber } from '../bits';
 import { downloadCsvFile, fday, fdate } from '../shared';
-import { money, toCSV, parseCSV, saleActive, applyOffer } from '../../../lib/storeKit';
+import { money, toCSV, parseCSV, saleActive, applyOffer, comboKey, priceMode as priceModeOf } from '../../../lib/storeKit';
 import { supabase } from '../../../lib/supabase';
 import { readTableFile } from '../../../lib/xlsxRead';
 import { parseProductRows, planImport, insertPayload, updatePatch, TEMPLATE_HEAD, TEMPLATE_ROWS } from '../../../lib/productImport';
 import { isSizeGroup } from '../../../lib/sizeFinder';
 
 const PER = 20;
-const PRODUCT_COPY_FIELDS = ['title', 'description', 'price', 'compare_price', 'cost_price', 'category_id', 'featured', 'track_stock', 'stock_quantity', 'images', 'variants', 'offers', 'upsell', 'cross_sell', 'sort_order'];
+const PRODUCT_COPY_FIELDS = ['title', 'description', 'price', 'compare_price', 'cost_price', 'category_id', 'featured', 'track_stock', 'stock_quantity', 'images', 'variants', 'offers', 'upsell', 'cross_sell', 'sort_order', 'price_mode', 'combo_prices'];
 
 const stockOf = (p) => (p.track_stock === false ? null : Number(p.stock_quantity) || 0);
 
@@ -135,6 +135,26 @@ function ProductEditor({ product, cats, products, api, onClose }) {
   }));
   const [images, setImages] = useState(() => (Array.isArray(product.images) ? product.images : []));
   const [groups, setGroups] = useState(() => (Array.isArray(product.variants) ? product.variants : []).map((g) => ({ stock: g.stock && typeof g.stock === 'object' ? g.stock : {}, prices: g.prices && typeof g.prices === 'object' ? g.prices : {}, imgs: g.images && typeof g.images === 'object' ? g.images : {}, name: g.name || '', text: (g.values || []).join(tx('، ')) })));
+  /* التسعير التفصيلي: مفتاح «سعر واحد للكل» / «سعر لكل خيار»، وأسعار التركيبات (مقاس+لون...).
+     الافتراضي بيحترم سلوك المنتجات القديمة: لو فيه أي سعر خيار يبقى تفصيلي. */
+  const [pmode, setPmode] = useState(() => (priceModeOf(product) === 'options' ? 'options' : 'single'));
+  const [combos, setCombos] = useState(() => ({ ...(product.combo_prices && typeof product.combo_prices === 'object' ? product.combo_prices : {}) }));
+  const [bulkPrice, setBulkPrice] = useState('');
+  /* كل التركيبات الممكنة من الخيارات اللي ليها اسم وقيم (بحد أقصى 120 صف) */
+  const comboRows = useMemo(() => {
+    const gs = groups.map((g) => ({ name: String(g.name || '').trim(), values: valuesOf(g.text) })).filter((g) => g.name && g.values.length);
+    if (gs.length < 2) return [];
+    let out = [{}];
+    for (const g of gs) {
+      const next = [];
+      for (const row of out) for (const v of g.values) next.push({ ...row, [g.name]: v });
+      out = next;
+      if (out.length > 120) break;
+    }
+    return out.slice(0, 120).map((o) => ({ key: comboKey(o), label: Object.values(o).join(' · ') })).sort((a, b) => a.key.localeCompare(b.key));
+  }, [groups]);
+  const setCombo = (k, v) => setCombos((c) => ({ ...c, [k]: v }));
+  const fillCombos = () => { const v = asNumber(bulkPrice); if (!(v > 0)) { say(tx('اكتب سعر للكل الأول')); return; } const next = { ...combos }; for (const r of comboRows) next[r.key] = String(v); setCombos(next); };
   const [offers, setOffers] = useState(() => (Array.isArray(product.offers) ? product.offers : []).map((o) => (
     o.percent ? { qty: o.qty, mode: 'percent', value: o.percent, label: o.label || '' } : { qty: o.qty, mode: 'total', value: o.total, label: o.label || '' }
   )));
@@ -215,8 +235,19 @@ function ProductEditor({ product, cats, products, api, onClose }) {
     cleanOffers.sort((a, b) => a.qty - b.qty);
     const upsell = up.product_id ? { product_id: String(up.product_id), percent: Math.min(90, Math.max(0, asNumber(up.percent))), text: String(up.text || '').trim().slice(0, 120) } : {};
 
+    /* التركيبات: بنحفظ بس اللي له سعر صحيح. المفتاح = أسماء الخيارات مرتّبة، فمايتأثرش بترتيبها. */
+    const cleanCombos = {};
+    for (const r of comboRows) {
+      const raw = combos[r.key];
+      if (raw === undefined || raw === '' || raw === null) continue;
+      const n = asNumber(raw);
+      if (!(n > 0)) { setTab('variants'); say(tx('سعر التركيبة «{1}» لازم يكون رقم أكبر من صفر (أو سيبه فاضي)', [r.label])); return; }
+      cleanCombos[r.key] = n;
+    }
+
     const row = {
       title, description: String(p.description || '').trim(), price, compare_price: cmp || null, cost_price: asNumber(p.cost_price),
+      price_mode: pmode, combo_prices: cleanCombos,
       sku: String(p.sku || '').trim() || null, category_id: p.category_id || null, status: p.status, featured: !!p.featured,
       track_stock: !!p.track_stock, stock_quantity: Math.max(0, parseInt(p.stock_quantity, 10) || 0),
       sale_ends_at: cmp ? (p.sale_ends_at || null) : null, sort_order: parseInt(p.sort_order, 10) || 0,
@@ -285,6 +316,18 @@ function ProductEditor({ product, cats, products, api, onClose }) {
       {tab === 'variants' && (
         <div>
           <p className="mut dsc">{tx('أضف خيارات مثل المقاس واللون. العميل لازم يختار كل خيار قبل الطلب. افصل القيم بفاصلة.')}</p>
+          <div className="card" style={{ padding: 10, marginBottom: 12 }}>
+            <b>{tx('طريقة التسعير')}</b>
+            <div className="row" style={{ gap: 8, marginTop: 8, marginBottom: 0 }}>
+              <button type="button" className={'btn sm' + (pmode === 'single' ? ' p' : '')} onClick={() => setPmode('single')}>{tx('سعر واحد للكل')}</button>
+              <button type="button" className={'btn sm' + (pmode === 'options' ? ' p' : '')} onClick={() => setPmode('options')}>{tx('سعر لكل خيار')}</button>
+            </div>
+            <small className="hint" style={{ display: 'block', marginTop: 8 }}>
+              {pmode === 'single'
+                ? tx('كل المقاسات والألوان بنفس السعر الأساسي ({1}). المخزون لكل قيمة لسه بيتحدد تحت.', [money(asNumber(price) || 0, cur)])
+                : tx('تقدر تحدد سعر لكل قيمة، وسعر لكل تركيبة (مقاس+لون) لو مختلف. أي خانة تسيبها فاضية تاخد السعر الأساسي ({1}).', [money(asNumber(price) || 0, cur)])}
+            </small>
+          </div>
           {groups.map((g, i) => (
             <React.Fragment key={i}>
             <div className="row">
@@ -294,15 +337,19 @@ function ProductEditor({ product, cats, products, api, onClose }) {
             </div>
               {valuesOf(g.text).length > 0 && (
                 <div className="vprice" style={{ margin: '-2px 0 14px', padding: 10, border: '1px dashed var(--bd, #ccc)', borderRadius: 10 }}>
-                  <small className="hint" style={{ display: 'block', marginBottom: 8 }}>{tx('💰 سعر ومخزون خاص لكل قيمة (اختياري). أول خانة = المخزون (0 = نفد)، التانية = السعر. سيب الخانة فاضية وهياخد السعر الأساسي ({1}).', [money(asNumber(price) || 0, cur)])}</small>
+                  <small className="hint" style={{ display: 'block', marginBottom: 8 }}>{pmode === 'options'
+                    ? tx('💰 مخزون وسعر لكل قيمة. أول خانة = المخزون (0 = نفد)، التانية = السعر (اختياري).', [])
+                    : tx('💰 مخزون لكل قيمة (0 = نفد). السعر واحد للكل من خانة السعر الأساسي.', [])}</small>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {valuesOf(g.text).map((v) => (
                       <label key={v} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
                         <b style={{ minWidth: 28 }}>{v}</b>
                         <input className="in" inputMode="numeric" style={{ width: 74, fontSize: 16 }} placeholder={tx('مخزون')} aria-label={tx('مخزون {1}', [v])} value={(g.stock || {})[v] ?? ''}
                           onChange={(e) => { const val = e.target.value.replace(/[^0-9]/g, ''); setGroups((gs) => gs.map((x, k) => (k === i ? { ...x, stock: { ...(x.stock || {}), [v]: val } } : x))); }} />
-                        <input className="in" inputMode="decimal" style={{ width: 90, fontSize: 16 }} placeholder={String(asNumber(price) || '')} value={(g.prices || {})[v] ?? ''}
-                          onChange={(e) => { const val = e.target.value; setGroups((gs) => gs.map((x, k) => (k === i ? { ...x, prices: { ...(x.prices || {}), [v]: val } } : x))); }} />
+                        {pmode === 'options' ? (
+                          <input className="in" inputMode="decimal" style={{ width: 90, fontSize: 16 }} placeholder={String(asNumber(price) || '')} aria-label={tx('سعر {1}', [v])} value={(g.prices || {})[v] ?? ''}
+                            onChange={(e) => { const val = e.target.value; setGroups((gs) => gs.map((x, k) => (k === i ? { ...x, prices: { ...(x.prices || {}), [v]: val } } : x))); }} />
+                        ) : null}
                       </label>
                     ))}
                   </div>
@@ -312,7 +359,27 @@ function ProductEditor({ product, cats, products, api, onClose }) {
             </React.Fragment>
           ))}
           {groups.length < 3 && <button type="button" className="btn sm" onClick={() => setGroups((gs) => [...gs, { name: '', text: '', imgs: {}, prices: {}, stock: {} }])}>{tx('+ إضافة خيار')}</button>}
-          {groups.length > 0 && <small className="hint" style={{ marginTop: 10 }}>{tx('ملاحظة: المنتج اللي له خيارات لا يصلح كـ Order Bump. لو أكتر من خيار له سعر خاص، بيتطبق الأعلى.')}</small>}
+
+          {pmode === 'options' && comboRows.length > 1 ? (
+            <div className="card" style={{ padding: 10, marginTop: 12 }}>
+              <b>{tx('سعر لكل تركيبة (اختياري)')}</b>
+              <p className="mut" style={{ fontSize: 12.5, margin: '4px 0 8px' }}>{tx('لو التركيبة الكاملة (مقاس + لون) سعرها مختلف، اكتبه هنا. اللي تسيبه فاضي هياخد سعر القيمة اللي اتحدد، أو السعر الأساسي.')}</p>
+              <div className="row" style={{ marginBottom: 8 }}>
+                <input className="in num" inputMode="decimal" style={{ maxWidth: 130 }} placeholder={tx('سعر للكل')} value={bulkPrice} onChange={(e) => setBulkPrice(e.target.value)} />
+                <button type="button" className="btn sm" onClick={fillCombos}>{tx('املأ الكل')}</button>
+                <button type="button" className="btn sm" onClick={() => setCombos({})}>{tx('فضّي الكل')}</button>
+              </div>
+              <div style={{ maxHeight: 260, overflow: 'auto' }}>
+                {comboRows.map((r) => (
+                  <div className="row" key={r.key} style={{ marginBottom: 6, marginTop: 0 }}>
+                    <span style={{ flex: 1, fontSize: 13 }}>{r.label}</span>
+                    <input className="in num" inputMode="decimal" style={{ maxWidth: 110 }} dir="ltr" placeholder={String(asNumber(price) || '')} aria-label={r.label} value={combos[r.key] ?? ''} onChange={(e) => setCombo(r.key, e.target.value)} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          {groups.length > 0 && <small className="hint" style={{ marginTop: 10 }}>{tx('ملاحظة: المنتج اللي له خيارات لا يصلح كـ Order Bump. لو أكتر من خيار له سعر خاص، بيتطبق الأعلى — إلا لو حددت سعر للتركيبة.')}</small>}
         </div>
       )}
 

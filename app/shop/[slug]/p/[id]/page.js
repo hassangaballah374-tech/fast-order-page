@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { loadStore, getProduct, getProducts, getReviews, getRatingStats, getBlocks } from '../../../../../lib/storeData';
 import ProductView from '../../../../../components/shop/ProductView';
 import { currencyCode } from '../../../../../lib/siteNumbers';
+import { priceRange } from '../../../../../lib/storeKit';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +34,8 @@ export default async function ProductPage({ params }) {
     '@context': 'https://schema.org', '@type': 'Product', name: p.title,
     description: (p.description || '').replace(/\s+/g, ' ').slice(0, 300) || undefined,
     image: p.images && p.images.length ? p.images.slice(0, 5) : undefined,
-    offers: { '@type': 'Offer', price: String(p.price), priceCurrency: currencyCode(cfg), availability: out ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock' },
+    /* السعر في البيانات المنظمة = أقل سعر ممكن (من X) لو المنتج له أسعار خيارات/تركيبات */
+    offers: { '@type': 'Offer', price: String(priceRange(p).min), priceCurrency: currencyCode(cfg), availability: out ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock' },
   };
   if (stats && stats.count > 0 && stats.avg) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: String(stats.avg), reviewCount: String(stats.count) };
   return (

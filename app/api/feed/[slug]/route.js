@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { adminClient } from '../../../../lib/supabaseAdmin';
 import { getStoreBySlug, storeKey, getConfig } from '../../../../lib/storeServer';
-import { effectivePrice, saleActive } from '../../../../lib/storeKit';
+import { effectivePrice, saleActive, priceRange } from '../../../../lib/storeKit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -30,7 +30,8 @@ export async function GET(req, { params }) {
     const tracked = p.track_stock !== false;
     const inStock = !tracked || (Number(p.stock_quantity) || 0) > 0;
     const sale = saleActive(p);
-    const current = effectivePrice(p);
+    /* لو المنتج له أسعار خيارات/تركيبات، الفيد بيعرض أقل سعر ممكن (زي «من X» في الكارت) */
+    const current = priceRange(p).min || effectivePrice(p);
     const regular = sale ? Number(p.compare_price) : current;
     return { p, inStock, sale, current, regular, link: `${origin}/shop/${store.store_slug}/p/${p.id}` };
   }).filter((r) => r.inStock || cfg.feed.include_out_of_stock);

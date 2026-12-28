@@ -21,7 +21,7 @@ import SpinViewer from './SpinViewer';
 import StockAlert from './StockAlert';
 import CodTotal from './CodTotal';
 import LookBlock from './LookBlock';
-import { money, effectivePrice, unitPrice, overridePrice, valueSoldOut, optionAvail, saleActive, applyOffer, optionImage, isHttpUrl, splitImages, waLink, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
+import { money, effectivePrice, unitPrice, overridePrice, priceRange, valueSoldOut, optionAvail, saleActive, applyOffer, optionImage, isHttpUrl, splitImages, waLink, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
 
 /* كلمات القصّة: المفتاح بيتخزن في المنتج، والعرض بيتترجم */
 const FIT_WORD = { regular: 'قصّة عادية', slim: 'قصّة ضيقة', oversized: 'قصّة أوفرسايز', relaxed: 'قصّة واسعة' };
@@ -93,6 +93,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   const [unit, setUnit] = useState('cm');
   const ovr = overridePrice(p, opts) > 0;
   const price = unitPrice(p, opts);
+  const rg = priceRange(p);
   const onSale = !ovr && saleActive(p) && p.compare_price > price;
   const oav = optionAvail(p, opts);
   const maxQty = Math.max(1, Math.min(50, p.track_stock ? p.stock_quantity : 50, oav === null ? 50 : oav));
@@ -236,6 +237,8 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
           <h1>{p.title} <button type="button" className={'pc-fav big' + (fav.has(p.id) ? ' on' : '')} aria-label={tx('المفضلة')} onClick={() => fav.toggle(p.id)}>{fav.has(p.id) ? '♥' : '♡'}</button></h1>
           {stats.count > 0 && <div><Stars value={stats.avg} /> <span className="mut" style={{ fontSize: 13 }}>{tx('({1} تقييم)', [stats.count])}</span></div>}
           <div className="price">
+            {/* قبل ما يختار الخيارات: لو الأسعار بتختلف بين المقاسات/الألوان بنقول «من» */}
+            {rg.varies && !ovr ? <small style={{ fontWeight: 600, marginInlineEnd: 4 }}>{tx('من')}</small> : null}
             <b className="num">{money(price, cur)}</b>
             {onSale && <><span className="old num">{money(p.compare_price, cur)}</span><span className="save">{en ? `(${Math.round((1 - price / p.compare_price) * 100)}% off)` : tx('وفّر {1}%', [Math.round((1 - price / p.compare_price) * 100)])}</span></>}
           </div>
