@@ -9,6 +9,7 @@ import { fday } from '../shared';
 import {
   THEMES, themeById, FONTS, HOME_SECTION_TYPES, DEFAULT_HOME_SECTIONS, BLOCK_KINDS, BLOCK_PLACEMENTS, slugify, safeUrl, youtubeId,
 } from '../../../lib/storeKit';
+import { BTN_SHAPES, BTN_SIZES, themeTokens, designFor } from '../../../lib/themes100';
 
 const sizeText = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round((n || 0) / 1024))} KB`);
 
@@ -43,17 +44,57 @@ function ThemePreview({ d }) {
   );
 }
 
+/* قيم الثيم المختار زي ما المتجر بيستخدمها بالحرف: نفس الدالة اللي المتجر بيقرأ منها */
+function ThemeValues({ draft, set }) {
+  const tx = useT();
+  const th = themeById(draft.theme);
+  const v = themeTokens(th, draft);
+  const names = draft.theme_names || {};
+  const custom = names[th.id] || '';
+  const setName = (val) => {
+    const next = { ...names };
+    if (val.trim()) next[th.id] = val.slice(0, 40); else delete next[th.id];
+    set('theme_names', next);
+  };
+  const row = (label, value, hint) => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', borderBottom: '1px solid var(--ln, rgba(0,0,0,.08))' }}>
+      <small className="mut" style={{ minWidth: 96 }}>{label}</small>
+      <b style={{ fontFamily: 'ui-monospace, monospace', fontSize: 13 }}>{value}</b>
+      {hint ? <small className="mut" style={{ marginInlineStart: 'auto' }}>{hint}</small> : null}
+    </div>
+  );
+  return (
+    <div className="card" style={{ marginTop: 16 }}>
+      <h3 style={{ marginTop: 0 }}>{tx('🎛️ قيم الثيم المختار')} <small className="mut">{tx(th.name)}</small></h3>
+      <p className="mut" style={{ fontSize: 12.5, marginTop: 0 }}>{tx('دي القيم اللي المتجر بيستخدمها فعلاً دلوقتي. أي تغيير تحت بيظهر في المعاينة وفي المتجر بعد الحفظ.')}</p>
+      {row(tx('اللون الأساسي'), v.color)}
+      {row(tx('الخلفية'), v.bg)}
+      {row(tx('لون النص'), v.ink)}
+      {row(tx('استدارة الزوايا'), v.radius + 'px')}
+      {row(tx('شكل الزرار'), tx(BTN_SHAPES[v.btnShape]), BTN_SIZES[v.btnSize] ? tx(BTN_SIZES[v.btnSize]) : '')}
+      {row(tx('الخط'), v.font)}
+      <Field l={tx('اسم الثيم عندك (اختياري)')} hint={tx('الاسم الأصلي: {1}', [tx(th.name)])}>
+        <input className="in" value={custom} onChange={(e) => setName(e.target.value)} placeholder={tx(th.name)} maxLength={40} />
+      </Field>
+      <p className="mut" style={{ fontSize: 12 }}>{tx('الاسم ده بيتحفظ لمتجرك لوحده، والاسم الأصلي بيفضل زي ما هو.')}</p>
+    </div>
+  );
+}
+
 /* شبكة الثيمات: بتعرض أول 12 بس والباقي بزرار، عشان الصفحة ماتبقاش بطول آلاف البكسلات */
 function ThemeGrid({ draft, set }) {
   const tx = useT();
   const [all, setAll] = useState(false);
-  const ind = THEMES.filter((t) => t.industry);
-  const rest = THEMES.filter((t) => !t.industry);
+  const names = draft.theme_names || {};
+  const label = (t) => names[t.id] || tx(t.name);
+  const pinned = THEMES.filter((t) => t.pin);
+  const ind = [...pinned, ...THEMES.filter((t) => t.industry && !t.pin)];
+  const rest = THEMES.filter((t) => !t.industry && !t.pin);
   const shown = all ? rest : rest.slice(0, 12).concat(rest.slice(12).filter((t) => t.id === draft.theme));
   const pickTheme = (t) => { set('theme', t.id); set('color', t.color); set('bg', ''); set('ink', ''); set('radius', t.radius); };
   return (
     <div style={{ marginTop: 16 }}>
-      <h3>{tx('🏷️ ثيمات مقترحة حسب المجال')} <small>({ind.length})</small></h3>
+      <h3>{tx('🏷️ الثيمات المقترحة')} <small>({ind.length})</small></h3>
       <p className="mut" style={{ fontSize: 12.5, margin: '0 0 10px' }}>{tx('كل ثيم مبني على ألوان وهوية مجاله، وله نسخة ليلية يبدّل لها العميل بزر 🌙 في المتجر.')}</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 12, marginBottom: 22 }}>
         {ind.map((t) => (
@@ -72,7 +113,7 @@ function ThemeGrid({ draft, set }) {
                 <i title={tx('النسخة الليلية')} style={{ width: 34, height: 12, borderRadius: 4, background: t.n.bg, border: `1px solid ${t.n.ln}`, boxShadow: `inset -14px 0 0 ${t.n.c}` }} />
               </div>
             </div>
-            <b style={{ display: 'block', marginTop: 8 }}>{t.icon} {tx(t.name)}</b>
+            <b style={{ display: 'block', marginTop: 8 }}>{t.icon} {label(t)}</b>
             <small className="mut" style={{ display: 'block' }}>{tx(t.desc)}</small>
           </button>
         ))}
@@ -89,7 +130,7 @@ function ThemeGrid({ draft, set }) {
               <i style={{ background: t.card, width: '80%', border: `1px solid ${t.ln}` }} />
               <i style={{ background: t.ln, width: '60%' }} />
             </div>
-            <b>{tx(t.name)}</b>
+            <b>{label(t)}</b>
             <small className="mut" style={{ display: 'block' }}>{tx(t.desc)}</small>
           </button>
         ))}
@@ -113,6 +154,8 @@ export function ThemesScreen() {
         { k: 'ink', l: tx('لون النص (اتركه فارغاً للون الثيم)'), type: 'color' },
         { k: 'font', l: tx('الخط'), type: 'select', options: FONTS },
         { k: 'radius', l: tx('استدارة الزوايا (px)'), type: 'number', min: 0, max: 30 },
+        { k: 'btn_shape', l: tx('شكل الزرار'), type: 'select', options: [['', tx('زي الثيم')], ...Object.entries(BTN_SHAPES).map(([k, v]) => [k, tx(v)])] },
+        { k: 'btn_size', l: tx('حجم الزرار'), type: 'select', options: [['', tx('زي الثيم')], ...Object.entries(BTN_SIZES).map(([k, v]) => [k, tx(v)])] },
         { k: 'columns', l: tx('عدد أعمدة المنتجات (موبايل: عمودان دائماً)'), type: 'select', options: [['2', '2'], ['3', '3'], ['4', '4']] },
         { k: 'card_style', l: tx('شكل كارت المنتج'), type: 'select', options: [['soft', tx('ظل ناعم')], ['flat', tx('مسطح')], ['outline', tx('إطار')]] },
         { k: 'tagline', l: tx('شعار نصي قصير'), ph: tx('أفضل المنتجات بأفضل سعر') },
@@ -124,7 +167,7 @@ export function ThemesScreen() {
       ]}
       validate={(d) => (d.announcement_link && !safeUrl(d.announcement_link) ? tx('رابط الإعلان لازم يبدأ بـ https:// أو /') : '')}
     >
-      {({ draft, set }) => <ThemeGrid draft={draft} set={set} />}
+      {({ draft, set }) => <><ThemeValues draft={draft} set={set} /><ThemeGrid draft={draft} set={set} /></>}
     </ConfigForm>
   );
 }

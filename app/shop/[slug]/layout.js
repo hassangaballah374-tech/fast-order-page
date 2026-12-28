@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { loadStore, publicCfg, getPages, getCategories, getPixels, getZonesPublic, getBlocks, onColor } from '../../../lib/storeData';
 import { themeById, FONTS, GTM_RE } from '../../../lib/storeKit';
-import { packCss, patternCss } from '../../../lib/themes100';
+import { packCss, patternCss, themeTokens } from '../../../lib/themes100';
 import { SHOP_CSS } from '../../../components/shop/style';
 import { SYS_CSS } from '../../../components/shop/systemCss';
 import { DS_CSS } from '../../../components/shop/designSystem';
@@ -78,7 +78,9 @@ export default async function ShopLayout({ children, params }) {
   const bodyFont = bodyFontFor(font);
   /* لوحة ليلية لكل ثيم (مش لهوية سبايك بس): الوضع الليلي كان بيقلب كل الثيمات على نفس الكحلي */
   const night = th.dark ? null : (th.n || nightPalette(th));
-  const radius = Math.max(0, Math.min(30, Number(b.radius) || th.radius));
+  /* قيم الثيم الفعلية من مصدر واحد: نفس الدالة اللي شاشة الثيمات بتعرضها */
+  const TK = themeTokens(th, b);
+  const radius = TK.radius;
   const cols = Math.max(2, Math.min(4, Number(b.columns) || 4));
   const style = {
     '--c': color, '--onc': onColor(color), '--bg': th.bg, '--card': th.card, '--ink': th.ink, '--mut': th.mut, '--ln': th.ln,
@@ -102,7 +104,7 @@ export default async function ShopLayout({ children, params }) {
   const footerPages = pages.filter((p) => p.in_footer).map((p) => ({ title: p.title, slug: p.slug }));
 
   return (
-    <div className={cls} style={style} data-p={th.p || 'clean'} data-pat={th.pat || 'none'} data-ob="1" data-ds="2" data-dk={th.dark ? '1' : '0'} data-pal={th.pal ? '1' : '0'} data-dk0={th.dark ? '1' : '0'} dir={L.dir} lang={L.lang} suppressHydrationWarning>
+    <div className={cls} style={style} data-p={th.p || 'clean'} data-pat={th.pat || 'none'} data-ob="1" data-ds="2" data-btn={TK.btnShape} data-bs={TK.btnSize} data-dk={th.dark ? '1' : '0'} data-pal={th.pal ? '1' : '0'} data-dk0={th.dark ? '1' : '0'} dir={L.dir} lang={L.lang} suppressHydrationWarning>
       {b.night_toggle !== false ? <script dangerouslySetInnerHTML={{ __html: `try{var r=document.currentScript.parentNode;if(localStorage.getItem('spike_mode_'+${JSON.stringify(String(store.store_slug)).replace(/</g, '\\u003c')})==='night'){r.setAttribute('data-mode','night');r.setAttribute('data-dk','1')}}catch(e){}` }} /> : null}
       {/* الترتيب مقصود: الأساس ← النظام ← شخصية الثيم ونقشه ← طبقة نظام التصميم v2 (بترقّي كل الثيمات) */}
       <style dangerouslySetInnerHTML={{ __html: SHOP_CSS + SHOP_BASE + SYS_CSS + (th.p ? packCss(th.p) : '') + (th.pat && th.pat !== 'none' ? patternCss(th.pat) : '') + DS_CSS + NK_CSS }} />

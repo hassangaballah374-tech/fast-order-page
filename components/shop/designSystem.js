@@ -50,6 +50,13 @@ export const DS_CSS = `
 @media(min-width:700px){.spk[data-ds] .grid{gap:var(--s4)}}
 .spk[data-ds] .trust{gap:var(--s2)}
 .spk[data-ds] .cats{gap:var(--s3)}
+/* شكل الزرار وحجمه من قيم الثيم نفسها، فالشاشة والمتجر بيتكلموا بنفس الأرقام */
+.spk[data-btn="pill"] .b{border-radius:999px!important}
+.spk[data-btn="sharp"] .b{border-radius:0!important}
+.spk[data-btn="rect"] .b{border-radius:var(--r)!important}
+.spk[data-bs="sm"] .b{min-height:38px!important;padding:0 14px!important;font-size:13px!important}
+.spk[data-bs="md"] .b{min-height:44px!important;padding:0 18px!important;font-size:14.5px!important}
+.spk[data-bs="lg"] .b{min-height:52px!important;padding:0 24px!important;font-size:16px!important}
 /* قسم من غير صورة: البلاطة نفسها هي السطح الملوّن والاسم في نصّها، مفيش عنصر جوّاها بيسيب فراغ تحتها */
 .spk .cats .cat.noimg{background:var(--c)!important;color:var(--onc)!important;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;font-family:var(--font-display);font-weight:800;font-size:clamp(14px,4.2vw,20px);line-height:1.3;overflow-wrap:anywhere;word-break:break-word}
 .spk[data-ds] .pv{padding-block:var(--s6);gap:var(--s6)}
