@@ -560,7 +560,7 @@ vercel-live-feedback{display:none!important}
 
 /* ================= 32) بطاقة المنتج: تبديل الصورة عند المرور، شارة هادية، وإضافة سريعة ================= */
 .spk[data-ob][data-ds] .pc-media{position:relative}
-.spk[data-ob][data-ds] .pc-bdg{position:absolute;top:10px;inset-inline-end:10px;z-index:3;background:color-mix(in srgb,var(--navy) 92%,transparent);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.02em;padding:4px 9px;border-radius:999px}
+.spk[data-ob][data-ds] .pc-bdg{position:absolute;top:10px;inset-inline-end:auto;inset-inline-start:10px;z-index:3;background:color-mix(in srgb,var(--navy) 92%,transparent);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.02em;padding:4px 9px;border-radius:999px}
 .spk[data-ob][data-ds] .pc-add{position:absolute;bottom:10px;inset-inline-end:10px;z-index:3;width:38px;height:38px;border-radius:999px;border:0;background:var(--card);color:var(--navy);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(16,24,40,.16);transition:background .18s,color .18s}
 .spk[data-ob][data-ds] .pc-add:hover,
 .spk[data-ob][data-ds] .pc-add.ok{background:var(--navy);color:#fff}

@@ -22,7 +22,6 @@ export default function FlipPic({ front, back, alt = '', className = '', childre
       onClick={toggle} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }}>
       <span className="pc-face"><img src={front} alt={alt} decoding="async" fetchPriority={fetchPriority} /></span>
       <span className="pc-face pc-back"><img src={back} alt={tx('{1} - الظهر', [alt])} decoding="async" /></span>
-      <i className="pc-hint" aria-hidden="true">{on ? tx('الوجه ⟲') : tx('الظهر ⟳')}</i>
       {children}
     </div>
   );

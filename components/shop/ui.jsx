@@ -110,7 +110,6 @@ export function ProductCard({ p }) {
           onClick={() => setFlipped((v) => !v)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setFlipped((v) => !v); } }}>
           <span className="pc-face"><img src={front} alt={p.title} loading="lazy" /></span>
           <span className="pc-face pc-back"><img src={p.images[1]} alt={tx('{1} - الظهر', [p.title])} loading="lazy" /></span>
-          <i className="pc-hint" aria-hidden="true">{flipped ? tx('الوجه ⟲') : tx('الظهر ⟳')}</i>
         </div>
       ) : (
         <Link href={`${base}/p/${p.id}`} className="pc-img" aria-label={p.title}>

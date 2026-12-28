@@ -872,7 +872,6 @@ html[dir="ltr"] .spk .mm-pn,[dir="ltr"] .spk .mm-pn{animation-name:mms-l}
 .spk .pc-flip.on .pc-face:first-of-type{transform:rotateY(180deg)}
 .spk .pc-flip.on .pc-back{transform:rotateY(0deg)}
 .spk .pc-flip:focus-visible{box-shadow:0 0 0 3px var(--c)}
-.spk .pc-hint{position:absolute;bottom:8px;inset-inline-end:8px;z-index:2;background:rgba(0,0,0,.62);color:#fff;font-style:normal;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;pointer-events:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .spk .pc:hover .pc-flip img{transform:none}
 @media(prefers-reduced-motion:reduce){.spk .pc-flip .pc-face{transition:none}}
 
