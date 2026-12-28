@@ -118,6 +118,23 @@ function ValueImages({ values, map, onChange, isColor }) {
 }
 
 /* ====================== محرر المنتج ====================== */
+/* «لون» مكرر: بنجمعه في صف واحد بقيمه كلها، زي ما المتجر بيعرضه، عشان الحفظ ما يتلخبطش */
+function mergeDupRows(rows) {
+  const vals = (t) => String(t || '').split(/[,،\n]/).map((s) => s.trim()).filter(Boolean);
+  const out = [];
+  const byKey = new Map();
+  let merged = false;
+  for (const r of rows) {
+    const k = String(r.name || '').trim().toLowerCase();
+    const prev = k ? byKey.get(k) : null;
+    if (!prev) { if (k) byKey.set(k, r); out.push(r); continue; }
+    merged = true;
+    prev.text = [...new Set([...vals(prev.text), ...vals(r.text)])].join('، ');
+    for (const f of ['stock', 'prices', 'imgs']) prev[f] = { ...(prev[f] || {}), ...(r[f] || {}) };
+  }
+  return { rows: out, merged };
+}
+
 function ProductEditor({ product, cats, products, api, onClose }) {
   const tx = useT();
   const { say, cur, uid } = useDash();
@@ -134,7 +151,13 @@ function ProductEditor({ product, cats, products, api, onClose }) {
     description: product.description || '',
   }));
   const [images, setImages] = useState(() => (Array.isArray(product.images) ? product.images : []));
-  const [groups, setGroups] = useState(() => (Array.isArray(product.variants) ? product.variants : []).map((g) => ({ stock: g.stock && typeof g.stock === 'object' ? g.stock : {}, prices: g.prices && typeof g.prices === 'object' ? g.prices : {}, imgs: g.images && typeof g.images === 'object' ? g.images : {}, name: g.name || '', text: (g.values || []).join(tx('، ')) })));
+  const dupMerged = useRef(false);
+  const [groups, setGroups] = useState(() => {
+    const rows = (Array.isArray(product.variants) ? product.variants : []).map((g) => ({ stock: g.stock && typeof g.stock === 'object' ? g.stock : {}, prices: g.prices && typeof g.prices === 'object' ? g.prices : {}, imgs: g.images && typeof g.images === 'object' ? g.images : {}, name: g.name || '', text: (g.values || []).join(tx('، ')) }));
+    const m = mergeDupRows(rows);
+    dupMerged.current = m.merged;
+    return m.rows;
+  });
   /* التسعير التفصيلي: مفتاح «سعر واحد للكل» / «سعر لكل خيار»، وأسعار التركيبات (مقاس+لون...).
      الافتراضي بيحترم سلوك المنتجات القديمة: لو فيه أي سعر خيار يبقى تفصيلي. */
   /* أي منتج عنده سعر قيمة أو تركيبة محفوظة بيفتح على «سعر لكل خيار»، وإلا «سعر واحد للكل».
@@ -195,11 +218,16 @@ function ProductEditor({ product, cats, products, api, onClose }) {
     if (cmp && cmp <= price) { setTab('basic'); say(tx('سعر المقارنة لازم يكون أكبر من سعر البيع')); return; }
 
     const variants = [];
+    const seenNames = new Set();
     for (const g of groups) {
       const name = String(g.name || '').trim();
       const values = [...new Set(String(g.text || '').split(/[,،\n]/).map((s) => s.trim()).filter(Boolean))];
       if (!name && !values.length) continue;
       if (!name || values.length < 1) { setTab('variants'); say(tx('كل خيار لازم له اسم وقيمة واحدة على الأقل')); return; }
+      /* اسم الخيار هو مفتاح الاختيار في المتجر والسيرفر، فاسمين متكررين بيخلطوا الاختيار بينهم */
+      const nameKey = name.toLowerCase();
+      if (seenNames.has(nameKey)) { setTab('variants'); say(tx('اسم الخيار «{1}» متكرر. كل خيار لازم اسم مختلف، وإلا اختيار العميل بيتلخبط بينهم.', [name])); return; }
+      seenNames.add(nameKey);
       const images = {};
       for (const v of values) if (/^https?:\/\//i.test((g.imgs || {})[v] || '')) images[v] = g.imgs[v];
       const prices = {};
@@ -337,6 +365,9 @@ function ProductEditor({ product, cats, products, api, onClose }) {
               <small className="hint" style={{ display: 'block', marginTop: 6, color: '#b45309' }}>⚠️ {tx('المنتج ده عنده أسعار خيارات محفوظة. لو حفظت على «سعر واحد للكل» هتتلغي في المتجر.')}</small>
             ) : null}
           </div>
+          {dupMerged.current ? (
+            <small className="hint" style={{ display: 'block', marginBottom: 10, color: '#b45309' }}>⚠️ {tx('كان عندك أكتر من خيار بنفس الاسم (زي «لون» متكرر)، فجمعناهم في خيار واحد بقيمهم عشان الاختيار ما يتلخبطش. راجعهم واحفظ.')}</small>
+          ) : null}
           {groups.map((g, i) => (
             <React.Fragment key={i}>
             <div className="row">

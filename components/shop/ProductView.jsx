@@ -21,7 +21,7 @@ import SpinViewer from './SpinViewer';
 import StockAlert from './StockAlert';
 import CodTotal from './CodTotal';
 import LookBlock from './LookBlock';
-import { money, effectivePrice, unitPrice, overridePrice, priceRange, valueSoldOut, optionAvail, saleActive, applyOffer, optionImage, isHttpUrl, splitImages, waLink, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
+import { money, effectivePrice, unitPrice, overridePrice, priceRange, valueSoldOut, optionAvail, optionStock, saleActive, applyOffer, optionImage, isHttpUrl, splitImages, waLink, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
 
 /* كلمات القصّة: المفتاح بيتخزن في المنتج، والعرض بيتترجم */
 const FIT_WORD = { regular: 'قصّة عادية', slim: 'قصّة ضيقة', oversized: 'قصّة أوفرسايز', relaxed: 'قصّة واسعة' };
@@ -96,6 +96,9 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   const rg = priceRange(p);
   const onSale = !ovr && saleActive(p) && p.compare_price > price;
   const oav = optionAvail(p, opts);
+  /* مخزون الاختيار الحالي نفسه: لو القيمة أو التركيبة اللي اختارها العميل خلصت، الصفحة تقول كده
+     وتقفل الشراء، بدل ما تعرض رقم خيار تاني */
+  const selGone = oav !== null && oav <= 0;
   const maxQty = Math.max(1, Math.min(50, p.track_stock ? p.stock_quantity : 50, oav === null ? 50 : oav));
   const groups = p.variants || [];
   const sizeChart = chartFor(cfg.sizing, p);
@@ -171,7 +174,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
 
   const addToCart = () => {
     setMsg('');
-    if (sold) return; 
+    if (sold || selGone) return;
     if (!optsOk) { setMsg(tx('اختر {1} أولاً', [groups.filter((g) => !opts[g.name]).map((g) => g.name).join(tx(' و '))])); return; }
     const flyMs = flyToCart(document.querySelector('.spk .gal-main img'), mainImg || p.images[0]);
     add({ product_id: p.id, title: p.title, image: colorImg || p.images[0] || '', price, qty, options: opts });
@@ -191,7 +194,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   /* اطلب الآن: يسجّل «بدء إتمام الشراء» ثم يودّي العميل لنموذج الطلب */
   const buyNow = () => {
     setMsg('');
-    if (sold) return;
+    if (sold || selGone) return;
     if (!optsOk) { setMsg(tx('اختر {1} أولاً', [groups.filter((g) => !opts[g.name]).map((g) => g.name).join(tx(' و '))])); return; }
     fireInitiateCheckout(slug, offer.total, [{ id: p.id, title: p.title, price, qty }]);
     if (onePage) { toCheckout(); return; }
@@ -253,18 +256,16 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
             const meas = isSize && p.measurements && typeof p.measurements === 'object' ? p.measurements : null;
             const hasMeas = !!meas && g.values.some((v) => meas[v] && (Number(meas[v].chest) > 0 || Number(meas[v].length) > 0));
             const fitType = p.fit_type || '';
-            /* آخر كمية: من مخزون المقاس نفسه، والحد من شاشة الأرقام. مقفول أو فاضي ⇒ مفيش سطر */
+            /* آخر كمية: من مخزون القيمة المختارة نفسها، والحد من شاشة الأرقام.
+               مفيش سطر بياخد مخزون قيمة تانية، والكلام ده لكل أنواع الخيارات (مقاس، لون، حجم، موديل، شكل). */
             const lowMax = numVal(cfg, 'low_stock');
-            const stockOf = (v) => (g.stock && typeof g.stock === 'object' ? Number(g.stock[v]) : NaN);
+            const stockOf = (v) => optionStock(g, v);
             const picked = opts[g.name] || '';
+            const pickedStock = picked ? stockOf(picked) : null;
             let lowLine = null;
-            if (isSize && lowMax) {
-              const ps = picked ? stockOf(picked) : NaN;
-              if (picked && Number.isFinite(ps) && ps > 0 && ps <= lowMax) lowLine = tx('آخر {1} متبقي', [ps]);
-              else if (!picked) {
-                const hit = g.values.map((v) => [v, stockOf(v)]).find(([, n]) => Number.isFinite(n) && n > 0 && n <= lowMax);
-                if (hit) lowLine = tx('آخر {1} متبقي في مقاس {2}', [hit[1], hit[0]]);
-              }
+            if (picked && pickedStock !== null) {
+              if (pickedStock <= 0) lowLine = tx('«{1}» خلص', [picked]);
+              else if (lowMax && pickedStock <= lowMax) lowLine = tx('آخر {1} متبقي', [pickedStock]);
             }
             const fitNote = p.fit_note || '';
             const mh = Number(p.model_height) > 0 ? Number(p.model_height) : 0;
@@ -364,6 +365,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
                     </button>
                   ))}</div>
                 )}
+                {!isSize && lowLine ? <div className="sz-low">{lowLine}</div> : null}
                 {isSize && (fitType || fitNote || mh || ms || gsm) ? (
                   <div className="fit-line">
                     {fitType || fitNote ? <p>{fitType ? <b>{tx(FIT_WORD[fitType] || fitType)}</b> : null}{fitType && fitNote ? ' · ' : ''}{fitNote ? <span>{fitNote}</span> : null}</p> : null}
@@ -409,9 +411,10 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
           )}
 
           {msg ? <div className="err" style={{ marginBottom: 10 }}>{msg}</div> : null}
+          {selGone && optsOk ? <div className="err" style={{ marginBottom: 10 }}>{tx('الاختيار ده خلص — اختار قيمة تانية')}</div> : null}
           <div className="pdp-cta" ref={ctaRef}>
-            <button type="button" className="b p blk" onClick={buyNow} disabled={sold}><Icon name="bolt" size={17} /> {tx('اطلب الآن')}</button>
-            <button type="button" className="b blk" onClick={addToCart} disabled={sold}><Icon name="cart" size={17} /> {tx('أضف للسلة')}</button>
+            <button type="button" className="b p blk" onClick={buyNow} disabled={sold || selGone}><Icon name="bolt" size={17} /> {tx('اطلب الآن')}</button>
+            <button type="button" className="b blk" onClick={addToCart} disabled={sold || selGone}><Icon name="cart" size={17} /> {tx('أضف للسلة')}</button>
           </div>
           <LookBlock product={cross[0]} />
           {(tryAI || tryModel || waOk) ? (
@@ -478,7 +481,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
       {!sold && (
         <div className={stkOn ? 'stk on' : 'stk'}>
           <b className="num">{money(offer.total, cur)}</b>
-          <button type="button" className="b p" onClick={buyNow}>{tx('اطلب الآن')}</button>
+          <button type="button" className="b p" onClick={buyNow} disabled={selGone}>{tx('اطلب الآن')}</button>
         </div>
       )}
       <div style={{ height: 70 }} className="stk-sp" />

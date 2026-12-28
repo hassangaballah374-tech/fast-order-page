@@ -561,10 +561,8 @@ vercel-live-feedback{display:none!important}
 .spk[data-ob][data-ds] .pc-add{position:absolute;bottom:10px;inset-inline-end:10px;z-index:3;width:38px;height:38px;border-radius:999px;border:0;background:var(--card);color:var(--navy);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(16,24,40,.16);transition:background .18s,color .18s}
 .spk[data-ob][data-ds] .pc-add:hover,
 .spk[data-ob][data-ds] .pc-add.ok{background:var(--navy);color:#fff}
-@media(hover:hover){
-  .spk[data-ob][data-ds] .pc-flip:hover .pc-face:first-of-type{transform:rotateY(180deg)}
-  .spk[data-ob][data-ds] .pc-flip:hover .pc-back{transform:rotateY(0deg)}
-}
+/* القلب بالدوس/التاتش بس (كلاس .on). المرور بالماوس ما بيقلبش الصورة،
+   عشان الصورة ما تتحركش تحت الإيد وهي بتدور على حاجة. */
 
 /* ================= 33) الأقسام: مستطيل 3:4 واسم تقيل وسهم ================= */
 .spk[data-ob][data-ds] .cat-nm{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
