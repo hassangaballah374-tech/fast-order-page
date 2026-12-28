@@ -236,6 +236,32 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
           )}
         </div>
 
+        {/* عمود الخيارات (ديسكتوب): مربعات الألوان/المقاسات تحت بعض، بين بيانات المنتج وصورة المنتج */}
+        {groups.length ? (
+          <div className="optrail" role="group" aria-label={tx('خيارات المنتج')}>
+            {groups.map((g) => (
+              <div className="ot-g" key={g.name}>
+                <span className="ot-n" title={g.name}>{tx(g.name)}</span>
+                <div className="ot-list">
+                  {g.values.map((v) => {
+                    const so = valueSoldOut(g, v);
+                    const im = g.images && isHttpUrl(g.images[v]) ? g.images[v] : '';
+                    return (
+                      <button key={v} type="button" className={'ot-sq' + (opts[g.name] === v ? ' on' : '') + (so ? ' so' : '')}
+                        disabled={so} aria-pressed={opts[g.name] === v} title={so ? tx('نفد') : v}
+                        aria-label={so ? `${v} - ${tx('نفد')}` : v}
+                        onClick={() => { setOpts({ ...opts, [g.name]: v }); if (im) setPinned(true); }}>
+                        {im ? <img src={im} alt="" loading="lazy" /> : <span>{v}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+                {sizeChart && isSizeGroup(g.name) ? <button type="button" className="ot-guide" onClick={() => setGuide(true)}>{tx('دليل')}</button> : null}
+              </div>
+            ))}
+          </div>
+        ) : null}
+
         <div className="info">
           <h1>{p.title} <button type="button" className={'pc-fav big' + (fav.has(p.id) ? ' on' : '')} aria-label={tx('المفضلة')} onClick={() => fav.toggle(p.id)}>{fav.has(p.id) ? '♥' : '♡'}</button></h1>
           {stats.count > 0 && <div><Stars value={stats.avg} /> <span className="mut" style={{ fontSize: 13 }}>{tx('({1} تقييم)', [stats.count])}</span></div>}
@@ -248,6 +274,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
           {sold ? <><div className="err">{tx('نفدت الكمية حالياً')}</div><StockAlert slug={slug} pid={p.id} /></> : scarce ? <div className="scar">{String(cfg.scarcity.text || tx('باقي {n} قطع فقط!')).replace('{n}', p.stock_quantity)}</div> : null}
           {!sold ? <CodTotal price={price} /> : null}
 
+          <div className="opts-inline">
           {groups.map((g) => {
             const isSize = isSizeGroup(g.name);
             const cur = opts[g.name] || '';
@@ -378,6 +405,16 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
               </div>
             );
           })}
+          </div>
+
+          {/* سطر القصّة/الوزن: تحت البيانات على الديسكتوب، لأن بلوك المقاس نفسه بقى في عمود الخيارات */}
+          {groups.some((g) => isSizeGroup(g.name)) && (p.fit_type || p.fit_note || Number(p.model_height) > 0 || p.model_size || Number(p.fabric_gsm) > 0) ? (
+            <div className="fit-line fit-desk">
+              {p.fit_type || p.fit_note ? <p>{p.fit_type ? <b>{tx(FIT_WORD[p.fit_type] || p.fit_type)}</b> : null}{p.fit_type && p.fit_note ? ' · ' : ''}{p.fit_note ? <span>{p.fit_note}</span> : null}</p> : null}
+              {Number(p.model_height) > 0 || p.model_size ? <p className="mut">{[Number(p.model_height) > 0 ? tx('طول الموديل {1} سم', [Number(p.model_height)]) : '', p.model_size ? tx('لابس مقاس {1}', [p.model_size]) : ''].filter(Boolean).join(' · ')}</p> : null}
+              {Number(p.fabric_gsm) > 0 ? <p className="mut">{tx('وزن القماش {1} جرام', [Number(p.fabric_gsm)])}</p> : null}
+            </div>
+          ) : null}
 
           {(p.offers || []).length > 0 && (
             <div className="offers">

@@ -295,13 +295,13 @@ export const NK_CSS = `
 .spk[data-ob][data-ds] .gal-main{background:var(--plate)}
 .spk[data-ob][data-ds] .gal-main img{object-fit:contain;padding:0;width:100%;height:100%}
 .spk[data-ob][data-ds] .gal-stack .gs-i{aspect-ratio:1/1;overflow:hidden;background:var(--plate)}
-.spk[data-ob][data-ds] .gal-stack{max-width:420px;margin-inline:auto}
-.spk[data-ob][data-ds] .gal-stack .gs-i{max-height:420px}
+.spk[data-ob][data-ds] .gal-stack{max-width:360px;margin-inline:auto}
+.spk[data-ob][data-ds] .gal-stack .gs-i{max-height:360px}
 .spk[data-ob][data-ds] .gal-stack .gs-i img{object-fit:contain}
 .spk[data-ob][data-ds] .gal-th button{background:var(--plate)}
 .spk[data-ob][data-ds] .gal-th button img{object-fit:cover;padding:0}
 .spk[data-ob][data-ds] .gal-main{aspect-ratio:1/1;overflow:hidden}
-@media(min-width:940px){.spk[data-ob][data-ds] .gal-main{aspect-ratio:1/1;height:auto;max-width:420px;margin-inline:auto}}
+@media(min-width:940px){.spk[data-ob][data-ds] .gal-main{aspect-ratio:1/1;height:auto;max-width:360px;margin-inline:auto}}
 
 /* ---------- 19) صف المقاسات: صف واحد بترتيب تصاعدي من الشمال ---------- */
 .spk[data-ob][data-ds] .opt.has-fig>.chips{direction:ltr;grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -809,4 +809,30 @@ vercel-live-feedback{display:none!important}
 .spk .wrap.sec.slim .sh{margin-bottom:8px}
 .spk .wrap.sec.slim .tabs{margin-bottom:8px}
 .spk .wrap.sec.slim~.wrap.fb-bar{margin-bottom:6px}
+
+/* ================= 42) عمود الخيارات في صفحة المنتج (ديسكتوب) =================
+   المساحة بين بيانات المنتج وصورته كانت فاضية. الخيارات بقت هناك على شكل مربعات تحت بعض،
+   والشكل القديم اللي جوّه عمود البيانات مخفي على الديسكتوب بس. الموبايل زي ما هو. */
+.spk .optrail{display:none}
+.spk .fit-desk{display:none}
+@media(min-width:1000px){
+  .spk .pv{grid-template-columns:minmax(0,1.55fr) auto minmax(0,1fr)}
+  .spk .optrail{display:flex;flex-direction:column;gap:14px;align-items:center;padding-top:4px;align-self:start;position:sticky;top:86px}
+  .spk .ot-g{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:76px}
+  .spk .ot-n{font-size:10.5px;font-weight:700;color:var(--mut);max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .spk .ot-list{display:flex;flex-direction:column;gap:8px}
+  .spk .ot-sq{width:46px;height:46px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--ink);display:grid;place-items:center;font:inherit;font-size:12px;font-weight:700;overflow:hidden;cursor:pointer;padding:0;transition:border-color .15s,box-shadow .15s,transform .15s}
+  .spk .ot-sq img{width:100%;height:100%;object-fit:cover;display:block}
+  .spk .ot-sq:hover:not(:disabled){transform:translateY(-1px)}
+  .spk .ot-sq.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+  .spk .ot-sq.so{opacity:.35;cursor:not-allowed}
+  .spk .ot-sq.so span{text-decoration:line-through}
+  .spk .ot-guide{border:0;background:none;color:var(--c);font:inherit;font-size:10px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+  .spk .opts-inline{display:none}
+  .spk .fit-desk{display:block;margin-top:10px;font-size:13px;line-height:1.5}
+  .spk .fit-desk p{margin:0}
+  .spk .fit-desk b{font-weight:600;color:var(--ink)}
+  .spk .fit-desk .mut{margin-top:2px;font-size:12.5px;color:var(--mut)}
+}
+
 `;
