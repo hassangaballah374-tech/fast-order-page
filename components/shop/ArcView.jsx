@@ -34,8 +34,13 @@ export default function ArcView({ list = [] }) {
     if (!root) return undefined;
     const fit = () => {
       const top = root.getBoundingClientRect().top + window.scrollY;
-      const h = Math.max(360, Math.min(880, Math.round(window.innerHeight - top - 8)));
+      const avail = Math.round(window.innerHeight - top - 8);
+      /* لو المعرض أول الصفحة: ياخد الباقي من الشاشة عشان الكارت يبان معاه.
+         لو نازل تحت (زي الصفحة الرئيسية): ارتفاع مريح ثابت، مش مربوط بالشاشة. */
+      const h = avail > 0 ? Math.max(360, Math.min(880, avail)) : 460;
       root.style.height = `${h}px`;
+      const buy = root.querySelector('.arc-buy');
+      st.current.buyH = buy ? buy.offsetHeight : 210;
     };
     fit();
     /* بعد تحميل الصور والخطوط ارتفاع اللي فوق بيثبت، فبنعيد القياس مرة */
@@ -64,10 +69,15 @@ export default function ArcView({ list = [] }) {
       if (!s.drag) s.pos += (s.target - s.pos) * (reduce ? 1 : 0.11);
       s.intro = Math.min(1, s.intro + 0.012); const ie = 1 - Math.pow(1 - s.intro, 3);
       s.sx += (s.px - s.sx) * 0.06; s.sy += (s.py - s.sy) * 0.06;
-      /* عرض الكارت بيتحدد بالمساحة الفاضية فوق كارت التفاصيل، مش بارتفاع الشاشة كلها،
-         عشان القوس ما يدخلش تحت الكارت لما الشاشة تبقى قصيرة */
-      const CW = Math.max(84, Math.min(phone ? Math.min(W * 0.3, 150) : W * 0.148, (H - 235) * 0.53));
-      root.style.setProperty('--arc-cw', `${CW}px`);
+      /* عرض الكارت بيتحدد بالمساحة الفاضية فوق كارت التفاصيل، ومكانه كمان،
+         عشان القوس ما يدخلش تحت الكارت مهما كان طول الشاشة */
+      const buyH = s.buyH || 210;
+      const room = Math.max(80, H - buyH - 14);
+      const k = phone ? 1.6 : 1.38; /* تكبير الكارت اللي في النص */
+      const CW = Math.max(80, Math.min(phone ? W * 0.32 : W * 0.16, room / (2 * 0.71 * k)));
+      root.style.setProperty('--arc-cw', `${Math.round(CW)}px`);
+      const half = CW * 0.71 * k;
+      root.style.setProperty('--arc-top', `${Math.round(Math.max(half, room - half - 10))}px`);
       const N = n;
       for (let i = 0; i < N; i += 1) {
         const el = cardRefs.current[i]; if (!el) continue;

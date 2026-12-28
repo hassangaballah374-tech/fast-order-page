@@ -801,7 +801,8 @@ vercel-live-feedback{display:none!important}
 /* ================= 41) شاشة عرض المنتجات بالكاروسيل =================
    القوس كان 94vh والكارت اللي تحته بيقع تحت الشاشة. الارتفاع بقى من ArcView نفسه
    (الباقي من الشاشة بعد اللي فوقه)، والكارت والقوس اتظبطوا يحلوا في المساحة دي. */
-.spk .arc-card{top:24%}
+.spk .arc-card{top:var(--arc-top,24%)}
+.spk .arc-ghost{display:none}
 .spk .arc-buy{padding:9px 12px;gap:4px}
 .spk .arc-buy h3{font-size:14.5px;margin:0}
 .spk .arc-buy .ob-cnt{font-size:10.5px}
