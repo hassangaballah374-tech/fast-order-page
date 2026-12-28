@@ -37,11 +37,11 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
   const homeBrowse = chosenBrowse || (['store', 'grid'].includes(D.browse) ? D.browse : 'grid');
   /* الهيرو من شاشة التصميم: حجم (٪)، إخفاء خالص، لون الخط، ونوع الخط. أي واحدة فاضية = زي الثيم */
   const HB = cfg.brand || {};
-  const heroK = Math.max(50, Math.min(200, Number(HB.hero_scale) || 100)) / 100;
+  const heroPct = Math.max(50, Math.min(200, Number(HB.hero_scale) || 100));
   const heroInk = /^#[0-9a-fA-F]{6}$/.test(HB.hero_ink || '') ? HB.hero_ink : '';
   const heroFont = HB.hero_font ? `'${HB.hero_font}', var(--font-body)` : '';
   const heroTxt = {
-    ...(heroK !== 100 ? { zoom: heroK } : {}),
+    ...(heroPct !== 100 ? { zoom: heroPct / 100 } : {}),
     ...(heroInk ? { color: heroInk } : {}),
     ...(heroFont ? { fontFamily: heroFont } : {}),
   };
