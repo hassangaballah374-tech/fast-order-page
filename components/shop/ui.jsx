@@ -1,12 +1,14 @@
 'use client';
-import { useT } from '../I18n';
+import { useT, useLang } from '../I18n';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useShop } from './StoreContext';
 import { track } from './tracker';
 import { useFavs } from './favs';
 import { toggleTry, useTryIds } from './tryonBus';
-import { money, effectivePrice, priceRange, overridePrice, saleActive, safeUrl, youtubeId, swatchGroup, isHttpUrl } from '../../lib/storeKit';
+import { money, effectivePrice, priceRange, overridePrice, saleActive, safeUrl, youtubeId, swatchGroup, isHttpUrl, unitPrice, valueSoldOut, optionImage } from '../../lib/storeKit';
+import { sizeGroupOf } from '../../lib/sizeFinder';
+import Icon, { Glyph } from './Icons';
 
 const HEX = /^#[0-9a-fA-F]{3,8}$/;
 const lines = (v) => (Array.isArray(v) ? v : String(v || '').split('\n')).map((x) => String(x).trim()).filter(Boolean);
@@ -14,15 +16,23 @@ const lines = (v) => (Array.isArray(v) ? v : String(v || '').split('\n')).map((x
 export function Stars({ value = 5 }) {
   const tx = useT();
   const n = Math.max(0, Math.min(5, Math.round(Number(value) || 0)));
-  return <span className="stars" aria-label={tx('{1} من 5', [n])}>{'★'.repeat(n)}{'☆'.repeat(5 - n)}</span>;
+  return (
+    <span className="stars" aria-label={tx('{1} من 5', [n])}>
+      {[0, 1, 2, 3, 4].map((i) => <Icon key={i} name="star" size={13} className={i < n ? 'st-on' : 'st-off'} />)}
+    </span>
+  );
 }
 
 export const soldOut = (p) => p.track_stock && p.stock_quantity <= 0;
 
 export function ProductCard({ p }) {
   const tx = useT();
-  const { base, cur, slug, cfg } = useShop();
+  const { lang } = useLang();
+  const en = lang === 'en';
+  const { base, cur, slug, cfg, add } = useShop();
   const fav = useFavs(slug);
+  const [added, setAdded] = useState(false);
+  const isNew = !!(p.created_at && (Date.now() - new Date(p.created_at).getTime()) < 30 * 864e5);
   const tryOn = !!(cfg?.fitting?.enabled && cfg?.fitting?.ai?.enabled && (cfg?.fitting?.models || []).length);
   const tryIds = useTryIds(slug);
   const worn = tryIds.includes(String(p.id));
@@ -36,8 +46,64 @@ export function ProductCard({ p }) {
   const onSale = !rg.varies && saleActive(p) && p.compare_price > price;
   const off = onSale ? Math.round((1 - price / p.compare_price) * 100) : 0;
   const out = soldOut(p);
+  /* شبكة المقاسات: بتظهر بس لو المنتج له مجموعة مقاسات حقيقية، وكل الخيارات التانية متحددة،
+     وفيه مقاس واحد على الأقل متاح. مفيش لستة S-XXL جاهزة ومفيش اختراع. */
+  const groups = Array.isArray(p.variants) ? p.variants : [];
+  const sizeG = sizeGroupOf(p);
+  const sizeVals = sizeG && Array.isArray(sizeG.values) ? sizeG.values : [];
+  /* canComplete: كل مجموعة خيارات على المنتج إما هي المقاسات (والجريد بيتولاها)
+     أو مجموعة ألوان الكارت قادر يختارها من السواتش. لو فيه مجموعة ناقصة، الكارت
+     مش قادر يكوّن سطر طلب سليم، فالدائرة بتودّي لصفحة المنتج بدل ما تضيف ناقص. */
+  const canComplete = groups.every((g) => g === sizeG || (sg && g.name === sg.name && !!color));
+  const blocked = !out && !canComplete;
+  const showSize = !out && !!sizeG && sizeVals.length > 0 && canComplete;
+  const sizeDead = showSize && !sizeVals.some((v) => !valueSoldOut(sizeG, v));
+  const goProduct = blocked || sizeDead;
+  const [sheet, setSheet] = useState(false);
+  const [picked, setPicked] = useState('');
+  const [okSize, setOkSize] = useState('');
+  const [escOff, setEscOff] = useState(false);
+  const [hot, setHot] = useState(false);
+  useEffect(() => {
+    if (!okSize) return undefined;
+    const t = setTimeout(() => { setOkSize(''); setSheet(false); }, 2200);
+    return () => clearTimeout(t);
+  }, [okSize]);
+  useEffect(() => {
+    if (!sheet) return undefined;
+    const onDoc = (e) => { if (!(e.target && e.target.closest && e.target.closest('.pc-size'))) setSheet(false); };
+    document.addEventListener('pointerdown', onDoc, true);
+    return () => document.removeEventListener('pointerdown', onDoc, true);
+  }, [sheet]);
+  const pickSize = (v) => {
+    if (!sizeG || valueSoldOut(sizeG, v)) return;
+    const opts = { ...(sg && color ? { [sg.name]: color } : {}), [sizeG.name]: v };
+    const unit = unitPrice(p, opts);
+    const im = optionImage(p, opts) || front || '';
+    add({ product_id: p.id, title: p.title, image: im, price: unit, qty: 1, options: opts });
+    track('AddToCart', { value: unit, items: [{ id: p.id, title: p.title, price: unit, qty: 1 }] });
+    setPicked(v);
+    setOkSize(v);
+  };
+  const quickAdd = () => {
+    if (out) return;
+    if (showSize) { setSheet(true); setEscOff(false); return; }
+    const opts = { ...(sg && color ? { [sg.name]: color } : {}) };
+    const unit = unitPrice(p, opts);
+    const im = optionImage(p, opts) || front || '';
+    add({ product_id: p.id, title: p.title, image: im, price: unit, qty: 1, options: opts });
+    track('AddToCart', { value: unit, items: [{ id: p.id, title: p.title, price: unit, qty: 1 }] });
+    setAdded(true);
+    setTimeout(() => setAdded(false), 2500);
+  };
   return (
-    <div className="pc">
+    <div className={'pc' + (showSize ? ' has-size' : '') + (hot ? ' hot' : '') + (escOff ? ' esc-hide' : '')}
+      onKeyDown={(e) => { if (e.key === 'Escape') { setSheet(false); setEscOff(true); } }}
+      onMouseEnter={() => { if (showSize) setHot(true); }}
+      onMouseLeave={() => { setHot(false); setEscOff(false); }}
+      onFocus={() => { if (showSize) setHot(true); }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHot(false); }}>
+      <div className="pc-media">
       {canFlip ? (
         <div className={'pc-img pc-flip' + (flipped ? ' on' : '')} role="button" tabIndex={0} aria-pressed={flipped}
           aria-label={flipped ? tx('{1} - اضغط لعرض الوجه', [p.title]) : tx('{1} - اضغط لعرض الظهر', [p.title])}
@@ -51,6 +117,25 @@ export function ProductCard({ p }) {
           {front ? <img src={front} alt={p.title} loading="lazy" /> : null}
         </Link>
       )}
+      {isNew ? <span className="pc-bdg">{tx('جديد')}</span> : null}
+      {out ? null : goProduct ? (
+        <Link href={`${base}/p/${p.id}`} className="pc-add" aria-label={sizeDead ? tx('اختر المقاس') : tx('اختر الخيارات')} title={sizeDead ? tx('اختر المقاس') : tx('اختر الخيارات')}><svg className="pc-go-arw" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15" /><path d="m13 6 6 6-6 6" /></svg></Link>
+      ) : (
+        <button type="button" className={'pc-add' + (added ? ' ok' : '') + (sheet ? ' on' : '')} aria-label={showSize ? tx('اختر المقاس') : tx('أضف للسلة')} title={showSize ? tx('اختر المقاس') : tx('أضف للسلة')} aria-expanded={showSize ? sheet : undefined} onClick={quickAdd}><Icon name={added ? 'check' : 'cart'} size={17} /></button>
+      )}
+      {showSize ? (
+        <div className={'pc-size' + (sheet ? ' on' : '')} role="group" aria-label={sizeG.name}>
+          {okSize ? <div className="pc-ok" role="status"><Icon name="check" size={14} />{tx('أُضيف للسلة')} · {sizeG.name} {okSize}</div> : null}
+          <div className="pc-szs">{sizeVals.map((v) => {
+            const so = valueSoldOut(sizeG, v);
+            return (
+              <button type="button" key={v} className={'pc-sz' + (picked === v ? ' on' : '') + (so ? ' so' : '')} disabled={so} aria-pressed={picked === v}
+                aria-label={so ? `${sizeG.name} ${v} - ${tx('نفد')}` : `${sizeG.name} ${v}`} title={so ? tx('نفد') : undefined} onClick={() => pickSize(v)}>{v}</button>
+            );
+          })}</div>
+        </div>
+      ) : null}
+      </div>
       {sg ? (
         <div className="pc-sws" role="group" aria-label={sg.name}>
           {sg.values.filter((v) => isHttpUrl(sg.images[v])).slice(0, 6).map((v) => (
@@ -59,24 +144,69 @@ export function ProductCard({ p }) {
           ))}
         </div>
       ) : null}
-      <button type="button" className={'pc-fav' + (fav.has(p.id) ? ' on' : '')} aria-label={tx('المفضلة')} onClick={() => fav.toggle(p.id)}>{fav.has(p.id) ? '♥' : '♡'}</button>
+      <button type="button" className={'pc-fav' + (fav.has(p.id) ? ' on' : '')} aria-label={tx('المفضلة')} onClick={() => fav.toggle(p.id)}><Icon name={fav.has(p.id) ? 'heartFilled' : 'heart'} size={17} /></button>
       {tryOn && (p.images || [])[0] ? (
         <button type="button" className={'pc-hg' + (worn ? ' on' : '')} aria-pressed={worn} aria-label={worn ? tx('شيل من غرفة القياس') : tx('جرّبه على الموديل')} title={worn ? tx('شيل من الموديل') : tx('جرّبه على الموديل')}
           onClick={(e) => { const card = e.currentTarget.closest('.pc'); const im = card && card.querySelector('.pc-img img'); toggleTry({ id: p.id, title: p.title, img: p.images[0], rect: im ? im.getBoundingClientRect().toJSON() : null }); }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 8a2.5 2.5 0 1 0-2.5-2.5" /><path d="M12 8v2l9 6.2a1.3 1.3 0 0 1-.7 2.3H3.7a1.3 1.3 0 0 1-.7-2.3L12 10" /></svg>
         </button>
       ) : null}
-      {out ? <span className="bdg so">{tx('نفدت الكمية')}</span> : off > 0 ? <span className="bdg">{tx('خصم {1}%', [off])}</span> : null}
+      {out ? <span className="bdg so">{tx('نفدت الكمية')}</span> : null}
       <div className="pc-b">
         <Link href={`${base}/p/${p.id}`} className="pc-t">{p.title}</Link>
         {p.rating_count > 0 ? <div className="pc-r"><Stars value={p.rating_avg} /> <span className="mut num">{p.rating_avg} ({p.rating_count})</span></div> : null}
         <div className="pc-p">
           <b className="num">{rg.varies ? <small style={{ fontWeight: 600, marginInlineEnd: 4 }}>{tx('من')}</small> : null}{money(rg.min, cur)}</b>
           {onSale && <span className="old num">{money(p.compare_price, cur)}</span>}
+          {onSale && off > 0 ? <span className="pc-save num">{en ? `(${off}% off)` : tx('خصم {1}%', [off])}</span> : null}
         </div>
-        <Link href={`${base}/p/${p.id}`} className="b p sm blk">{out ? tx('التفاصيل') : tx('عرض التفاصيل')}</Link>
+        <Link href={`${base}/p/${p.id}`} className="b p sm blk">{out ? tx('التفاصيل') : tx('عرض التفاصيل')}<Icon name="chevronEnd" size={15} className="ic-rtl" /></Link>
       </div>
     </div>
+  );
+}
+
+/* الهيرو: صورة منتج واحدة وتكوين واحد بدل الكولاج، مع السعر والوسم والزرين */
+/* هيرو تايبوجرافي: عنوان واحد كبير في النص، مفيش صورة ولا زخرفة وراه */
+export function HeroType({ title, sub, cta, href }) {
+  if (!title) return null;
+  return (
+    <section className="hero3">
+      <h1>{title}</h1>
+      {sub ? <p>{sub}</p> : null}
+      {cta && href ? <a className="lnk" href={href}>{cta}</a> : null}
+    </section>
+  );
+}
+
+export function HeroBuy({ p, title, sub, img }) {
+  const tx = useT();
+  const { base, cur, add } = useShop();
+  const [done, setDone] = useState(false);
+  const price = effectivePrice(p);
+  const cmp = p.compare_price && Number(p.compare_price) > price ? Number(p.compare_price) : 0;
+  const out = !!(p.track_stock && Number(p.stock_quantity) <= 0);
+  const buy = () => {
+    if (out) return;
+    add({ product_id: p.id, title: p.title, image: (p.images || [])[0] || '', price, qty: 1, options: {} });
+    track('AddToCart', { value: price, items: [{ id: p.id, title: p.title, price, qty: 1 }] });
+    setDone(true);
+    setTimeout(() => setDone(false), 4000);
+  };
+  return (
+    <section className="hero2">
+      <div className="hero2-copy">
+        <span className="hero2-eyebrow">{title}</span>
+        <h1>{p.title}</h1>
+        {sub ? <p className="hero2-sub">{sub}</p> : null}
+        <div className="hero2-price"><b className="num">{money(price, cur)}</b>{cmp ? <span className="old num">{money(cmp, cur)}</span> : null}</div>
+        <div className="hero2-acts">
+          <Link href={`${base}/p/${p.id}`} className="b p">{tx('عرض التفاصيل')}</Link>
+          {out ? null : <button type="button" className="b" onClick={buy}>{done ? tx('تمت الإضافة للسلة') : tx('أضف للسلة')}</button>}
+        </div>
+      </div>
+      <div className="hero2-media">{img ? <img src={img} alt={title} /> : null}</div>
+    </section>
   );
 }
 
@@ -138,7 +268,7 @@ export function Blocks({ list }) {
               <div className="trust">
                 {lines(c.items).map((l, i) => {
                   const [ic, t, d] = l.split('|');
-                  return <div className="ti" key={i}><i>{ic}</i><span><b>{t}</b><small>{d}</small></span></div>;
+                  return <div className="ti" key={i}><span className="ti-ic"><Glyph glyph={ic} size={20} /></span><span><b>{t}</b><small>{d}</small></span></div>;
                 })}
               </div>
             </div>

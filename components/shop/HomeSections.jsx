@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
-import { ProductCard, Blocks, NewsletterForm, Stars } from './ui';
+import { ProductCard, Blocks, NewsletterForm, Stars, HeroType } from './ui';
+import Icon, { Glyph } from './Icons';
 import { safeUrl, HOME_SECTION_TYPES } from '../../lib/storeKit';
 import { orderByIds } from '../../lib/storeData';
 import BrowseView from './BrowseView';
@@ -16,18 +17,18 @@ const DEFAULT_TRUST = ['🚚|شحن سريع|لكل محافظات مصر', '�
 const lines = (v) => (Array.isArray(v) ? v : String(v || '').split('\n')).map((x) => String(x).trim()).filter(Boolean);
 
 function Head({ s }) {
-  const { T } = getT();
+  const { T, lang } = getT();
   if (!s.title && !s.subtitle) return null;
   return <div className="sh">{s.title ? <h2>{T(s.title)}</h2> : null}{s.subtitle ? <p>{T(s.subtitle)}</p> : null}</div>;
 }
 
-function Grid({ list }) {
-  return <div className="grid">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>;
+function Grid({ list, cols }) {
+  return <div className="grid" style={cols ? { '--cols': cols } : undefined}>{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>;
 }
 
 /* يعرض أقسام الصفحة الرئيسية بالترتيب الذي حدده التاجر */
 export default function HomeSections({ cfg, base, products, categories, reviews, blocks, bestIds }) {
-  const { T } = getT();
+  const { T, lang } = getT();
   const sections = (cfg.home.sections || []).filter((s) => s && s.enabled !== false && HOME_SECTION_TYPES[s.type]);
   const handled = new Set(sections.filter((s) => s.type === 'blocks').map((s) => s.placement || 'home_top'));
   const topBlocks = blocks.filter((b) => b.placement === 'home_top');
@@ -35,7 +36,7 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
   let anchored = false;
 
   if (!products.length && !sections.some((s) => s.type === 'hero')) {
-    return <div className="wrap empty"><div style={{ fontSize: 48 }}>🛍️</div><h2>{T('المنتجات قادمة قريباً')}</h2></div>;
+    return <div className="wrap empty"><Icon name="bag" size={44} /><h2>{T('المنتجات قادمة قريباً')}</h2></div>;
   }
 
   const byNew = [...products].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
@@ -49,6 +50,20 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
         if (s.type === 'hero') {
           const link = safeUrl(s.button_link) || '#products';
           const img = s.image || cfg.brand.banner;
+          /* التركيبة المرجعية: عنوان واحد كبير في النص، من غير صورة وراه ولا كروت.
+             بنستخدم سطر العنوان الفرعي (الجملة التسويقية) كعنوان، واسم المتجر لو مفيش سطر. */
+          /* النسخة الإنجليزية: للتاجر عنوان وسطر بالإنجليزي في محرر القسم، ولو سايبهم فاضيين بيظهر العربي */
+          const headEn = lang === 'en' ? String(s.title_en || '').trim() : '';
+          const subEn = lang === 'en' ? String(s.subtitle_en || '').trim() : '';
+          const head = headEn || (s.subtitle ? T(s.subtitle) : '') || T(s.title) || '';
+          const sub = subEn;
+          if (head) {
+            return (
+              <div className="wrap" key={key}>
+                <HeroType title={head} sub={sub} cta={s.button_text ? T(s.button_text) : ''} href={link} />
+              </div>
+            );
+          }
           return (
             <div className="wrap" key={key}>
               <div className={'hero' + (img ? ' img' : '')} style={img ? { backgroundImage: `url(${img})` } : undefined}>
@@ -91,23 +106,32 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
             <section className="wrap sec" key={key}>
               <Head s={s} />
               <div className="trust">
-                {(items.length ? items : DEFAULT_TRUST).map((l, i) => { const [ic, t0, d0] = l.split('|'); const t = items.length ? t0 : T(t0); const d = items.length ? d0 : T(d0); return <div className="ti" key={i}><i>{ic}</i><span><b>{t}</b><small>{d}</small></span></div>; })}
+                {(items.length ? items : DEFAULT_TRUST).map((l, i) => { const [ic, t0, d0] = l.split('|'); const t = items.length ? t0 : T(t0); const d = items.length ? d0 : T(d0); return <div className="ti" key={i}><span className="ti-ic"><Glyph glyph={ic} size={20} /></span><span><b>{t}</b><small>{d}</small></span></div>; })}
               </div>
             </section>
           );
         }
         if (s.type === 'categories') {
           if (!categories.length) return null;
+          /* الأقسام اللي ليها صورة أو منتجات بس — والباقي مايحجزش مكان فاضي في الشبكة */
+          const shown = categories.filter((c) => c.image || products.some((x) => String(x.category_id || '') === String(c.id)));
+          if (!shown.length) return null;
           return (
             <section className="wrap sec" key={key}>
               <Head s={s} />
-              <div className="cats">
-                {categories.map((c) => (
-                  <Link key={c.id} href={`${base}/products?cat=${c.id}`} className="cat">
-                    {c.image ? <img src={c.image} alt={c.name} loading="lazy" /> : <div className="ph">🏷️</div>}
-                    {c.name}
-                  </Link>
-                ))}
+              <div className="cats" style={{ '--cn': Math.min(4, shown.length) }}>
+                {shown.map((c) => {
+                  const inCat = products.filter((x) => String(x.category_id || '') === String(c.id));
+                  const shot = c.image || (inCat.find((x) => (x.images || [])[0]) || { images: [] }).images[0] || '';
+                  return (
+                    <Link key={c.id} href={`${base}/products?cat=${c.id}`} className="cat">
+                      <div className="cat-im">
+                        {shot ? <img src={shot} alt={c.name} loading="lazy" /> : <div className="ph"><Icon name="tag" size={26} /></div>}
+                      </div>
+                      <span className="cat-nm"><b>{c.name}</b>{inCat.length ? <small className="num">{inCat.length} {T(inCat.length === 1 ? 'منتج' : 'منتجات')}</small> : null}</span>
+                    </Link>
+                  );
+                })}
               </div>
             </section>
           );
@@ -124,7 +148,7 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
           return (
             <section className="sec" key={key} id={id}>
               <div className="wrap"><Head s={s} /></div>
-              {id ? <BrowseView style={pickStyle(cfg, '', '')} list={list} /> : <div className="wrap"><Grid list={list} /></div>}
+              {id ? <BrowseView style={pickStyle(cfg, '', '')} list={list} /> : <div className="wrap"><Grid list={list} cols={Math.max(2, Math.min(list.length, 4))} /></div>}
               <div className="wrap center" style={{ marginTop: 18 }}><Link href={`${base}/products`} className="more">{T('عرض كل المنتجات ←')}</Link></div>
             </section>
           );

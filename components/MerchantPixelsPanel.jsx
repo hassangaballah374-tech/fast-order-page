@@ -49,7 +49,7 @@ const CSS = `
 .px-tog.on i{inset-inline-start:23px}
 .px-mut{font-size:11.5px;opacity:.65}
 .px-t{font-weight:800;font-size:13px}
-.px-mono{font-family:Inter,ui-monospace,monospace}
+.px-mono{font-family:'IBM Plex Sans',ui-monospace,monospace}
 .px-cust{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;font-size:12px;border:1px solid color-mix(in srgb,currentColor 16%,transparent)}
 `;
 

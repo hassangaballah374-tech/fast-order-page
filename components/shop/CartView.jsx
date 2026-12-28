@@ -7,6 +7,7 @@ import { track } from './tracker';
 import Checkout from './Checkout'; 
 import { Blocks, soldOut } from './ui';
 import { money, effectivePrice } from '../../lib/storeKit';
+import Icon from './Icons';
 
 export default function CartView({ catalog = [], blocks = [] }) {
   const tx = useT();
@@ -29,7 +30,7 @@ export default function CartView({ catalog = [], blocks = [] }) {
   if (!cart.length) {
     return (
       <div className="wrap empty">
-        <div style={{ fontSize: 56 }}>🛒</div>
+        <div className="mc-empty-ic"><Icon name="cart" size={56} /></div>
         <h2>{tx('سلتك فارغة')}</h2>
         <p className="mut" style={{ margin: '8px 0 16px' }}>{tx('ابدأ بإضافة منتجات من المتجر')}</p>
         <Link className="b p" href={`${base}/products`}>{tx('تصفح المنتجات')}</Link>
@@ -46,7 +47,10 @@ export default function CartView({ catalog = [], blocks = [] }) {
   return (
     <div className="wrap">
       <Blocks list={blocks.filter((b) => b.placement === 'checkout_top')} />
-      <div className="sh" style={{ marginTop: 22 }}><h2>{tx('سلة المشتريات')}</h2></div>
+      <div className="cart-hd">
+        <h2>{tx('سلة المشتريات')}</h2>
+        <p className="mut num">{tx('{1} قطعة', [cart.reduce((s, i) => s + (Number(i.qty) || 0), 0)])} · {money(cart.reduce((s, i) => s + i.price * i.qty, 0), cur)}</p>
+      </div>
       <div className="cl">
         <div>
           {cart.map((i) => (
@@ -72,7 +76,7 @@ export default function CartView({ catalog = [], blocks = [] }) {
             <label className="bump">
               <input type="checkbox" checked={!!activeBump} onChange={(e) => setBump(e.target.checked ? { product_id: bumpProd.id } : null)} />
               {bumpProd.images[0] ? <img src={bumpProd.images[0]} alt="" /> : null}
-              <span><b>{host.upsell.text || tx('أضف {1} بخصم {2}%', [bumpProd.title, bumpPct])}</b><small>{bumpProd.title} · <span className="num">{money(Math.round(effectivePrice(bumpProd) * (1 - bumpPct / 100)), cur)}</span></small></span>
+              <span><b>{host.upsell.text || (bumpPct > 0 ? tx('أضف {1} بخصم {2}%', [bumpProd.title, bumpPct]) : tx('أضف {1}', [bumpProd.title]))}</b><small>{bumpProd.title} · <span className="num">{money(Math.round(effectivePrice(bumpProd) * (1 - bumpPct / 100)), cur)}</span></small></span>
             </label>
           )}
 

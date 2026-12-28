@@ -1,53 +1,85 @@
 'use client';
 import { useT } from '../I18n';
 import React, { useEffect, useState } from 'react';
-import { geometry, geometryBody, bodyFor, layout, shade, GROUND } from '../../lib/mannequin';
+import { geometry, geometryBody, bodyFor, layout, shade, GROUND, garmentClip } from '../../lib/mannequin';
 
 /* مانيكان بدون وجه بيتغيّر جسمه حسب المقاس، والقطع بتتركّب عليه (مع ظل وحجم) كأنها لابساها */
 
 function useAspect(src) {
-  const [a, setA] = useState(0);
+  const [info, setInfo] = useState({ a: 0, trim: null });
   useEffect(() => {
     let ok = true;
     if (!src) return undefined;
     const im = new Image();
-    im.onload = () => { if (ok && im.naturalHeight) setA(im.naturalWidth / im.naturalHeight); };
+    im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      if (!ok || !im.naturalHeight) return;
+      const a = im.naturalWidth / im.naturalHeight;
+      let trim = null;
+      try {
+        const N = 96; const c = document.createElement('canvas'); c.width = N; c.height = N;
+        const x = c.getContext('2d'); x.drawImage(im, 0, 0, N, N);
+        const d = x.getImageData(0, 0, N, N).data;
+        let x0 = N; let y0 = N; let x1 = -1; let y1 = -1;
+        for (let yy = 0; yy < N; yy += 1) {
+          for (let xx = 0; xx < N; xx += 1) {
+            if (d[(yy * N + xx) * 4 + 3] > 12) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+          }
+        }
+        if (x1 > x0 && y1 > y0) trim = { x: x0 / N, y: y0 / N, w: (x1 - x0 + 1) / N, h: (y1 - y0 + 1) / N };
+      } catch (e) { trim = null; }
+      setInfo({ a, trim });
+    };
+    im.onerror = () => { if (ok) setInfo({ a: 0, trim: null }); };
     im.src = src;
     return () => { ok = false; };
   }, [src]);
-  return a;
+  return info;
+}
+
+function fitImage(b, trim, aspect) {
+  if (!trim || !aspect) return { x: b.x, y: b.y, w: b.w, h: b.h };
+  const ca = (trim.w * aspect) / trim.h;
+  const ba = b.w / b.h;
+  const cw = ca > ba ? b.w : b.h * ca;
+  const ch = ca > ba ? b.w / ca : b.h;
+  const cx0 = b.x + (b.w - cw) / 2; const cy0 = b.y + (b.h - ch) / 2;
+  const W = cw / trim.w; const H = ch / trim.h;
+  return { x: cx0 - trim.x * W, y: cy0 - trim.y * H, w: W, h: H };
 }
 
 function Garment({ src, slot, g, id }) {
-  const aspect = useAspect(src);
+  const { a: aspect, trim } = useAspect(src);
   if (!aspect) return null;
-  const b = layout(slot, g, aspect);
-  const mid = `gm-${id}`;
+  const cid = `gc-${id}`; const mid = `gm-${id}`;
+  const { paths, box } = garmentClip(slot, g);
+  const b = fitImage(box, trim, aspect);
   return (
     <g>
       <defs>
-        <mask id={mid} maskUnits="userSpaceOnUse" x={b.x} y={b.y} width={b.w} height={b.h} style={{ maskType: 'alpha' }}>
+        <clipPath id={cid} clipPathUnits="userSpaceOnUse">{paths.map((d, i) => <path key={i} d={d} />)}</clipPath>
+        <mask id={mid} maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="900" style={{ maskType: 'alpha' }}>
           <image href={src} x={b.x} y={b.y} width={b.w} height={b.h} preserveAspectRatio="none" />
         </mask>
         <linearGradient id={`${mid}-s`} x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="#000" stopOpacity=".34" />
-          <stop offset=".18" stopColor="#000" stopOpacity=".07" />
-          <stop offset=".5" stopColor="#fff" stopOpacity=".07" />
-          <stop offset=".82" stopColor="#000" stopOpacity=".07" />
-          <stop offset="1" stopColor="#000" stopOpacity=".34" />
+          <stop offset="0" stopColor="#000" stopOpacity=".38" />
+          <stop offset=".16" stopColor="#000" stopOpacity=".1" />
+          <stop offset=".48" stopColor="#fff" stopOpacity=".1" />
+          <stop offset=".84" stopColor="#000" stopOpacity=".08" />
+          <stop offset="1" stopColor="#000" stopOpacity=".4" />
         </linearGradient>
         <linearGradient id={`${mid}-v`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#000" stopOpacity=".16" />
-          <stop offset=".12" stopColor="#000" stopOpacity="0" />
-          <stop offset=".88" stopColor="#000" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity=".14" />
+          <stop offset="0" stopColor="#000" stopOpacity=".2" />
+          <stop offset=".14" stopColor="#000" stopOpacity="0" />
+          <stop offset=".86" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity=".18" />
         </linearGradient>
-        <filter id={`${mid}-d`} x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#000" floodOpacity=".28" /></filter>
+        <filter id={`${mid}-h`} x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="7" /></filter>
       </defs>
-      <image href={src} x={b.x} y={b.y} width={b.w} height={b.h} preserveAspectRatio="none" filter={`url(#${mid}-d)`} />
-      <g mask={`url(#${mid})`}>
-        <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={`url(#${mid}-s)`} style={{ mixBlendMode: 'multiply' }} />
-        <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={`url(#${mid}-v)`} />
+      <g clipPath={`url(#${cid})`}>
+        <image href={src} x={b.x} y={b.y} width={b.w} height={b.h} preserveAspectRatio="none" mask={`url(#${mid})`} />
+        <rect x="0" y="0" width="400" height="900" fill={`url(#${mid}-s)`} mask={`url(#${mid})`} style={{ mixBlendMode: 'multiply' }} />
+        <rect x="0" y="0" width="400" height="900" fill={`url(#${mid}-v)`} mask={`url(#${mid})`} />
       </g>
     </g>
   );
@@ -91,9 +123,9 @@ export default function Mannequin({ size = 2, body = null, garmentSize = null, t
     const W = [cx + s * (g.hip + g.arm * 0.7 + 8), Y(480)];
     return (
       <g>
-        <path d={`M ${S[0]} ${S[1]} Q ${E[0]} ${E[1] - 20} ${E[0]} ${E[1]}`} stroke={tone} strokeWidth={g.arm} strokeLinecap="round" fill="none" />
-        <path d={`M ${E[0]} ${E[1]} Q ${E[0] + s * 4} ${E[1] + 60} ${W[0]} ${W[1]}`} stroke={tone} strokeWidth={g.arm * 0.78} strokeLinecap="round" fill="none" />
-        <ellipse cx={W[0] + s * 2} cy={W[1] + 22} rx={g.arm * 0.38} ry={g.arm * 0.62} fill={tone} />
+        <path d={`M ${S[0]} ${S[1]} Q ${E[0]} ${E[1] - 20} ${E[0]} ${E[1]}`} stroke="url(#mn-sk)" strokeWidth={g.arm} strokeLinecap="round" fill="none" />
+        <path d={`M ${E[0]} ${E[1]} Q ${E[0] + s * 4} ${E[1] + 60} ${W[0]} ${W[1]}`} stroke="url(#mn-sk)" strokeWidth={g.arm * 0.78} strokeLinecap="round" fill="none" />
+        <ellipse cx={W[0] + s * 2} cy={W[1] + 22} rx={g.arm * 0.38} ry={g.arm * 0.62} fill="url(#mn-sk)" />
       </g>
     );
   };
@@ -102,7 +134,7 @@ export default function Mannequin({ size = 2, body = null, garmentSize = null, t
   return (
     <svg className="fr-man" viewBox="0 0 400 900" role="img" aria-label={tx('الموديل')} preserveAspectRatio="xMidYMax meet">
       <defs>
-        <linearGradient id="mn-sk" x1="0" x2="1" y1="0" y2="0">
+        <linearGradient id="mn-sk" gradientUnits="userSpaceOnUse" x1="0" x2="400" y1="0" y2="0">
           <stop offset="0" stopColor={darker} /><stop offset=".28" stopColor={tone} /><stop offset=".6" stopColor={tone} /><stop offset="1" stopColor={dark} />
         </linearGradient>
         <radialGradient id="mn-bl" cx="50%" cy="40%" r="60%"><stop offset="0" stopColor="#fff" stopOpacity=".22" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
@@ -112,7 +144,7 @@ export default function Mannequin({ size = 2, body = null, garmentSize = null, t
       {[-1, 1].map((s) => <g key={s}><path d={leg(s)} fill="url(#mn-sk)" />{foot(s)}</g>)}
       {[-1, 1].map((s) => <g key={`a${s}`}>{arm(s)}</g>)}
       <path d={torso} fill="url(#mn-sk)" />
-      <path d={`M ${L(g.neck)} ${Y(108)} L ${L(g.neck)} ${Y(152)} Q ${cx} ${Y(166)} ${R(g.neck)} ${Y(152)} L ${R(g.neck)} ${Y(108)} Z`} fill={dark} />
+      <path d={`M ${L(g.neck)} ${Y(108)} L ${L(g.neck)} ${Y(152)} Q ${cx} ${Y(166)} ${R(g.neck)} ${Y(152)} L ${R(g.neck)} ${Y(108)} Z`} fill="url(#mn-sk)" />
       <ellipse cx={cx} cy={Y(70)} rx={g.headRx} ry={g.headRy * g.hs} fill="url(#mn-sk)" />
       {g.stomach > 0.05 && <ellipse cx={cx} cy={Y(338)} rx={g.waist * 0.78} ry={34 * g.hs} fill="url(#mn-bl)" />}
       {bySlot.map((w) => <Garment key={w.id} id={String(w.id).replace(/[^a-z0-9]/gi, '')} src={w.image} slot={w.slot} g={gx} />)}

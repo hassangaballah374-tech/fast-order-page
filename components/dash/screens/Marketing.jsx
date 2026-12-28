@@ -531,12 +531,12 @@ export function ScarcityScreen() {
       section="scarcity" title={tx('عدّاد الندرة')} desc={tx('يظهر «باقي X قطع» عندما يقل المخزون الفعلي للمنتج عن الحد. يعمل فقط للمنتجات التي فعّلت لها تتبع المخزون.')}
       fields={[
         { k: 'enabled', l: tx('التفعيل'), type: 'toggle', text: tx('إظهار عدّاد المخزون المتبقي') },
-        { k: 'threshold', l: tx('يظهر عندما يتبقى أقل من'), type: 'number', min: 1, max: 100 },
+        { k: 'threshold', l: tx('يظهر عندما يتبقى أقل من'), type: 'number', min: 1, max: 100, hint: tx('سيبه فاضي والسطر مش هيظهر خالص — مفيش رقم افتراضي') },
         { k: 'text', l: tx('النص'), full: true, hint: tx('استخدم {n} لعدد القطع المتبقية') },
       ]}
       validate={(d) => (d.enabled && !String(d.text || '').includes('{n}') ? tx('النص لازم يحتوي على {n}') : '')}
       preview={(d) => (
-        <div className="pv"><b>{tx('معاينة')}</b><Badge c="#dc2626">🔥 {fillTemplate(d.text, { n: Math.max(1, (Number(d.threshold) || 5) - 1) })}</Badge></div>
+        <div className="pv"><b>{tx('معاينة')}</b>{Number(d.threshold) > 0 ? <Badge c="#dc2626">🔥 {fillTemplate(d.text, { n: Math.max(1, Number(d.threshold) - 1) })}</Badge> : <span className="mut">{tx('مفيش حد — السطر مش بيظهر')}</span>}</div>
       )}
     />
   );

@@ -1,5 +1,6 @@
 'use client';
 import { useT } from '../I18n';
+import { numVal } from '../../lib/siteNumbers';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 const Ctx = createContext(null);
@@ -35,6 +36,8 @@ export function StoreProvider({ slug, name, cfg, pages, categories, zones, live 
   const base = `/shop/${slug}`;
   const ckey = `spike_cart_${slug}`;
   const bkey = `spike_bump_${slug}`;
+  /* أقصى كمية للسطر: رقم التاجر، بسقف 99، ولو الخانة فاضية 50 */
+  const cap = Math.min(99, Math.max(1, numVal(cfg, 'qty_max') || 50));
   const [cart, setCartState] = useState([]);
   const [bump, setBumpState] = useState(null);
   const [ready, setReady] = useState(false);
@@ -60,16 +63,16 @@ export function StoreProvider({ slug, name, cfg, pages, categories, zones, live 
     const list = read(ckey, []);
     const key = lineKey(item.product_id, item.options);
     const i = list.findIndex((x) => x.key === key);
-    const qty = Math.max(1, Math.min(50, parseInt(item.qty, 10) || 1));
-    if (i >= 0) list[i] = { ...list[i], qty: Math.min(50, list[i].qty + qty), price: item.price };
+    const qty = Math.max(1, Math.min(cap, parseInt(item.qty, 10) || 1));
+    if (i >= 0) list[i] = { ...list[i], qty: Math.min(cap, list[i].qty + qty), price: item.price };
     else list.push({ key, product_id: String(item.product_id), title: item.title, image: item.image || '', price: Number(item.price) || 0, qty, options: item.options || {} });
     commit(list);
-  }, [ckey, commit]);
+  }, [ckey, commit, cap]);
 
   const setQty = useCallback((key, qty) => {
-    const q = Math.max(1, Math.min(50, parseInt(qty, 10) || 1));
+    const q = Math.max(1, Math.min(cap, parseInt(qty, 10) || 1));
     commit(read(ckey, []).map((x) => (x.key === key ? { ...x, qty: q } : x)));
-  }, [ckey, commit]);
+  }, [ckey, commit, cap]);
 
   const remove = useCallback((key) => commit(read(ckey, []).filter((x) => x.key !== key)), [ckey, commit]);
   const clear = useCallback(() => { commit([]); setBumpState(null); write(bkey, null); }, [commit, bkey]);

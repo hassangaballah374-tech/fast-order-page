@@ -1,5 +1,6 @@
 'use client';
 import { useT } from '../I18n';
+import Icon from './Icons';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useShop, hit } from './StoreContext';
@@ -7,7 +8,7 @@ import { track } from './tracker';
 import { soldOut } from './ui';
 import { flyToCart } from './fly';
 import SizeHelp from './SizeFinder';
-import { chartFor, isSizeGroup, recommend, matchValue, chartFromTemplate } from '../../lib/sizeFinder';
+import { chartFor, isSizeGroup, recommend, matchValue } from '../../lib/sizeFinder';
 import { money, effectivePrice, unitPrice } from '../../lib/storeKit';
 import { SLOTS } from '../../lib/fitting';
 import Mannequin from './Mannequin';
@@ -100,7 +101,13 @@ export default function FittingRoom({ data }) {
   const touch = (p) => setBodyC((c) => ({ ...(c || bodyFor(msz)), ...p }));
   const toggleZone = (k) => { if (!bodyC) setBodyC(bodyFor(msz)); setZones((z) => (k === 'none' ? { chest: false, stomach: false, hips: false } : { ...z, [k]: !z[k] })); };
   const resetBody = () => { setBodyC(null); setZones({ chest: false, stomach: false, hips: false }); setFitPref(0); };
-  const recChart = useMemo(() => { for (const p of wornP) { const c = chartFor(cfg.sizing, p); if (c && c.kind !== 'shoes') return c; } return chartFromTemplate('men_top'); }, [wornP, cfg.sizing]);
+  /* نفس الجدول اللي صفحة المنتج بتقرأه: المنتج الملبوس، وإلا الجدول الافتراضي للمتجر.
+     القالب الجاهز (men_top) كان بيخلي الغرفة تختلف عن صفحة المنتج لنفس الجسم. */
+  const recChart = useMemo(() => {
+    for (const p of wornP) { const c = chartFor(cfg.sizing, p); if (c && c.kind !== 'shoes') return c; }
+    const sz = cfg.sizing || {};
+    return (sz.charts || []).find((c) => c.id === sz.default_chart && c.kind !== 'shoes') || null;
+  }, [wornP, cfg.sizing]);
   const rec = useMemo(() => recommend(recChart, { h: bd.h, w: bd.w, chest: zones.chest ? 1 : 0, stomach: zones.stomach ? 1 : 0, hips: zones.hips ? 1 : 0, fit: fitPref }), [recChart, bd.h, bd.w, zones, fitPref]);
   const applyRec = () => {
     if (!rec) return;
@@ -132,12 +139,12 @@ export default function FittingRoom({ data }) {
   const tabs = (builtin ? 1 : 0) + models.length;
   return (
     <div className="fr">
-      <div className="lk-top"><h2>{title}</h2><button type="button" className="lk-cart" data-fly-target="1" onClick={openCart} aria-label={tx('السلة')}>🛒 <span className="num">{count}</span></button></div>
+      <div className="lk-top"><h2>{title}</h2><button type="button" className="lk-cart" data-fly-target="1" onClick={openCart} aria-label={tx('السلة')}><Icon name="cart" size={18} /> <span className="num">{count}</span></button></div>
       <div className="fr-grid">
         <div className="fr-stage">
           {tabs > 1 && (
             <div className="fr-models" role="tablist" aria-label={tx('الموديل')}>
-              {builtin && <button type="button" role="tab" aria-selected={mi < 0} className={'fr-mtab' + (mi < 0 ? ' on' : '')} onClick={() => setMi(-1)}>👤<small>{tx('مانيكان')}</small></button>}
+              {builtin && <button type="button" role="tab" aria-selected={mi < 0} className={'fr-mtab' + (mi < 0 ? ' on' : '')} onClick={() => setMi(-1)}><Icon name="shirt" size={18} /><small>{tx('مانيكان')}</small></button>}
               {models.map((m, i) => <button key={m.id} type="button" role="tab" aria-selected={i === mi} className={i === mi ? 'on' : ''} onClick={() => setMi(i)}><img src={m.image} alt={m.name} /></button>)}
             </div>
           )}
@@ -194,9 +201,9 @@ export default function FittingRoom({ data }) {
               <div className="lk-ft">
                 <div className="lk-tot"><span>{tx('الإجمالي')}</span><b className="num">{money(total, cur)}</b></div>
                 <button type="button" className={'lk-all' + (done ? ' ok' : '')} disabled={!!missing || !buyable.length} onClick={addAll}>
-                  {missing ? tx('اختر {1} لـ «{2}»', [missing.g.name, missing.p.title]) : done ? tx('تمت الإضافة ✓') : tx('🛍️ أضف كل اللي لبسته للسلة')}
+                  {missing ? tx('اختر {1} لـ «{2}»', [missing.g.name, missing.p.title]) : done ? tx('تمت الإضافة ✓') : <><Icon name="bag" size={17} /> {tx('أضف كل اللي لبسته للسلة')}</>}
                 </button>
-                {done ? <div className="ob-added" role="status"><span>{tx('✓ تمت إضافة {1} للسلة', [done])}</span><button type="button" onClick={openCart}>{tx('عرض السلة ←')}</button></div> : null}
+                {done || count > 0 ? <div className="ob-added" role="status">{done ? <span>{tx('✓ تمت إضافة {1} للسلة', [done])}</span> : null}{count > 0 ? <button type="button" onClick={openCart}>{tx('عرض السلة ←')}</button> : null}</div> : null}
               </div>
             </div>
           )}

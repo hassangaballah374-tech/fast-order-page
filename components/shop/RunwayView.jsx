@@ -141,7 +141,7 @@ export default function RunwayView({ list = [] }) {
         <div className="rw-bd">
           <div className="rw-bt"><span>{tx('كمّل الإطلالة')}</span><b className="num">{money(total, cart.cur)}</b></div>
           <button type="button" className="rw-all" disabled={!buyable.length} onClick={addAll}>{tx('أضف الإطلالة كاملة للسلة')}</button>
-          {done ? <div className="rw-ok" role="status">{done} {done.includes('✓') ? <button type="button" onClick={cart.openCart}>{tx('عرض السلة ←')}</button> : null}</div> : null}
+          {done || cart.count > 0 ? <div className="rw-ok" role="status">{done} {cart.count > 0 ? <button type="button" onClick={cart.openCart}>{tx('عرض السلة ←')}</button> : null}</div> : null}
         </div>
       </aside>
       {focus && <FocusSheet list={items} idx={idx} onGo={(i) => to(Math.max(0, Math.min(n - 1, i)))} onClose={() => setFocus(false)} cart={cart} />}

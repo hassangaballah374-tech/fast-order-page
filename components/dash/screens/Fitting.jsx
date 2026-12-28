@@ -36,6 +36,12 @@ export function FittingScreen() {
     })();
     return () => { ok = false; };
   }, [uid]);
+  /* لو السيرفر بيقول إن المفتاح محفوظ فعلاً، نشيل رسالة "شكل المفتاح غير صحيح" اللي ممكن تكون فاضلة من محاولة قديمة */
+  useEffect(() => {
+    if (!ai.has) return;
+    setAi((a) => (a.msg && a.msg.indexOf('شكل المفتاح غير صحيح') >= 0 ? { ...a, msg: '' } : a));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ai.has]);
   const saveAi = async () => {
     setAi((a) => ({ ...a, busy: true, msg: '' }));
     try {
