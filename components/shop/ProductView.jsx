@@ -94,7 +94,6 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   /* ثيم «أدوات مطبخ» (shop.com): ترتيب صفحة المنتج مختلف، وكل التغييرات مشروطة بيه */
   const kitchen = cfg.themeLayout === 'shopcom';
   /* المخزون الباقي للعرض: مخزون الخيار المختار لو اتحدد، وإلا مخزون المنتج */
-  const leftStock = p.track_stock ? (oav !== null ? oav : Number(p.stock_quantity)) : null;
   const shareIt = async () => {
     try {
       const url = typeof window !== 'undefined' ? window.location.href : '';
@@ -110,6 +109,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   /* مخزون الاختيار الحالي نفسه: لو القيمة أو التركيبة اللي اختارها العميل خلصت، الصفحة تقول كده
      وتقفل الشراء، بدل ما تعرض رقم خيار تاني */
   const selGone = oav !== null && oav <= 0;
+  const leftStock = p.track_stock ? (oav !== null ? oav : Number(p.stock_quantity)) : null;
   const maxQty = Math.max(1, Math.min(50, p.track_stock ? p.stock_quantity : 50, oav === null ? 50 : oav));
   const groups = p.variants || [];
   const sizeChart = chartFor(cfg.sizing, p);
