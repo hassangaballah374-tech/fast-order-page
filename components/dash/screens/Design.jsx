@@ -168,6 +168,10 @@ export function ThemesScreen() {
         { k: 'announcement', l: tx('شريط إعلان أعلى المتجر'), ph: tx('شحن مجاني فوق 500 جنيه 🚚'), full: true },
         { k: 'announcement_link', l: tx('رابط الإعلان (اختياري)'), type: 'ltr' },
         { k: 'ann_color', l: tx('لون شريط الإعلان (اتركه فارغاً للون الثيم)'), type: 'color' },
+        { k: 'hero_scale', l: tx('حجم عنوان الهيرو (٪ — 100 زي ما هو)'), type: 'number', min: 50, max: 200, ph: '100' },
+        { k: 'hero_hide', l: tx('الهيرو'), type: 'select', options: [['', tx('ظاهر')], ['hide', tx('مخفي خالص')]] },
+        { k: 'hero_ink', l: tx('لون خط الهيرو (اتركه فارغاً للون الثيم)'), type: 'color' },
+        { k: 'hero_font', l: tx('خط الهيرو'), type: 'select', options: [['', tx('زي الثيم')], ...FONTS] },
       ]}
       validate={(d) => (d.announcement_link && !safeUrl(d.announcement_link) ? tx('رابط الإعلان لازم يبدأ بـ https:// أو /') : '')}
     >

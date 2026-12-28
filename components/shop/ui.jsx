@@ -168,12 +168,14 @@ export function ProductCard({ p }) {
 
 /* الهيرو: صورة منتج واحدة وتكوين واحد بدل الكولاج، مع السعر والوسم والزرين */
 /* هيرو تايبوجرافي: عنوان واحد كبير في النص، مفيش صورة ولا زخرفة وراه */
-export function HeroType({ title, sub, cta, href }) {
+export function HeroType({ title, sub, cta, href, txt }) {
   if (!title) return null;
+  /* txt: تحكم التاجر في الهيرو من شاشة التصميم (حجم/لون/خط) — ستايل مباشر عشان يغلب أي ثيم */
+  const s = txt || {};
   return (
     <section className="hero3">
-      <h1>{title}</h1>
-      {sub ? <p>{sub}</p> : null}
+      <h1 style={s}>{title}</h1>
+      {sub ? <p style={s}>{sub}</p> : null}
       {cta && href ? <a className="lnk" href={href}>{cta}</a> : null}
     </section>
   );

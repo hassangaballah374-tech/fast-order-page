@@ -35,6 +35,17 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
   const D = designFor(cfg.brand.theme);
   const chosenBrowse = (cfg.browse && cfg.browse.style) || '';
   const homeBrowse = chosenBrowse || (['store', 'grid'].includes(D.browse) ? D.browse : 'grid');
+  /* الهيرو من شاشة التصميم: حجم (٪)، إخفاء خالص، لون الخط، ونوع الخط. أي واحدة فاضية = زي الثيم */
+  const HB = cfg.brand || {};
+  const heroK = Math.max(50, Math.min(200, Number(HB.hero_scale) || 100)) / 100;
+  const heroInk = /^#[0-9a-fA-F]{6}$/.test(HB.hero_ink || '') ? HB.hero_ink : '';
+  const heroFont = HB.hero_font ? `'${HB.hero_font}', var(--font-body)` : '';
+  const heroTxt = {
+    ...(heroK !== 100 ? { zoom: heroK } : {}),
+    ...(heroInk ? { color: heroInk } : {}),
+    ...(heroFont ? { fontFamily: heroFont } : {}),
+  };
+  const heroOff = HB.hero_hide === 'hide';
   const handled = new Set(sections.filter((s) => s.type === 'blocks').map((s) => s.placement || 'home_top'));
   const topBlocks = blocks.filter((b) => b.placement === 'home_top');
   const bottomBlocks = blocks.filter((b) => b.placement === 'home_bottom');
@@ -53,6 +64,7 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
         const lim = Math.max(2, Math.min(24, Number(s.limit) || 8));
         const key = s.id || s.type;
         if (s.type === 'hero') {
+          if (heroOff) return null;
           const link = safeUrl(s.button_link) || '#products';
           const img = s.image || cfg.brand.banner;
           /* التركيبة المرجعية: عنوان واحد كبير في النص، من غير صورة وراه ولا كروت.
@@ -65,7 +77,7 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
           if (head) {
             return (
               <div className="wrap" key={key}>
-                <HeroType title={head} sub={sub} cta={s.button_text ? T(s.button_text) : ''} href={link} />
+                <HeroType title={head} sub={sub} cta={s.button_text ? T(s.button_text) : ''} href={link} txt={heroTxt} />
               </div>
             );
           }
@@ -73,8 +85,8 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
             <div className="wrap" key={key}>
               <div className={'hero' + (img ? ' img' : '')} style={img ? { backgroundImage: `url(${img})` } : undefined}>
                 <div className="hero-in">
-                  <h1>{T(s.title)}</h1>
-                  {s.subtitle ? <p>{T(s.subtitle)}</p> : null}
+                  <h1 style={heroTxt}>{T(s.title)}</h1>
+                  {s.subtitle ? <p style={heroTxt}>{T(s.subtitle)}</p> : null}
                   {s.button_text ? <a className="b" href={link}>{T(s.button_text)}</a> : null}
                 </div>
               </div>
