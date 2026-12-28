@@ -74,7 +74,7 @@ export const NK_CSS = `
 .spk[data-ob][data-ds] .pc-img img{object-fit:cover;padding:0;transform:none!important}
 .spk[data-ob][data-ds] .pc:hover .pc-img img{transform:none}
 .spk[data-ob][data-ds] .pc-b{padding:12px 0 0;gap:2px}
-.spk[data-ob][data-ds] .pc-t{font-size:14px;font-weight:600;color:var(--ink);min-height:0;line-height:1.5}
+.spk[data-ob][data-ds] .pc-t{font-size:14px;font-weight:600;color:var(--ink);min-height:calc(2 * 1.5em);line-height:1.5}
 .spk[data-ob][data-ds] .pc-r{font-size:11.5px;color:var(--mut);margin:2px 0}
 .spk[data-ob][data-ds] .pc-p{margin-top:2px}
 .spk[data-ob][data-ds] .pc-p b{font-size:14.5px;font-weight:600;color:var(--ink)}
@@ -88,7 +88,7 @@ export const NK_CSS = `
 .spk[data-ob][data-ds] .pc-hg{top:42px;inset-inline-end:6px}
 .spk[data-ob][data-ds] .pc-fav.on{color:var(--ink)}
 .spk[data-ob][data-ds] .pc .b,.spk[data-ob][data-ds] .pc .b.p,.spk[data-ob][data-ds] .pc .b.blk{
-  width:auto;align-self:flex-start;min-height:0;margin-top:8px;padding:0 0 2px;border:0;border-bottom:1px solid var(--ink);border-radius:0;
+  width:auto;align-self:flex-start;min-height:0;margin-top:auto;padding:8px 0 2px;border:0;border-bottom:1px solid var(--ink);border-radius:0;
   background:none;color:var(--ink);font-size:12.5px;font-weight:600;justify-content:flex-start;
 }
 .spk[data-ob][data-ds] .pc .b:hover{background:none;color:var(--ink);opacity:.65}
@@ -883,4 +883,15 @@ vercel-live-feedback{display:none!important}
 .spk[data-p="shopcom"] .stk.kp-stk .kp-ask{flex:none;display:grid;place-items:center;width:48px;height:44px;border-radius:12px;background:#141414;color:#fff;text-decoration:none;font-size:12px;font-weight:800}
 .spk[data-p="shopcom"] .stk.kp-stk .b.p{flex:1;height:44px;border-radius:999px;background:var(--c);color:var(--onc);font-weight:800;font-size:14px}
 @media(min-width:1000px){.spk[data-p="shopcom"] .stk.kp-stk{display:none}}
+
+/* ================= 44) كارت المنتج: زر «عرض التفاصيل» على نفس الخط في كل صف =================
+   الكارت عمود بارتفاع كامل، اسم المنتج محجوز له سطرين، والزر ملزوق في الآخر بـ margin-top:auto.
+   بيشتغل في كل الثيمات وفي كل الشبكات (الرئيسية، صفحة المنتجات، المقترحة، المفضلة). */
+.spk .pc{height:100%;flex:1 1 auto}
+.spk .pc-b{flex:1 1 auto}
+.spk .pc-t{min-height:calc(2 * 1.5em)}
+.spk .pc .b,.spk .pc .b.p,.spk .pc .b.blk{margin-top:auto}
+.spk .grid>div:has(>.pc){display:flex;flex-direction:column;min-width:0}
+.spk .grid>a:has(>.pc){display:flex;flex-direction:column;min-width:0;text-decoration:none;color:inherit}
+.spk .grid>div:has(>.pc)>.pc,.spk .grid>a:has(>.pc)>.pc{flex:1 1 auto}
 `;
