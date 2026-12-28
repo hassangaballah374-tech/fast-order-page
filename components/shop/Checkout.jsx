@@ -9,6 +9,7 @@ import { fireInitiateCheckout } from './icGuard';
 import { loadEgAreas, OTHER_VILLAGE } from '../../lib/egAreas';
 import { GOVERNORATES, money, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
 import Icon from './Icons';
+import { readGov, writeGov, onGov } from './govPick';
 
 const ss = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* تجاهل */ } };
 
@@ -80,7 +81,17 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
   useEffect(() => { if (useAreas && f.governorate && !areas) { let ok = true; loadEgAreas().then((a) => { if (ok) setAreas(a); }); return () => { ok = false; }; } return undefined; }, [useAreas, f.governorate, areas]);
   const centers = useMemo(() => (areas && areas[f.governorate]) || [], [areas, f.governorate]);
   const villages = useMemo(() => { const c = centers.find((x) => x[0] === f.center); return c ? c[1] : []; }, [centers, f.center]);
-  const setGov = (e) => setF((s) => ({ ...s, governorate: e.target.value, center: '', village: '', villageOther: '' }));
+  /* المحافظة اللي العميل اختارها فوق (بلوك «هتدفع كام عند الباب») بتوصل هنا،
+     فالإجمالي تحت بيظهر بالشحن على طول من غير ما يختارها تاني. والعكس: أي اختيار هنا يروح لفوق. */
+  useEffect(() => {
+    const v = readGov(slug);
+    if (v && govs.includes(v)) setF((s) => (s.governorate ? s : { ...s, governorate: v }));
+  }, [slug, govs]);
+  useEffect(() => onGov(slug, (v) => {
+    if (!v || !govs.includes(v)) return;
+    setF((s) => (s.governorate === v ? s : { ...s, governorate: v, center: '', village: '', villageOther: '' }));
+  }), [slug, govs]);
+  const setGov = (e) => { const v = e.target.value; setF((s) => ({ ...s, governorate: v, center: '', village: '', villageOther: '' })); writeGov(slug, v); };
   const setCenter = (e) => setF((s) => ({ ...s, center: e.target.value, village: '', villageOther: '' }));
 
   useEffect(() => {

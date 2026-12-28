@@ -4,6 +4,7 @@ import { useT } from '../I18n';
 import { useShop } from './StoreContext';
 import { GOVERNORATES, money } from '../../lib/storeKit';
 import { numVal } from '../../lib/siteNumbers';
+import { readGov, writeGov, onGov } from './govPick';
 
 /* «هتدفع كام عند الباب»: سعر المنتج + شحن المحافظة، مجموع واحد قبل السلة.
    مصدر الشحن: مناطق المتجر، وبعدها سعر الشحن الافتراضي من شاشة الأرقام.
@@ -13,10 +14,11 @@ export default function CodTotal({ price }) {
   const { slug, cfg, cur, zones } = useShop();
   const list = useMemo(() => (zones || []).filter((z) => z && z.enabled !== false), [zones]);
   const govs = useMemo(() => (list.length ? list.map((z) => z.governorate) : GOVERNORATES.map((g) => g[0])), [list]);
-  const storeKey = `spike_gov_${slug}`;
   const [gov, setGov] = useState('');
-  useEffect(() => { try { const v = localStorage.getItem(storeKey); if (v && govs.includes(v)) setGov(v); } catch { /* تجاهل */ } }, [storeKey, govs]);
-  const pick = (e) => { const v = e.target.value; setGov(v); try { localStorage.setItem(storeKey, v); } catch { /* تجاهل */ } };
+  /* المحافظة مشتركة مع نموذج الطلب (نفس المفتاح) عشان الإجمالي هنا وتحت يبقى نفس الرقم */
+  useEffect(() => { const v = readGov(slug); if (v && govs.includes(v)) setGov(v); }, [slug, govs]);
+  useEffect(() => onGov(slug, (v) => setGov(v && govs.includes(v) ? v : '')), [slug, govs]);
+  const pick = (e) => { const v = e.target.value; setGov(v); writeGov(slug, v); };
 
   const freeAt = numVal(cfg, 'free_ship');
   const fallback = numVal(cfg, 'ship_default');
