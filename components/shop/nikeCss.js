@@ -780,4 +780,19 @@ vercel-live-feedback{display:none!important}
 .spk[data-ob][data-ds] .fit-line p{margin:0}
 .spk[data-ob][data-ds] .fit-line b{font-weight:600;color:var(--ink)}
 .spk[data-ob][data-ds] .fit-line .mut{margin-top:2px;font-size:12.5px;color:var(--mut)}
+
+/* ================= 40) صفحة المنتج: المعرض على قد الشاشة =================
+   الصورة الكبيرة كانت بتاخد الصفحة كلها، فالسعر وزر الطلب بيقعوا تحت الشاشة.
+   على الكمبيوتر المعرض المرصوص محدود بارتفاع الشاشة بعد الهيدر وشريط الإعلان،
+   وعلى الموبايل الصورة كاملة العرض بارتفاع ثابت تقريبًا. object-fit: contain عشان المنتج ما يتقصش. */
+@media(min-width:1000px){
+  .spk .gal-stack{max-height:calc(100vh - 220px);max-height:calc(100dvh - 220px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .spk .gal-stack::-webkit-scrollbar{width:6px}
+  .spk .gal-stack::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 22%,transparent);border-radius:999px}
+  .spk .gs-i img{object-fit:contain}
+}
+@media(max-width:999px){
+  .spk .gal-main{aspect-ratio:auto;height:clamp(240px,42vh,420px);height:clamp(240px,42dvh,420px)}
+  .spk .gal-main img,.spk .gal-main .pc-face img{object-fit:contain}
+}
 `;
