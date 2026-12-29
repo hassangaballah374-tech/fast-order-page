@@ -10,6 +10,7 @@ import {
   THEMES, themeById, FONTS, HOME_SECTION_TYPES, DEFAULT_HOME_SECTIONS, BLOCK_KINDS, BLOCK_PLACEMENTS, slugify, safeUrl, youtubeId,
 } from '../../../lib/storeKit';
 import { BTN_SHAPES, BTN_SIZES, themeTokens, designFor } from '../../../lib/themes100';
+import { PDP_BLOCKS, cleanPdpOrder, cleanPdpHide } from '../../../lib/pdpLayout';
 
 const sizeText = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round((n || 0) / 1024))} KB`);
 
@@ -175,8 +176,45 @@ export function ThemesScreen() {
       ]}
       validate={(d) => (d.announcement_link && !safeUrl(d.announcement_link) ? tx('رابط الإعلان لازم يبدأ بـ https:// أو /') : '')}
     >
-      {({ draft, set }) => <><ThemeValues draft={draft} set={set} /><ThemeGrid draft={draft} set={set} /></>}
+      {({ draft, set }) => <><ThemeValues draft={draft} set={set} /><ThemeGrid draft={draft} set={set} /><PdpLayout draft={draft} set={set} /></>}
     </ConfigForm>
+  );
+}
+
+
+/* ترتيب وإخفاء عناصر صفحة المنتج (ديسكتوب): ↑↓ للترتيب، ومفتاح لكل عنصر يخفي/يظهر */
+function PdpLayout({ draft, set }) {
+  const tx = useT();
+  const order = cleanPdpOrder(draft.pdp_order);
+  const hide = cleanPdpHide(draft.pdp_hide);
+  const move = (i, dir) => {
+    const j = i + dir;
+    if (j < 0 || j >= order.length) return;
+    const b = [...order];
+    [b[i], b[j]] = [b[j], b[i]];
+    set('pdp_order', b);
+  };
+  const toggle = (k) => set('pdp_hide', hide.includes(k) ? hide.filter((x) => x !== k) : [...hide, k]);
+  const reset = () => { set('pdp_order', []); set('pdp_hide', []); };
+  return (
+    <div style={{ marginTop: 14 }}>
+      <h4 style={{ margin: '0 0 6px' }}>{tx('ترتيب وإخفاء عناصر صفحة المنتج')}</h4>
+      <p className="mut" style={{ margin: '0 0 10px', fontSize: 12.5 }}>{tx('الأول فوق هو اللي يظهر الأول. العنصر المخفي بيتشال من صفحة المنتج خالص (ديسكتوب وموبايل). الترتيب الجديد بيتطبق على الديسكتوب، والموبايل بيفضل بترتيبه الأصلي.')}</p>
+      {order.map((k, i) => {
+        const row = PDP_BLOCKS.find((x) => x[0] === k);
+        if (!row) return null;
+        const off = hide.includes(k);
+        return (
+          <div key={k} className="row" style={{ padding: '4px 0', opacity: off ? 0.55 : 1 }}>
+            <button type="button" className="btn sm" onClick={() => toggle(k)} title={off ? tx('إظهار') : tx('إخفاء')}>{off ? '🙈' : '👁'}</button>
+            <span style={{ flex: 1, fontSize: 13 }}>{tx(row[1])}</span>
+            <button type="button" className="btn sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label={tx('لأعلى')}>↑</button>
+            <button type="button" className="btn sm" onClick={() => move(i, 1)} disabled={i === order.length - 1} aria-label={tx('لأسفل')}>↓</button>
+          </div>
+        );
+      })}
+      <button type="button" className="btn sm" style={{ marginTop: 6 }} onClick={reset}>{tx('رجّع الترتيب الأصلي')}</button>
+    </div>
   );
 }
 
