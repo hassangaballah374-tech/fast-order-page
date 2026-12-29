@@ -863,7 +863,7 @@ vercel-live-feedback{display:none!important}
   .spk[data-p="shopcom"] .pv{grid-template-columns:minmax(0,420px) 84px minmax(0,min(70vh,600px)) 66px;column-gap:18px;align-items:start;justify-content:center}
   .spk[data-p="shopcom"] .pv:not(:has(> .optrail)){grid-template-columns:420px minmax(0,1fr) 66px}
   .spk[data-p="shopcom"] .pv:not(:has(> .optrail)) .gal{grid-column:2/4}
-  .spk[data-p="shopcom"] .info{grid-column:1;grid-row:1;position:static;max-height:none;overflow:visible;padding-inline-end:0}
+  .spk[data-p="shopcom"] .info{grid-column:1;grid-row:1/span 2;position:static;max-height:none;overflow:visible;padding-inline-end:0}
   .spk[data-p="shopcom"] .optrail{grid-column:2;grid-row:1;position:static;padding-top:2px}
   .spk[data-p="shopcom"] .gal-main img{object-fit:contain;width:100%;height:100%}
   .spk[data-p="shopcom"] .gal{grid-column:3/5;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:12px;align-items:start}
@@ -873,6 +873,14 @@ vercel-live-feedback{display:none!important}
   .spk[data-p="shopcom"] .gal-th button{flex:0 0 auto;width:64px;height:64px}
   .spk[data-p="shopcom"] .gal-nav{grid-column:1;justify-content:center}
   .spk[data-p="shopcom"] .gal-main{max-width:100%!important;max-height:min(70vh,600px);aspect-ratio:1/1;height:auto;margin-inline:auto}
+  /* «الدفع عند الاستلام / توصيل لباب البيت» + أكورديون «الوصف» و«الدفع والشحن» بينزلوا تحت صورة المنتج
+     في العمود الشمال، بدل آخر عمود البيانات. الصورة والزرارين زي ما هما. الموبايل زي ما هو. */
+  .spk[data-ob][data-ds][data-p="shopcom"] .pv{row-gap:0}
+  .spk[data-p="shopcom"] .pdp-below{grid-column:3/5;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:12px;align-items:start}
+  .spk[data-p="shopcom"] .pdp-below>*{grid-column:1;min-width:0;width:100%;max-width:min(70vh,600px);justify-self:center}
+  .spk[data-p="shopcom"] .pv:not(:has(> .optrail)) .pdp-below{grid-column:2/4}
+  /* «ارفع الخانات شوية»: مسافة أقل فوق خانات الدفع/التوصيل (كانت 20px + فاصل الصف) */
+  .spk[data-ob][data-ds][data-p="shopcom"] .pdp-below .assure{margin-top:16px}
   /* عمود البيانات أضيق عموديًا (ديسكتوب بس): مسافات أقل بين الاسم/السعر/صندوق الدفع/الكمية/الأزرار
      عشان «اطلب الآن» و«أضف للسلة» يبانوا كاملين مع صورة كبيرة، من غير ما الشكل يبقى مضغوط. */
   .spk[data-p="shopcom"] .info .kp-store{margin-bottom:6px}

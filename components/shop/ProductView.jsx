@@ -215,6 +215,34 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
     router.push(`${base}/cart`);
   };
 
+  /* «الدفع عند الاستلام/توصيل» + أكورديون الوصف/الشحن: في ثيم أدوات المطبخ بينزلوا تحت صورة المنتج
+     في العمود الشمال. باقي الثيمات والميل: زي ما هما جوه عمود البيانات. */
+  const belowBlock = (
+    <>
+      <div className="assure">
+        <div><Icon name="cash" size={16} />{tx('الدفع عند الاستلام')}</div>
+        <div><Icon name="truck" size={16} />{tx('توصيل لباب البيت')}</div>
+        {waOk ? <div><i>💬</i>{tx('دعم على واتساب')}</div> : null}
+      </div>
+      <div className="acc">
+        {p.description ? <details open><summary>{tx('الوصف')}</summary><p className="desc">{p.description}</p></details> : null}
+        <details><summary>{tx('الدفع والشحن')}</summary>
+          <ul>
+            <li>{tx('الدفع نقداً عند الاستلام')}{Number(cfg.payment?.cod_fee) > 0 ? tx(' (رسوم {1})', [money(Number(cfg.payment.cod_fee), cur)]) : ''}{tx('، وتقدر تعاين الطلب قبل ما تدفع.')}</li>
+            {numVal(cfg, 'free_ship') ? <li>{tx('شحن مجاني للطلبات فوق {1}.', [money(numVal(cfg, 'free_ship'), cur)])}</li> : null}
+            {numVal(cfg, 'delivery_days') ? <li>{tx('التوصيل خلال {1} أيام عمل', [numVal(cfg, 'delivery_days')])}{numCond(cfg, 'delivery_days') ? ` · ${numCond(cfg, 'delivery_days')}` : ''}.</li> : null}
+            {numVal(cfg, 'returns_days') ? <li>{tx('استرجاع أو استبدال خلال {1} يوم', [numVal(cfg, 'returns_days')])}{numCond(cfg, 'returns_days') ? ` · ${numCond(cfg, 'returns_days')}` : ''}.</li> : null}
+            {numText(cfg, 'size_exchange') ? <li>{tx('استبدال المقاس')}: {numText(cfg, 'size_exchange')}{Number(numCond(cfg, 'size_exchange')) > 0 ? ` (${tx('خلال {1} يوم', [Number(numCond(cfg, 'size_exchange'))])})` : ''}.</li> : null}
+            <li>{tx('مصاريف الشحن بتظهر لك قبل التأكيد حسب المحافظة.')}</li>
+            <li>{tx('بتقدر تتابع حالة طلبك من صفحة «تتبع الطلب».')}</li>
+          </ul>
+        </details>
+        {retPage ? <details><summary>{tx('الاستبدال والاسترجاع')}</summary><p className="desc">{tx('اقرأ سياسة المتجر كاملة:')} <Link href={`${base}/page/${retPage.slug}`} style={{ textDecoration: 'underline', fontWeight: 700 }}>{retPage.title}</Link></p></details> : null}
+        {sizeChart && groups.some((g) => isSizeGroup(g.name)) ? <details><summary>{tx('دليل المقاسات')}</summary><p className="desc">{tx('اختر المقاس من الأعلى وهتلاقي زرار «مقاسي إيه؟» يساعدك تحدد المقاس المناسب من طولك ووزنك.')}</p></details> : null}
+      </div>
+    </>
+  );
+
   return (
     <div className="wrap">
       <Blocks list={blocks.filter((b) => b.placement === 'product_top')} />
@@ -495,28 +523,9 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
             </div>
           ) : null}
 
-          <div className="assure">
-            <div><Icon name="cash" size={16} />{tx('الدفع عند الاستلام')}</div>
-            <div><Icon name="truck" size={16} />{tx('توصيل لباب البيت')}</div>
-            {waOk ? <div><i>💬</i>{tx('دعم على واتساب')}</div> : null}
-          </div>
-          <div className="acc">
-            {p.description ? <details open><summary>{tx('الوصف')}</summary><p className="desc">{p.description}</p></details> : null}
-            <details><summary>{tx('الدفع والشحن')}</summary>
-              <ul>
-                <li>{tx('الدفع نقداً عند الاستلام')}{Number(cfg.payment?.cod_fee) > 0 ? tx(' (رسوم {1})', [money(Number(cfg.payment.cod_fee), cur)]) : ''}{tx('، وتقدر تعاين الطلب قبل ما تدفع.')}</li>
-                {numVal(cfg, 'free_ship') ? <li>{tx('شحن مجاني للطلبات فوق {1}.', [money(numVal(cfg, 'free_ship'), cur)])}</li> : null}
-                {numVal(cfg, 'delivery_days') ? <li>{tx('التوصيل خلال {1} أيام عمل', [numVal(cfg, 'delivery_days')])}{numCond(cfg, 'delivery_days') ? ` · ${numCond(cfg, 'delivery_days')}` : ''}.</li> : null}
-                {numVal(cfg, 'returns_days') ? <li>{tx('استرجاع أو استبدال خلال {1} يوم', [numVal(cfg, 'returns_days')])}{numCond(cfg, 'returns_days') ? ` · ${numCond(cfg, 'returns_days')}` : ''}.</li> : null}
-                {numText(cfg, 'size_exchange') ? <li>{tx('استبدال المقاس')}: {numText(cfg, 'size_exchange')}{Number(numCond(cfg, 'size_exchange')) > 0 ? ` (${tx('خلال {1} يوم', [Number(numCond(cfg, 'size_exchange'))])})` : ''}.</li> : null}
-                <li>{tx('مصاريف الشحن بتظهر لك قبل التأكيد حسب المحافظة.')}</li>
-                <li>{tx('بتقدر تتابع حالة طلبك من صفحة «تتبع الطلب».')}</li>
-              </ul>
-            </details>
-            {retPage ? <details><summary>{tx('الاستبدال والاسترجاع')}</summary><p className="desc">{tx('اقرأ سياسة المتجر كاملة:')} <Link href={`${base}/page/${retPage.slug}`} style={{ textDecoration: 'underline', fontWeight: 700 }}>{retPage.title}</Link></p></details> : null}
-            {sizeChart && groups.some((g) => isSizeGroup(g.name)) ? <details><summary>{tx('دليل المقاسات')}</summary><p className="desc">{tx('اختر المقاس من الأعلى وهتلاقي زرار «مقاسي إيه؟» يساعدك تحدد المقاس المناسب من طولك ووزنك.')}</p></details> : null}
-          </div>
+          {kitchen ? null : belowBlock}
         </div>
+        {kitchen ? <div className="pdp-below">{belowBlock}</div> : null}
       </div>
 
       {onePage && !sold && (
