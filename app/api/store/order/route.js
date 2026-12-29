@@ -106,14 +106,19 @@ export async function POST(req) {
   const recentList = recent || [];
   let heldUntil = null;
   const dupHours = Number(prot.block_duplicate_hours) || 0;
-  const myIds = priced.lines.map((l) => (l.bundle_id ? `bundle:${l.bundle_id}` : l.product_id)).sort().join(',');
+  /* بصمة الطلب: المنتج/الباقة + الكمية + الخيارات. الكمية جزء منها عشان العميل اللي بيطلب
+     نفس المنتج بكمية مختلفة مايتحسبش «طلب مكرر» ويتوقف طلبه. */
+  const sigOf = (l) => `${l.bundle_id ? `bundle:${l.bundle_id}` : String(l.product_id)}x${Number(l.qty) || 1}${Object.keys(l.options || {}).length ? ':' + JSON.stringify(l.options) : ''}`;
+  const myIds = priced.lines.map(sigOf).sort().join(',');
   if (dupHours > 0) {
     const dup = recentList.find((o) => o.status !== 'cancelled' && new Date(o.created_at) > new Date(since(dupHours))
-      && (Array.isArray(o.items) ? o.items.map((i) => (i.bundle_id ? `bundle:${i.bundle_id}` : String(i.product_id))).sort().join(',') : '') === myIds);
+      && (Array.isArray(o.items) ? o.items.map(sigOf).sort().join(',') : '') === myIds);
     if (dup) heldUntil = new Date(Date.now() + dupHours * 3600 * 1000).toISOString();
   }
 
   const todayCount = recentList.filter((o) => new Date(o.created_at) > new Date(since(24))).length;
+  /* طلبات كتير بنفس الرقم في دقايق = سكريبت أو حد بيجرّب. علامة خطر، مش منع. */
+  const last10 = recentList.filter((o) => new Date(o.created_at) > new Date(Date.now() - 10 * 60 * 1000)).length;
   const maxDay = Number(prot.max_orders_per_phone_day) || 0;
   if (maxDay > 0 && todayCount >= maxDay) return fail(T('وصلت للحد الأقصى من الطلبات اليوم. تواصل معنا عبر واتساب.'), 429);
 
@@ -126,6 +131,7 @@ export async function POST(req) {
   if (detailLen < 12) { risk += 15; flags.push('short_address'); }
   if (todayCount >= 1) { risk += 15; flags.push('repeat_today'); }
   if (todayCount >= 3) { risk += 20; flags.push('repeat_high'); }
+  if (last10 >= 2) { risk += 25; flags.push('rapid_orders'); }
   /* سجل الرقم: إلغاءات ومرتجعات سابقة = علامة خطر، مش منع للطلب */
   const hist = history || [];
   const cancelledN = hist.filter((h) => h.status === 'cancelled').length;
