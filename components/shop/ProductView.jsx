@@ -215,15 +215,10 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
     router.push(`${base}/cart`);
   };
 
-  /* «الدفع عند الاستلام/توصيل» + أكورديون الوصف/الشحن: في ثيم أدوات المطبخ بينزلوا تحت صورة المنتج
-     في العمود الشمال. باقي الثيمات والميل: زي ما هما جوه عمود البيانات. */
+  /* أكورديون «الوصف» و«الدفع والشحن»: في ثيم أدوات المطبخ بينزل تحت صورة المنتج في العمود الشمال.
+     باقي الثيمات والموبايل: زي ما هو جوه عمود البيانات. */
   const belowBlock = (
     <>
-      <div className="assure">
-        <div><Icon name="cash" size={16} />{tx('الدفع عند الاستلام')}</div>
-        <div><Icon name="truck" size={16} />{tx('توصيل لباب البيت')}</div>
-        {waOk ? <div><i>💬</i>{tx('دعم على واتساب')}</div> : null}
-      </div>
       <div className="acc">
         {p.description ? <details open><summary>{tx('الوصف')}</summary><p className="desc">{p.description}</p></details> : null}
         <details><summary>{tx('الدفع والشحن')}</summary>
@@ -523,6 +518,11 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
             </div>
           ) : null}
 
+          <div className="assure">
+            <div><Icon name="cash" size={16} />{tx('الدفع عند الاستلام')}</div>
+            <div><Icon name="truck" size={16} />{tx('توصيل لباب البيت')}</div>
+            {waOk ? <div><i>💬</i>{tx('دعم على واتساب')}</div> : null}
+          </div>
           {kitchen ? null : belowBlock}
         </div>
         {kitchen ? <div className="pdp-below">{belowBlock}</div> : null}
