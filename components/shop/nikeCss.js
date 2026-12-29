@@ -859,18 +859,20 @@ vercel-live-feedback{display:none!important}
 .spk[data-p="shopcom"] .kp-pill.on{color:#b91c1c;border-color:color-mix(in srgb,#ef4444 40%,var(--ln))}
 @media(min-width:1000px){
   /* الأعمدة من اليمين للشمال: بيانات (1) ← خيارات (2) ← صورة (3) ← ثامبنيلز (4) */
-  .spk[data-p="shopcom"] .pv{grid-template-columns:420px 84px minmax(0,1fr) 66px;column-gap:18px;align-items:start}
+  /* صورة المنتج صغيرة كفاية إن الصورة + الاسم + السعر + زر الطلب يبانوا من غير سكرول على لابتوب */
+  .spk[data-p="shopcom"] .pv{grid-template-columns:minmax(0,420px) 84px minmax(0,min(46vh,420px)) 66px;column-gap:18px;align-items:start;justify-content:center}
   .spk[data-p="shopcom"] .pv:not(:has(> .optrail)){grid-template-columns:420px minmax(0,1fr) 66px}
   .spk[data-p="shopcom"] .pv:not(:has(> .optrail)) .gal{grid-column:2/4}
   .spk[data-p="shopcom"] .info{grid-column:1;grid-row:1;position:static;max-height:none;overflow:visible;padding-inline-end:0}
   .spk[data-p="shopcom"] .optrail{grid-column:2;grid-row:1;position:static;padding-top:2px}
+  .spk[data-p="shopcom"] .gal-main img{object-fit:contain;width:100%;height:100%}
   .spk[data-p="shopcom"] .gal{grid-column:3/5;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:12px;align-items:start}
   .spk[data-p="shopcom"] .gal-mw{display:block;grid-column:1}
   .spk[data-p="shopcom"] .gal-stack{display:none}
   .spk[data-p="shopcom"] .gal-th{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:8px;margin-top:0;overflow:visible;max-height:none}
   .spk[data-p="shopcom"] .gal-th button{flex:0 0 auto;width:64px;height:64px}
   .spk[data-p="shopcom"] .gal-nav{grid-column:1;justify-content:center}
-  .spk[data-p="shopcom"] .gal-main{max-width:100%!important;aspect-ratio:1/1;height:auto}
+  .spk[data-p="shopcom"] .gal-main{max-width:100%!important;max-height:min(46vh,420px);aspect-ratio:1/1;height:auto;margin-inline:auto}
 }
 .spk[data-p="shopcom"] .kp-shopcard{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid var(--ln);border-radius:16px;background:var(--card);text-decoration:none;color:var(--ink)}
 .spk[data-p="shopcom"] .kp-shopcard img,.spk[data-p="shopcom"] .kp-shopcard .kp-logo{width:36px;height:36px;border-radius:999px;object-fit:cover;display:grid;place-items:center;background:var(--c);color:var(--onc);font-weight:800;flex:none}
