@@ -147,15 +147,25 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
          فوق بعض. بنخفيه وقتها وبنرجّعه أول ما النموذج يطلع من الشاشة. */
       const own = document.querySelector('.co-sec .b.p');
       const ownVis = own ? own.getBoundingClientRect().top < window.innerHeight - 8 : false;
-      setStkOn(el.getBoundingClientRect().bottom < 0 && !ownVis);
+      /* الشريط يظهر أول ما زرار الشراء الأساسي يخرج من الشاشة — فوق أو تحت.
+         قبل كده كان بيظهر بس بعد ما الزرار يعدّي فوق، فأول شاشة في الموبايل كانت
+         تعدي من غير أي زرار شراء (الزرار تحت الشاشة والشريط لسه مخفي). */
+      const r = el.getBoundingClientRect();
+      const ctaFull = r.top >= 0 && r.bottom <= window.innerHeight;
+      setStkOn(!ctaFull && !ownVis);
     };
     const onScroll = () => { if (!raf) raf = window.requestAnimationFrame(calc); };
     calc();
+    /* الصورة والخطوط بتحرّك مكان الزرار بعد التحميل، فبنعيد الحساب بعد ما الصفحة تستقر */
+    const t = setTimeout(calc, 400);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
+    window.addEventListener('load', onScroll);
     return () => {
+      clearTimeout(t);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      window.removeEventListener('load', onScroll);
       if (raf) window.cancelAnimationFrame(raf);
     };
   }, []);
