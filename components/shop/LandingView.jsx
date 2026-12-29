@@ -336,80 +336,10 @@ function OrderBox({ s, ctx }) {
 }
 
 /* صفحة هبوط بالأقسام. لو مفيش أقسام يتم بناء أقسام افتراضية من بيانات الـ Funnel القديمة */
-export default function LandingView({ funnel: fnProp, product: p, flow }) {
-  const tx = useT();
-  const { fn, sel, builder, pick } = useBuilderBridge(fnProp);
-  const { slug, cur, cfg, base } = useShop();
-  const th = fn.theme || {};
-  const st = fn.settings || {};
-  const price = effectivePrice(p);
-  const onSale = saleActive(p) && p.compare_price > price;
-  const scarTh = numVal(cfg, 'scarcity_threshold') || 0;
-  const scarce = !!(cfg.scarcity?.enabled && scarTh > 0 && p.track_stock && p.stock_quantity > 0 && p.stock_quantity <= scarTh);
-  const scarText = cfg.scarcity?.text || tx('باقي {n} قطع فقط!');
-  const [light, setLight] = useState('');
-  /* اختيار المقاس/اللون في صفحة الهبوط: مصدر واحد لبلوك الخيارات ونموذج الطلب */
-  const [opts, setOpts] = useState({});
-  const optState = useMemo(() => ({ opts, setOpts }), [opts]);
-  const sections = useMemo(() => {
-    if (Array.isArray(fn.sections) && fn.sections.length) return fn.sections.filter((x) => x && x.on !== false);
-    const out = [{ id: 'h', type: 'hero', data: { title: fn.headline, subtitle: fn.subheadline } }];
-    if (fn.video_url) out.push({ id: 'v', type: 'video', data: { url: fn.video_url } });
-    if (fn.bullets?.length) out.push({ id: 'b', type: 'benefits', data: { items: fn.bullets.map((t) => ({ icon: '✔', title: t })) } });
-    if (fn.countdown_minutes > 0) out.push({ id: 'c', type: 'countdown', data: { minutes: fn.countdown_minutes } });
-    out.push({ id: 'o', type: 'order', data: {} });
-    return out;
-  }, [fn]);
-  const isPageStep = flow?.type === 'page';
-  const shown = isPageStep ? sections.filter((x) => x.type !== 'order') : sections;
-  const hasOrder = shown.some((x) => x.type === 'order');
-  const all = hasOrder || isPageStep ? shown : [...shown, { id: 'o_auto', type: 'order', data: {} }];
-  const flowCtx = flow ? { slug: flow.slug, step: flow.step, next: nextHref(base, flow, flow.step, 'continue') } : null;
-  const ctx = { fn, p, price, onSale, cur, slug, scarce, scarText, setLight, flow: flowCtx, cfg };
-  const [showSticky, setShowSticky] = useState(false);
-
-  useEffect(() => { track('ViewContent', { value: price, items: [{ id: p.id, title: p.title, price, qty: 1 }] }); }, [p.id]);
-  useEffect(() => { if (flow) flowHit(slug, flow.slug, flow.step, 'view'); }, [flow?.slug, flow?.step]);
-  useEffect(() => {
-    if (!flowCtx || flow.type !== 'page') return undefined;
-    window.__spkGo = () => { flowHit(slug, flow.slug, flow.step, 'pass'); window.location.assign(flowCtx.next); };
-    return () => { delete window.__spkGo; };
-  }, [flowCtx?.next]);
-  useEffect(() => {
-    if (!st.sticky_cta) return undefined;
-    let raf = 0;
-    const run = () => {
-      raf = 0;
-      const o = document.getElementById('checkout');
-      const y = o ? o.getBoundingClientRect().top : 9999;
-      setShowSticky(window.scrollY > 300 && y > window.innerHeight);
-    };
-    const on = () => { if (!raf) raf = requestAnimationFrame(run); };
-    run();
-    window.addEventListener('scroll', on, { passive: true });
-    return () => { window.removeEventListener('scroll', on); if (raf) cancelAnimationFrame(raf); };
-  }, [st.sticky_cta]);
-  useEffect(() => {
-    if (!light) return undefined;
-    const k = (e) => { if (e.key === 'Escape') setLight(''); };
-    document.addEventListener('keydown', k);
-    return () => document.removeEventListener('keydown', k);
-  }, [light]);
-
-  const vars = {
-    '--lp-primary': th.primary || '#0a7f86', '--lp-bg': th.bg || '#ffffff', '--lp-text': th.text || '#1a1a1a',
-    '--lp-card': th.card || 'rgba(127,127,127,.08)', '--lp-r': `${Number(th.radius ?? 18)}px`,
-    colorScheme: /^#[0-9a-fA-F]{6}$/.test(th.bg || '') && isDark(th.bg) ? 'dark' : 'light',
-    '--lp-btn-text': th.btn_text || '#ffffff', '--lp-w': `${Number(th.width) || 720}px`,
-    fontFamily: th.font ? `${th.font}, 'Cairo', system-ui, sans-serif` : "'Cairo', system-ui, sans-serif",
-  };
-  const wa = String(st.whatsapp || '').replace(/\D/g, '');
-
-  return (
- <div className={builder ? 'lp lp-builder' : 'lp'} data-p={th.p || 'clean'} data-pat={th.pat || 'none'} style={{ ...vars, backgroundColor: 'var(--lp-bg)', color: 'var(--lp-text)', minHeight: '100vh', paddingBottom: st.sticky_cta ? 76 : 0 }}>
-          {th.font ? <link rel="stylesheet" href={fontHref(th.font)} /> : null}
-      <style dangerouslySetInnerHTML={{ __html: lpThemeCss(th) }} />
-      <style>{`
+/* ستايل صفحة الهبوط: ثابت (مفيش قيم متغيرة جواه) عشان يتكتب HTML خام.
+   لو اتحط كـJSX text، رياكت بتهرّب علامات التنصيص و> لـHTML entities جوّه <style>
+   والمتصفح مايفكّهاش، فالـCSS بيتكسر وبيطلع hydration mismatch (#425/#418/#423). */
+const LP_CSS = `
         .lp{position:relative;overflow-x:clip;--lp-soft:color-mix(in srgb,var(--lp-primary) 12%,transparent);--lp-line:color-mix(in srgb,var(--lp-text) 14%,transparent);--lp-dark:color-mix(in srgb,var(--lp-primary) 62%,#000)}
         .lp *{box-sizing:border-box}
         .lp::before{content:'';position:absolute;inset:0 0 auto 0;height:900px;pointer-events:none;background:radial-gradient(55% 45% at 85% 0%,color-mix(in srgb,var(--lp-primary) 24%,transparent),transparent 70%),radial-gradient(45% 40% at 0% 18%,color-mix(in srgb,var(--lp-primary) 13%,transparent),transparent 70%)}
@@ -518,11 +448,87 @@ export default function LandingView({ funnel: fnProp, product: p, flow }) {
         /* sticky + whatsapp */
         .lp-sticky{position:fixed;bottom:0;left:0;right:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--lp-bg) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--lp-line);z-index:50;display:flex;justify-content:center;animation:lpup .3s}
         @keyframes lpup{from{transform:translateY(100%)}}
-        .lp-wa{position:fixed;bottom:${st.sticky_cta ? 86 : 18}px;left:16px;width:54px;height:54px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:27px;z-index:60;text-decoration:none;box-shadow:0 12px 26px -8px rgba(37,211,102,.7)}
+        .lp-wa{position:fixed;bottom:var(--lp-wa-b,18px);left:16px;width:54px;height:54px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:27px;z-index:60;text-decoration:none;box-shadow:0 12px 26px -8px rgba(37,211,102,.7)}
         .lp .card{background:var(--lp-card);color:var(--lp-text)}
         @media(max-width:560px){.lp-sec{padding:20px 0}.lp-guar{flex-direction:column;text-align:center}.lp-gal>div:first-child{grid-column:span 2;grid-row:span 1}.lp-cd-b{min-width:62px}.lp-cd-b b{font-size:28px}}
         @media(prefers-reduced-motion:reduce){.lp-rv{opacity:1;transform:none;transition:none}.lp-btn,.lp-btn::after,.lp-frame img{animation:none}.lp-sticky{animation:none}}
-      `}</style>
+      `;
+
+export default function LandingView({ funnel: fnProp, product: p, flow }) {
+  const tx = useT();
+  const { fn, sel, builder, pick } = useBuilderBridge(fnProp);
+  const { slug, cur, cfg, base } = useShop();
+  const th = fn.theme || {};
+  const st = fn.settings || {};
+  const price = effectivePrice(p);
+  const onSale = saleActive(p) && p.compare_price > price;
+  const scarTh = numVal(cfg, 'scarcity_threshold') || 0;
+  const scarce = !!(cfg.scarcity?.enabled && scarTh > 0 && p.track_stock && p.stock_quantity > 0 && p.stock_quantity <= scarTh);
+  const scarText = cfg.scarcity?.text || tx('باقي {n} قطع فقط!');
+  const [light, setLight] = useState('');
+  /* اختيار المقاس/اللون في صفحة الهبوط: مصدر واحد لبلوك الخيارات ونموذج الطلب */
+  const [opts, setOpts] = useState({});
+  const optState = useMemo(() => ({ opts, setOpts }), [opts]);
+  const sections = useMemo(() => {
+    if (Array.isArray(fn.sections) && fn.sections.length) return fn.sections.filter((x) => x && x.on !== false);
+    const out = [{ id: 'h', type: 'hero', data: { title: fn.headline, subtitle: fn.subheadline } }];
+    if (fn.video_url) out.push({ id: 'v', type: 'video', data: { url: fn.video_url } });
+    if (fn.bullets?.length) out.push({ id: 'b', type: 'benefits', data: { items: fn.bullets.map((t) => ({ icon: '✔', title: t })) } });
+    if (fn.countdown_minutes > 0) out.push({ id: 'c', type: 'countdown', data: { minutes: fn.countdown_minutes } });
+    out.push({ id: 'o', type: 'order', data: {} });
+    return out;
+  }, [fn]);
+  const isPageStep = flow?.type === 'page';
+  const shown = isPageStep ? sections.filter((x) => x.type !== 'order') : sections;
+  const hasOrder = shown.some((x) => x.type === 'order');
+  const all = hasOrder || isPageStep ? shown : [...shown, { id: 'o_auto', type: 'order', data: {} }];
+  const flowCtx = flow ? { slug: flow.slug, step: flow.step, next: nextHref(base, flow, flow.step, 'continue') } : null;
+  const ctx = { fn, p, price, onSale, cur, slug, scarce, scarText, setLight, flow: flowCtx, cfg };
+  const [showSticky, setShowSticky] = useState(false);
+
+  useEffect(() => { track('ViewContent', { value: price, items: [{ id: p.id, title: p.title, price, qty: 1 }] }); }, [p.id]);
+  useEffect(() => { if (flow) flowHit(slug, flow.slug, flow.step, 'view'); }, [flow?.slug, flow?.step]);
+  useEffect(() => {
+    if (!flowCtx || flow.type !== 'page') return undefined;
+    window.__spkGo = () => { flowHit(slug, flow.slug, flow.step, 'pass'); window.location.assign(flowCtx.next); };
+    return () => { delete window.__spkGo; };
+  }, [flowCtx?.next]);
+  useEffect(() => {
+    if (!st.sticky_cta) return undefined;
+    let raf = 0;
+    const run = () => {
+      raf = 0;
+      const o = document.getElementById('checkout');
+      const y = o ? o.getBoundingClientRect().top : 9999;
+      setShowSticky(window.scrollY > 300 && y > window.innerHeight);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(run); };
+    run();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => { window.removeEventListener('scroll', on); if (raf) cancelAnimationFrame(raf); };
+  }, [st.sticky_cta]);
+  useEffect(() => {
+    if (!light) return undefined;
+    const k = (e) => { if (e.key === 'Escape') setLight(''); };
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  }, [light]);
+
+  const vars = {
+    '--lp-primary': th.primary || '#0a7f86', '--lp-bg': th.bg || '#ffffff', '--lp-text': th.text || '#1a1a1a',
+    '--lp-card': th.card || 'rgba(127,127,127,.08)', '--lp-r': `${Number(th.radius ?? 18)}px`,
+    colorScheme: /^#[0-9a-fA-F]{6}$/.test(th.bg || '') && isDark(th.bg) ? 'dark' : 'light',
+    '--lp-btn-text': th.btn_text || '#ffffff', '--lp-w': `${Number(th.width) || 720}px`,
+    '--lp-wa-b': st.sticky_cta ? '86px' : '18px',
+    fontFamily: th.font ? `${th.font}, 'Cairo', system-ui, sans-serif` : "'Cairo', system-ui, sans-serif",
+  };
+  const wa = String(st.whatsapp || '').replace(/\D/g, '');
+
+  return (
+ <div className={builder ? 'lp lp-builder' : 'lp'} data-p={th.p || 'clean'} data-pat={th.pat || 'none'} style={{ ...vars, backgroundColor: 'var(--lp-bg)', color: 'var(--lp-text)', minHeight: '100vh', paddingBottom: st.sticky_cta ? 76 : 0 }}>
+          {th.font ? <link rel="stylesheet" href={fontHref(th.font)} /> : null}
+      <style dangerouslySetInnerHTML={{ __html: lpThemeCss(th) }} />
+      <style dangerouslySetInnerHTML={{ __html: LP_CSS }} />
       <div className="lp-wrap">
         <OptsCtx.Provider value={optState}>
         {all.map((s) => (
