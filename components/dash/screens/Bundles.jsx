@@ -50,6 +50,20 @@ export function BundlesScreen() {
   useEffect(() => { load(); }, [load]);
 
   const viewOf = (b) => bundleView(b, bundleParts(items[String(b.id)] || [], byId));
+  /* ليه الباقة مش ظاهرة في المتجر: منتج مش منشور أو خيار (مقاس/لون) مش متحدد.
+     التاجر لازم يعرف السبب بدل ما يلاقي الباقة اختفت في صمت. */
+  const whyHidden = (b) => {
+    const out = [];
+    for (const it of items[String(b.id)] || []) {
+      const p = byId.get(String(it.product_id));
+      if (!p) { out.push(tx('فيه منتج اتشال من المتجر')); continue; }
+      if ((p.status || 'active') !== 'active') { out.push(tx('«{1}» مش منشور', [p.title])); continue; }
+      const gs = Array.isArray(p.variants) ? p.variants : [];
+      const missing = gs.filter((g) => !it.options || !Array.isArray(g.values) || !g.values.includes(it.options[g.name]));
+      if (missing.length) out.push(tx('«{1}» محتاج تحديد {2}', [p.title, missing.map((g) => g.name).join(' / ')]));
+    }
+    return out;
+  };
   const openNew = () => { setDraft(blank()); setPick(''); };
   const openEdit = (b) => { setDraft({ ...b, price: String(b.price ?? ''), max_qty: Number(b.max_qty) || BUNDLE_DEFAULT_MAX_QTY, images: Array.isArray(b.images) ? b.images : [], items: (items[String(b.id)] || []).map((i) => ({ product_id: String(i.product_id), qty: Number(i.qty) || 1, options: i.options || {} })) }); setPick(''); };
   const set = (p) => setDraft((d) => ({ ...d, ...p }));
@@ -189,6 +203,11 @@ export function BundlesScreen() {
                   {b.show_home ? <Badge c="#0E8FC0">{tx('في الرئيسية')}</Badge> : null}
                   {!v.available ? <Badge c="#c05621">{tx(BUNDLE_REASON[v.reason] || 'مش متاحة')}</Badge> : null}
                 </div>
+                {b.status === 'active' && whyHidden(b).length ? (
+                  <div style={{ marginTop: 6, color: '#c05621', fontSize: 12.5, lineHeight: 1.6 }}>
+                    ⚠️ {tx('الباقة دي مش ظاهرة في المتجر:')} {whyHidden(b).join(' · ')}
+                  </div>
+                ) : null}
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 <button type="button" className="btn sm" onClick={() => openEdit(b)}>{tx('تعديل')}</button>

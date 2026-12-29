@@ -45,7 +45,7 @@ const CSS = `
 @media(max-width:900px){.lpb-main{flex-direction:column-reverse}.lpb-side{width:100%;max-width:none;height:48vh;border-inline-end:0;border-top:1px solid var(--ln)}.lpb-stage{padding:8px}}
 `;
 
-export default function LandingBuilder({ page, storeUrl, sections, setSections, theme, setTheme, st, setSt, onSave, onClose }) {
+export default function LandingBuilder({ page, storeUrl, sections, setSections, theme, setTheme, st, setSt, onSave, onClose, groups = [] }) {
   const tx = useT();
   const { say } = useDash();
   const [tab, setTab] = useState('sections');
@@ -195,7 +195,7 @@ export default function LandingBuilder({ page, storeUrl, sections, setSections, 
             {cur && sub === 'content' && (
               <>
                 <h4 style={{ margin: '0 0 10px' }}>{SECTION_DEFS[cur.type]?.i} {SECTION_DEFS[cur.type]?.n}</h4>
-                <SectionFields s={cur} onChange={upd} />
+                <SectionFields s={cur} onChange={upd} groups={groups} />
               </>
             )}
             {cur && sub === 'style' && <StyleForm s={cur} onChange={upd} />}

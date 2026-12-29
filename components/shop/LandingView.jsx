@@ -24,6 +24,29 @@ const fillDays = (txt, cfg) => {
   return t0.replace(/\s*خلال\s*\{days\}\s*يوم\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
 };
 
+/* اختيار المقاس/اللون مشترك بين بلوك «خيارات المنتج» ونموذج الطلب */
+const OptsCtx = React.createContext(null);
+
+/* ترتيب الخيارات اللي التاجر ظبطه في المحرر: order = ترتيب المجموعات، vals = ترتيب القيم */
+function orderedGroups(p, d) {
+  const groups = Array.isArray(p?.variants) ? p.variants : [];
+  const order = Array.isArray(d?.order) ? d.order : [];
+  const vals = d?.vals && typeof d.vals === 'object' ? d.vals : {};
+  const rank = (n) => { const i = order.indexOf(n); return i < 0 ? 9999 : i; };
+  return groups
+    .map((g, i) => ({ g, i }))
+    .sort((a, b) => (rank(a.g.name) - rank(b.g.name)) || (a.i - b.i))
+    .map(({ g }) => {
+      const vo = Array.isArray(vals[g.name]) ? vals[g.name] : [];
+      const rv = (v) => { const i = vo.indexOf(v); return i < 0 ? 9999 : i; };
+      const values = (Array.isArray(g.values) ? g.values : [])
+        .map((v, i) => ({ v, i }))
+        .sort((a, b) => (rv(a.v) - rv(b.v)) || (a.i - b.i))
+        .map((x) => x.v);
+      return { ...g, values };
+    });
+}
+
 const ytId = (u) => { const m = String(u || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : ''; };
 const scrollToOrder = () => {
   track('LandingCTA', {});
@@ -121,6 +144,9 @@ function Section({ s, ctx }) {
             ) : null}
             {scarce ? <div className="lp-scar">🔥 {String(ctx.scarText).replace('{n}', p.stock_quantity)}</div> : null}
             <button type="button" className="lp-btn" onClick={scrollToOrder}>{d.cta || fn.cta_text || tx('اطلب الآن')} <span aria-hidden="true">←</span></button>
+            {d.cta2 ? (d.cta2_link
+              ? <a className="lp-btn2" href={d.cta2_link}>{d.cta2}</a>
+              : <button type="button" className="lp-btn2" onClick={scrollToOrder}>{d.cta2}</button>) : null}
             <div className="lp-trust">{trust.map((x, i) => { const [ic, t] = String(x).includes('|') ? String(x).split('|') : ['✔', x]; return <span key={i}><i>{ic}</i>{t}</span>; })}</div>
           </Reveal>
           {img ? (
@@ -225,6 +251,28 @@ function Section({ s, ctx }) {
           </Reveal>
         </section>
       );
+    case 'options': {
+      const groups = orderedGroups(p, d);
+      if (!groups.length) return null;
+      const o = ctx.opts || {};
+      const setO = ctx.setOpts || (() => {});
+      return (
+        <section className="lp-sec lp-n">
+          <Reveal>
+            <div className="lp-card">
+              {d.title ? <h2 className="lp-h2" style={{ marginTop: 0 }}>{d.title}</h2> : null}
+              {groups.map((g) => (
+                <div className="opt" key={g.name}>
+                  <b>{g.name}</b>
+                  <div className="chips">{g.values.map((v) => <button type="button" key={v} className={'chip' + (o[g.name] === v ? ' act' : '') + (valueSoldOut(g, v) ? ' off' : '')} disabled={valueSoldOut(g, v)} onClick={() => setO({ ...o, [g.name]: v })}>{v}{valueSoldOut(g, v) ? tx(' (نفد)') : ''}</button>)}</div>
+                </div>
+              ))}
+              {d.note ? <p className="mut" style={{ margin: '8px 0 0', fontSize: 14 }}>{d.note}</p> : null}
+            </div>
+          </Reveal>
+        </section>
+      );
+    }
     case 'order':
       return <OrderBox s={s} ctx={ctx} />;
     default:
@@ -236,13 +284,16 @@ function OrderBox({ s, ctx }) {
   const tx = useT();
   const { fn, p, price: basePrice, onSale: baseSale, cur, scarce } = ctx;
   const d = s.data || {};
-  const [opts, setOpts] = useState({});
+  const shared = React.useContext(OptsCtx);
+  const [ownOpts, setOwnOpts] = useState({});
+  const opts = shared ? shared.opts : ownOpts;
+  const setOpts = shared ? shared.setOpts : setOwnOpts;
   const ovr = overridePrice(p, opts) > 0;
   const price = unitPrice(p, opts);
   const onSale = baseSale && !ovr;
   const [qty, setQty] = useState(1);
-  const groups = p.variants || [];
-  const optsOk = groups.every((g) => opts[g.name]);
+  const groups = orderedGroups(p, d);
+  const optsOk = (p.variants || []).every((g) => opts[g.name]);
   const item = useMemo(() => ({ key: p.id, product_id: p.id, title: p.title, image: p.images[0] || '', price, qty, options: opts }), [p.id, qty, opts, price]);
   const maxQty = p.track_stock ? Math.max(1, Math.min(50, p.stock_quantity)) : 50;
   return (
@@ -260,7 +311,7 @@ function OrderBox({ s, ctx }) {
           </div>
           {soldOut(p) ? <div className="err">{tx('نفدت الكمية حالياً')}</div> : (
             <>
-              {groups.map((g) => (
+              {d.hide_opts ? null : groups.map((g) => (
                 <div className="opt" key={g.name}>
                   <b>{g.name}</b>
                   <div className="chips">{g.values.map((v) => <button type="button" key={v} className={'chip' + (opts[g.name] === v ? ' act' : '') + (valueSoldOut(g, v) ? ' off' : '')} disabled={valueSoldOut(g, v)} onClick={() => setOpts({ ...opts, [g.name]: v })}>{v}{valueSoldOut(g, v) ? tx(' (نفد)') : ''}</button>)}</div>
@@ -297,6 +348,9 @@ export default function LandingView({ funnel: fnProp, product: p, flow }) {
   const scarce = !!(cfg.scarcity?.enabled && scarTh > 0 && p.track_stock && p.stock_quantity > 0 && p.stock_quantity <= scarTh);
   const scarText = cfg.scarcity?.text || tx('باقي {n} قطع فقط!');
   const [light, setLight] = useState('');
+  /* اختيار المقاس/اللون في صفحة الهبوط: مصدر واحد لبلوك الخيارات ونموذج الطلب */
+  const [opts, setOpts] = useState({});
+  const optState = useMemo(() => ({ opts, setOpts }), [opts]);
   const sections = useMemo(() => {
     if (Array.isArray(fn.sections) && fn.sections.length) return fn.sections.filter((x) => x && x.on !== false);
     const out = [{ id: 'h', type: 'hero', data: { title: fn.headline, subtitle: fn.subheadline } }];
@@ -383,6 +437,15 @@ export default function LandingView({ funnel: fnProp, product: p, flow }) {
         .lp-scar{display:inline-block;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:14px;padding:6px 14px;border-radius:99px;margin:2px 0 14px}.lp-scar.sm{font-size:12px;padding:3px 10px;margin:4px 0 0}
         .lp-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:420px;border:0;cursor:pointer;font-family:inherit;font-size:19px;font-weight:900;color:var(--lp-btn-text);padding:17px 30px;border-radius:calc(var(--lp-r) + 2px);background:linear-gradient(135deg,var(--lp-primary),var(--lp-dark));box-shadow:0 18px 34px -14px var(--lp-primary);animation:lpring 2.4s infinite;transition:transform .2s}
         .lp-btn:hover{transform:translateY(-2px)}.lp-btn:active{transform:scale(.98)}
+        .lp-btn2{display:inline-flex;align-items:center;justify-content:center;width:100%;max-width:420px;margin-top:10px;padding:15px 26px;border-radius:calc(var(--lp-r) + 2px);border:2px solid var(--lp-primary);background:transparent;color:var(--lp-primary);font-family:inherit;font-size:16.5px;font-weight:900;cursor:pointer;text-decoration:none;transition:transform .2s,background .2s}
+        .lp-btn2:hover{transform:translateY(-2px);background:var(--lp-soft)}
+        /* شرايح خيارات المنتج (مقاس/لون) جوه صفحة الهبوط: نفس شكل شرايح صفحة المنتج */
+        .lp .opt{margin:0 0 10px}
+        .lp .opt b{display:block;font-size:14.5px;font-weight:800;margin-bottom:6px}
+        .lp .chips{display:flex;flex-wrap:wrap;gap:8px}
+        .lp .chip{border:1.5px solid var(--lp-line);background:var(--lp-card);color:var(--lp-text);border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+        .lp .chip.act{background:var(--lp-primary);color:var(--lp-btn-text);border-color:var(--lp-primary)}
+        .lp .chip.off{opacity:.45;cursor:not-allowed;text-decoration:line-through}
         .lp-btn::after{content:'';position:absolute;top:0;left:0;width:34%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:translateX(-170%) skewX(-20deg);animation:lpshine 3.4s ease-in-out infinite}
         .lp-btn-w{background:#fff;color:var(--lp-dark);box-shadow:0 18px 34px -16px rgba(0,0,0,.5)}
         @keyframes lpshine{0%,55%{transform:translateX(-170%) skewX(-20deg)}100%{transform:translateX(480%) skewX(-20deg)}}
@@ -461,11 +524,13 @@ export default function LandingView({ funnel: fnProp, product: p, flow }) {
         @media(prefers-reduced-motion:reduce){.lp-rv{opacity:1;transform:none;transition:none}.lp-btn,.lp-btn::after,.lp-frame img{animation:none}.lp-sticky{animation:none}}
       `}</style>
       <div className="lp-wrap">
+        <OptsCtx.Provider value={optState}>
         {all.map((s) => (
           <SectionWrap key={s.id} s={s} builder={builder} picked={sel === s.id} onPick={pick}>
-            <Section s={s} ctx={ctx} />
+            <Section s={s} ctx={{ ...ctx, opts: optState.opts, setOpts: optState.setOpts }} />
           </SectionWrap>
         ))}
+        </OptsCtx.Provider>
         
       </div>
       {st.sticky_cta && showSticky ? (

@@ -21,7 +21,7 @@ export function Inp({ f, v, set }) {
 const wide = (f) => f[2] === 'area' || f[2] === 'img';
 
 /* محتوى القسم: الحقول + القوائم + الصور */
-export function SectionFields({ s, onChange }) {
+export function SectionFields({ s, onChange, groups = [] }) {
   const tx = useT();
   const T = SECTION_DEFS[s.type];
   if (!T) return <div className="mut">{tx('نوع قسم غير معروف')}</div>;
@@ -31,11 +31,51 @@ export function SectionFields({ s, onChange }) {
   const setItem = (i, k, v) => set(T.list.k, items.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   const moveItem = (i, dir) => { const b = [...items]; const j = i + dir; if (j < 0 || j >= b.length) return; [b[i], b[j]] = [b[j], b[i]]; set(T.list.k, b); };
   const imgs = T.imgs ? (d[T.imgs] || []) : [];
+  /* ترتيب الخيارات (مقاس/لون) لبلوك «خيارات المنتج»: ترتيب المجموعات والقيم بالأسهم */
+  const gs = Array.isArray(groups) ? groups : [];
+  const order = Array.isArray(d.order) ? d.order : [];
+  const rankOf = (n) => { const i = order.indexOf(n); return i < 0 ? 9999 : i; };
+  const groupsSorted = gs.map((g, i) => ({ g, i })).sort((a, b) => (rankOf(a.g.name) - rankOf(b.g.name)) || (a.i - b.i)).map((x) => x.g);
+  const setOrder = (names) => set('order', names);
+  const moveGroup = (i, dir) => { const names = groupsSorted.map((g) => g.name); const j = i + dir; if (j < 0 || j >= names.length) return; [names[i], names[j]] = [names[j], names[i]]; setOrder(names); };
+  const valsOf = (name) => {
+    const g = gs.find((x) => x.name === name);
+    const cur = Array.isArray((d.vals || {})[name]) ? d.vals[name] : [];
+    const list = Array.isArray(g?.values) ? g.values : [];
+    return list.map((v, i) => ({ v, i })).sort((a, b) => { const ra = cur.indexOf(a.v), rb = cur.indexOf(b.v); return ((ra < 0 ? 9999 : ra) - (rb < 0 ? 9999 : rb)) || (a.i - b.i); }).map((x) => x.v);
+  };
+  const moveVal = (name, i, dir) => { const list = valsOf(name); const j = i + dir; if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; set('vals', { ...(d.vals || {}), [name]: list }); };
   return (
     <div>
       <div className="fgrid">
         {T.f.map((f) => <Field key={f[0]} l={f[1]} full={wide(f)}><Inp f={f} v={d[f[0]]} set={set} /></Field>)}
       </div>
+      {T.custom === 'options' ? (
+        <div style={{ marginTop: 12 }}>
+          <h4 style={{ margin: '0 0 6px' }}>{tx('ترتيب الخيارات')}</h4>
+          {!gs.length ? <p className="mut">{tx('اختار منتج الصفحة من الشاشة الرئيسية الأول، وبعدها خياراته (مقاس/لون) هتظهر هنا للترتيب.')}</p> : (
+            <>
+              <p className="mut" style={{ margin: '0 0 8px' }}>{tx('الأول فوق هو اللي العميل يشوفه الأول.')}</p>
+              {groupsSorted.map((g, i) => (
+                <div key={g.name} className="card" style={{ padding: 10, marginBottom: 8 }}>
+                  <div className="row" style={{ marginBottom: 6 }}>
+                    <b style={{ flex: 1 }}>{g.name}</b>
+                    <button type="button" className="btn sm" onClick={() => moveGroup(i, -1)} disabled={i === 0} aria-label={tx('لأعلى')}>↑</button>
+                    <button type="button" className="btn sm" onClick={() => moveGroup(i, 1)} disabled={i === groupsSorted.length - 1} aria-label={tx('لأسفل')}>↓</button>
+                  </div>
+                  {valsOf(g.name).map((v, j) => (
+                    <div key={v} className="row" style={{ padding: '2px 0' }}>
+                      <span style={{ flex: 1, fontSize: 13 }}>{v}</span>
+                      <button type="button" className="btn sm" onClick={() => moveVal(g.name, j, -1)} disabled={j === 0} aria-label={tx('لأعلى')}>↑</button>
+                      <button type="button" className="btn sm" onClick={() => moveVal(g.name, j, 1)} disabled={j === valsOf(g.name).length - 1} aria-label={tx('لأسفل')}>↓</button>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+      ) : null}
       {T.list && (
         <div style={{ marginTop: 10 }}>
           {items.map((it, i) => (

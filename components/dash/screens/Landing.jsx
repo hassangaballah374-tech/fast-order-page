@@ -144,7 +144,7 @@ function Editor({ page, onSave, onBack, storeUrl, prods }) {
   const url = `${storeUrl}/f/${slugify(slug || name)}`;
   return (
     <>
-      {vb && <LandingBuilder page={page} storeUrl={storeUrl} sections={sections} setSections={setSections} theme={theme} setTheme={setTheme} st={st} setSt={setSt} onSave={save} onClose={() => setVb(false)} />}
+      {vb && <LandingBuilder page={page} storeUrl={storeUrl} sections={sections} setSections={setSections} theme={theme} setTheme={setTheme} st={st} setSt={setSt} onSave={save} onClose={() => setVb(false)} groups={(prods.byId[String(productId)] || {}).variants || []} />}
       <PageHead title={tx('تعديل: {1}', [page.name])} sub={tx('كل تغيير يظهر في الصفحة بعد الحفظ')}>
         <button type="button" className="btn p" onClick={() => setVb(true)}>{tx('🎨 المحرر البصري')}</button>
         <button type="button" className="btn" onClick={onBack}>{tx('← رجوع')}</button>
