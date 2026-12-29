@@ -199,7 +199,7 @@ function PdpLayout({ draft, set }) {
   return (
     <div style={{ marginTop: 14 }}>
       <h4 style={{ margin: '0 0 6px' }}>{tx('ترتيب وإخفاء عناصر صفحة المنتج (ديسكتوب)')}</h4>
-      <p className="mut" style={{ margin: '0 0 10px', fontSize: 12.5 }}>{tx('الأول فوق هو اللي يظهر الأول. العنصر المخفي بيتشال من الديسكتوب — الموبايل بيفضل بترتيبه الأصلي.')}</p>
+      <p className="mut" style={{ margin: '0 0 10px', fontSize: 12.5 }}>{tx('الأول فوق هو اللي يظهر الأول. العنصر المخفي بيتشال من صفحة المنتج خالص (ديسكتوب وموبايل). الترتيب الجديد بيتطبق على الديسكتوب، والموبايل بيفضل بترتيبه الأصلي.')}</p>
       {order.map((k, i) => {
         const row = PDP_BLOCKS.find((x) => x[0] === k);
         if (!row) return null;
