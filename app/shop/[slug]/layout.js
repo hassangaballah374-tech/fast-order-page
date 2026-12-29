@@ -3,10 +3,13 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { loadStore, publicCfg, getPages, getCategories, getPixels, getZonesPublic, getBlocks, getBundleCount, onColor } from '../../../lib/storeData';
 import { themeById, FONTS, GTM_RE } from '../../../lib/storeKit';
-import { fontHref } from '../../../lib/themes100';
+import { packCss, patternCss, themeTokens, designFor } from '../../../lib/themes100';
 import { SHOP_CSS } from '../../../components/shop/style';
 import { SYS_CSS } from '../../../components/shop/systemCss';
+import { DS_CSS } from '../../../components/shop/designSystem';
+import { NK_CSS } from '../../../components/shop/nikeCss';
 import { SHOP_BASE } from '../../../lib/themeModern';
+import { fontPairHref, nightPalette, bodyFontFor } from '../../../lib/designTokens';
 import { StoreProvider } from '../../../components/shop/StoreContext';
 import Tracker from '../../../components/shop/tracker';
 import { getT } from '../../../lib/i18n/server';
@@ -72,22 +75,37 @@ export default async function ShopLayout({ children, params }) {
   /* ثيمات سبايك (pal) بتستخدم درجات ثابتة للهيرو والفوتر؛ لو اللون مخصص نشتق الدرجات منه */
   const palVars = th.pal && customColor && HEX.test(customColor) ? { '--deep': customColor, '--tint': mixc(customColor, '#ffffff', 0.86), '--tint2': mixc(customColor, '#ffffff', 0.92) } : {};
   const font = FONTS.includes(b.font) ? b.font : (th.font || 'Cairo');
-  const radius = Math.max(0, Math.min(30, Number(b.radius) || th.radius));
-  const cols = Math.max(2, Math.min(4, Number(b.columns) || 4));
+  const bodyFont = bodyFontFor(font);
+  /* لوحة ليلية لكل ثيم (مش لهوية سبايك بس): الوضع الليلي كان بيقلب كل الثيمات على نفس الكحلي */
+  const night = th.dark ? null : (th.n || nightPalette(th));
+  /* قيم الثيم الفعلية من مصدر واحد: نفس الدالة اللي شاشة الثيمات بتعرضها */
+  const TK = themeTokens(th, b);
+  const radius = TK.radius;
+  /* عدد أعمدة المنتجات: لحد 8 زي ما التاجر بيختار، وعندنا نسخة أضيق للشاشات الأصغر */
+  const cols = Math.max(2, Math.min(8, Number(b.columns) || 4));
+  const colsSm = Math.max(2, Math.min(6, cols));
+  /* لون شريط الإعلان: اختياري من شاشة التصميم. لو فاضي، الشريط يرجع لسلوك الثيم زي ما كان.
+     لون النص بيتحسب تلقائي (أبيض/أسود) حسب سطوع اللون المختار عشان يبان دايمًا. */
+  const annC = HEX.test(b.ann_color || '') ? b.ann_color : '';
   const style = {
-    '--c': color, '--onc': onColor(color), '--bg': th.bg, '--card': th.card, '--ink': th.ink, '--mut': th.mut, '--ln': th.ln,
+    '--c': TK.color, '--onc': onColor(TK.color), '--bg': TK.bg, '--card': th.card, '--ink': TK.ink, '--mut': th.mut, '--ln': th.ln,
     ...(th.pal ? { '--tint': th.tint, '--tint2': th.tint2, '--deep': th.deep } : {}),
-    ...(th.pal && th.n ? { '--n-bg': th.n.bg, '--n-card': th.n.card, '--n-ink': th.n.ink, '--n-mut': th.n.mut, '--n-ln': th.n.ln, '--n-tint': th.n.tint, '--n-tint2': th.n.tint2, '--n-deep': th.n.deep, '--n-c': th.n.c, '--n-onc': th.n.onc } : {}),
+    ...(night ? { '--n-bg': night.bg, '--n-card': night.card, '--n-ink': night.ink, '--n-mut': night.mut, '--n-ln': night.ln, '--n-tint': night.tint, '--n-tint2': night.tint2, '--n-deep': night.deep, '--n-c': night.c, '--n-onc': night.onc, '--n-btn': night.c, '--n-onbtn': night.onc } : {}),
     ...themeVars, ...palVars,
-    ...(customColor ? { '--btn': color, '--onbtn': onColor(color) } : {}),
-    '--r': `${radius}px`, '--cols': cols, '--font': `'${font}'`, colorScheme: th.dark ? 'dark' : 'light',
+    ...(customColor ? { '--btn': TK.color, '--onbtn': onColor(TK.color) } : {}),
+    ...(annC ? { '--ann-bg': annC, '--ann-ink': onColor(annC) } : {}),
+    '--r': `${radius}px`, '--cols': cols, '--cols-sm': colsSm, '--font': `'${font}'`, '--font-display': `'${font}'`, '--font-body': `'${bodyFont}'`, colorScheme: th.dark ? 'dark' : 'light',
   };
-  const cls = `spk ${b.card_style === 'outline' ? 'outline' : b.card_style === 'flat' ? 'flat' : 'soft'}`;
+  /* الهيرو مخفي: كلاس على الغلاف عشان أول قسم يطلع لفوق ومايسيبش فراغ مكان الهيرو */
+  const heroOff = b.hero_hide === 'hide';
+  const cls = `spk ${b.card_style === 'outline' ? 'outline' : b.card_style === 'flat' ? 'flat' : 'soft'}${annC ? ' ann-custom' : ''}${heroOff ? ' hero-off' : ''}`;
   const inFrame = headers().get('sec-fetch-dest') === 'iframe';
   const gtm = store.live && !inFrame && GTM_RE.test(String(cfg.tracking.gtm_id || '').trim()) ? String(cfg.tracking.gtm_id).trim() : '';
   const pubCfg = publicCfg(cfg);
   /* مفتاح Turnstile العام (اختياري): لو مش متسجّل، نموذج الطلب بيشتغل عادي من غير ويدجت */
   pubCfg.turnstile = { site_key: turnstileSiteKey() };
+  /* ترتيب صفحة المنتج الخاص بالثيم (مثلاً shopcom): الشاشة بتقراه عشان تعرف أي ليّاوت ترسم */
+  pubCfg.themeLayout = designFor(th.id).layout || '';
   if (store.whatsapp_button === false) pubCfg.whatsapp = { ...pubCfg.whatsapp, enabled: false };
   /* بوابات الدفع الأونلاين المفعّلة (أسماء فقط، من غير أي مفاتيح) */
   pubCfg.payments = [];
@@ -96,12 +114,19 @@ export default async function ShopLayout({ children, params }) {
   const footerPages = pages.filter((p) => p.in_footer).map((p) => ({ title: p.title, slug: p.slug }));
 
   return (
-    <div className={cls} style={style} data-p={th.p || 'clean'} data-ob="1" data-dk={th.dark ? '1' : '0'} data-pal={th.pal ? '1' : '0'} data-dk0={th.dark ? '1' : '0'} dir={L.dir} lang={L.lang} suppressHydrationWarning>
+    <div className={cls} style={style} data-p={th.p || 'clean'} data-pat={th.pat || 'none'} data-ob="1" data-ds="2" data-btn={TK.btnShape} data-bs={TK.btnSize} data-dk={th.dark ? '1' : '0'} data-pal={th.pal ? '1' : '0'} data-dk0={th.dark ? '1' : '0'} dir={L.dir} lang={L.lang} suppressHydrationWarning>
       {b.night_toggle !== false ? <script dangerouslySetInnerHTML={{ __html: `try{var r=document.currentScript.parentNode;if(localStorage.getItem('spike_mode_'+${JSON.stringify(String(store.store_slug)).replace(/</g, '\\u003c')})==='night'){r.setAttribute('data-mode','night');r.setAttribute('data-dk','1')}}catch(e){}` }} /> : null}
-      <style dangerouslySetInnerHTML={{ __html: SHOP_CSS + SHOP_BASE + SYS_CSS }} />
+      {/* الترتيب مقصود: الأساس ← النظام ← شخصية الثيم ونقشه ← طبقة نظام التصميم v2 (بترقّي كل الثيمات) */}
+      <style dangerouslySetInnerHTML={{ __html: SHOP_CSS + SHOP_BASE + SYS_CSS + (th.p ? packCss(th.p) : '') + (th.pat && th.pat !== 'none' ? patternCss(th.pat) : '') + DS_CSS + NK_CSS }} />
        <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-      <link rel="stylesheet" href={fontHref(font)} />
+      <link rel="stylesheet" href={fontPairHref(font)} />
+      {/* خط الواجهة المرجعي (Nike layer): عربي ولاتيني من عائلة واحدة، رخصة OFL — محتاج وزن 500 */}
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" />
+      {/* وجه العرض: Fraunces للإنجليزي، Cairo 900 للعربي — واحد بس بيتحمّل، وبيتبعت من السيرفر مع أول بايت */}
+      {L.lang === 'en'
+        ? <link id="spk-fraunces" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&display=swap" />
+        : <link id="spk-cairo900" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@900&display=swap" />}
       <StoreProvider slug={store.store_slug} name={store.store_name || ''} cfg={pubCfg} pages={footerPages} categories={categories} zones={zones} live={store.live} reason={store.reason} hasBundles={bundleCount > 0 && cfg.bundles.enabled !== false}>
         <Tracker pixels={store.live && !inFrame ? pixels : []} gtm={gtm} />
         <Shell footerExtra={<Blocks list={blocks.filter((x) => x.placement === 'footer')} />}>{children}</Shell>

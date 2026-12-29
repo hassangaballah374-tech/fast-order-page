@@ -26,7 +26,16 @@ export async function POST(req) {
   /* حد أقصى لكل متجر عشان ما حدش يملّا الجدول */
   const { count } = await sb.from('stock_alerts').select('id', { count: 'exact', head: true }).eq('store_id', storeKey(store)).eq('notified', false);
   if ((count || 0) > 5000) return NextResponse.json({ ok: false, error: T('غير متاح حالياً') }, { status: 429 });
-  const { error } = await sb.from('stock_alerts').upsert({ store_id: storeKey(store), product_id: String(prod.id), product_title: String(prod.title || '').slice(0, 200), phone, notified: false }, { onConflict: 'store_id,product_id,phone' });
+  /* المقاس اختياري: لو جاي بنسجله على المقاس ده لوحده. لو العمود لسه مش موجود في قاعدة البيانات
+     بنحفظ على مستوى المنتج ونكتب المقاس جوه العنوان، فالبيانات ما بتضيعش. */
+  const size = String(body.size || '').trim().slice(0, 20);
+  const base = { store_id: storeKey(store), product_id: String(prod.id), product_title: String(prod.title || '').slice(0, 200), phone, notified: false };
+  let { error } = size
+    ? await sb.from('stock_alerts').upsert({ ...base, size }, { onConflict: 'store_id,product_id,size,phone' })
+    : await sb.from('stock_alerts').upsert(base, { onConflict: 'store_id,product_id,phone' });
+  if (error && size) {
+    ({ error } = await sb.from('stock_alerts').upsert({ ...base, product_title: `${base.product_title} · ${size}`.slice(0, 200) }, { onConflict: 'store_id,product_id,phone' }));
+  }
   if (error) return NextResponse.json({ ok: false, error: T('تعذر الحفظ، حاول تاني') }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

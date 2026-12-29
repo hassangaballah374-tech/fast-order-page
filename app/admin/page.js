@@ -1899,7 +1899,7 @@ export default function SpikeSuperAdminDashboard() {
 
       {/* ===== SPIKE admin theme — استبدل بلوك <style jsx global> القديم بالكامل بهذا ===== */}
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
 
         /* ---------- Tokens ---------- */
         .spike-dashboard {
@@ -1918,7 +1918,7 @@ export default function SpikeSuperAdminDashboard() {
           --accent-text: #014D6F;
           --danger: #c95e53;
           --shadow: 0 10px 30px -14px rgba(1, 58, 85, 0.22);
-          font-family: 'Tajawal', 'Inter', sans-serif;
+          font-family: 'IBM Plex Sans', 'IBM Plex Sans Arabic', sans-serif;
           font-size: 14px;
           color: var(--ink);
           background:
@@ -1950,7 +1950,7 @@ export default function SpikeSuperAdminDashboard() {
         .spike-dashboard [class*='text-[9px]'] { font-size: 11px; }
         .spike-dashboard h3 { color: var(--ink); line-height: 1.5; font-weight: 800; }
         .spike-dashboard .font-mono {
-          font-family: 'Inter', 'Tajawal', sans-serif;
+          font-family: 'IBM Plex Sans', 'IBM Plex Sans Arabic', sans-serif;
           font-variant-numeric: tabular-nums;
         }
         .spike-dashboard .text-slate-400,

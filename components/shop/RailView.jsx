@@ -3,6 +3,8 @@ import { useT } from '../I18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Ph, PriceEl, QuickPick, FocusSheet, useBrowseCart, pad2 } from './browseKit';
+import { money, effectivePrice } from '../../lib/storeKit';
+import { useShop } from './StoreContext';
 
 /* عرض «الشماعة»: سكة ذهبية منحنية على عرض الشاشة، القطع متعلقة عليها بشماعات وتتأرجح مع سرعة التحريك.
    العجلة/السحب/الأسهم بتحرّك السكة بقصور ذاتي. القطعة اللي تقف عليها بتلف وتواجهك وتكبر، والجيران بيبعدوا،
@@ -16,10 +18,13 @@ const NEIGH = [0, 50, 24, 9, 0];
 export default function RailView({ list = [] }) {
   const tx = useT();
   const cart = useBrowseCart();
+  const shop = useShop();
+  /* صورة القطعة المفرّغة (cutout) لو التاجر رفعها، وإلا صورة المنتج العادية */
+  const cut = (id) => { const m = (shop && shop.cfg && shop.cfg.browse && shop.cfg.browse.cutouts) || {}; return m[String(id)] || ''; };
   const items = list.slice(0, 30);
   const n = items.length;
   const root = useRef(null); const zone = useRef(null); const pathMain = useRef(null); const pathSh = useRef(null); const pathHi = useRef(null);
-  const els = useRef([]); const swayEls = useRef([]); const thumb = useRef(null);
+  const els = useRef([]); const swayEls = useRef([]);
   const S = useRef({ cur: 0, target: 0, vel: 0, last: 0, dragging: false, hover: -1, sway: [], av: [], drag: null, moved: false, cdx: [], layout: { start: 0, gap: 100, w: 0, max: 0 } });
   const [hover, setHover] = useState(-1);
   const [pin, setPin] = useState(-1); /* آخر قطعة وقفت عليها: بتفضل مختارة عشان تقدر توصل لزر «للخلف» */
@@ -92,7 +97,6 @@ export default function RailView({ list = [] }) {
           sw.style.transform = `rotate(${s.sway[i]}deg)`;
         }
       }
-      if (thumb.current) thumb.current.style.insetInlineStart = `${(L.max ? s.cur / L.max : 0) * 42}%`;
       setCenter((c) => (c === best ? c : best));
       raf = requestAnimationFrame(frame);
     };
@@ -127,7 +131,7 @@ export default function RailView({ list = [] }) {
     <div className="rl2" ref={root}>
       <div className="rl2-zone" ref={zone} tabIndex={0} role="listbox" aria-label={tx('المنتجات على الشماعة، استخدم الأسهم أو اسحب')}>
         <svg className="rl2-svg" aria-hidden="true" width="100%" height="100%">
-          <defs><linearGradient id="rl2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E9DCBC" /><stop offset=".45" stopColor="#C2A877" /><stop offset="1" stopColor="#7F6743" /></linearGradient></defs>
+          <defs><linearGradient id="rl2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="rl2-s1" /><stop offset=".45" className="rl2-s2" /><stop offset="1" className="rl2-s3" /></linearGradient><linearGradient id="rl2wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="rl2-w1" /><stop offset=".42" className="rl2-w2" /><stop offset="1" className="rl2-w3" /></linearGradient><linearGradient id="rl2brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="rl2-b1" /><stop offset=".45" className="rl2-b2" /><stop offset="1" className="rl2-b3" /></linearGradient><radialGradient id="rl2csh"><stop offset="0" className="rl2-sh1" /><stop offset="1" className="rl2-sh2" /></radialGradient></defs>
           <path ref={pathSh} fill="none" stroke="rgba(80,60,35,.12)" strokeWidth="3" transform="translate(0 4)" />
           <path ref={pathMain} fill="none" stroke="url(#rl2g)" strokeWidth="5.2" strokeLinecap="round" />
           <path ref={pathHi} fill="none" stroke="rgba(255,247,226,.85)" strokeWidth="1.1" transform="translate(0 -1.3)" />
@@ -138,13 +142,21 @@ export default function RailView({ list = [] }) {
           return (
             <div key={it.id} className={'rl2-g' + (i === active ? ' on' : '')} ref={(el) => { els.current[i] = el; }} style={{ zIndex: i === active ? 5 : 1 }}>
               <div className="rl2-sw" ref={(el) => { swayEls.current[i] = el; }}>
+                  <svg className="rl2-hk" viewBox="0 0 88 46" aria-hidden="true">
+                    <ellipse className="rl2-hk-cs" cx="44" cy="11.5" rx="5.8" ry="1.3" fill="url(#rl2csh)" />
+                    <path className="rl2-hk-tip" d="M48.26 17.04 C48.85 18.4 48.45 20 46.2 20.5" fill="none" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" />
+                    <path className="rl2-hk-hook" d="M44 24 V20.05 A7.4 5 0 1 1 48.26 10.96" fill="none" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" />
+                    <rect className="rl2-hk-neck" x="41.6" y="20.4" width="4.8" height="5" rx="2.2" fill="url(#rl2wood)" />
+                    <path className="rl2-hk-body" d="M44 23.5 C37.6 26.9 20.2 34.1 7.6 37.5 C5.8 38 5.1 39.1 5.6 40.6 C6.1 42.1 7.7 42.6 9.3 42.1 L44 30.7 L78.7 42.1 C80.3 42.6 81.9 42.1 82.4 40.6 C82.9 39.1 82.2 38 80.4 37.5 C67.8 34.1 50.4 26.9 44 23.5 Z" fill="url(#rl2wood)" />
+                    <path className="rl2-hk-hi" d="M44 25.1 C37.8 28.3 21.6 35.1 9.6 38.5" fill="none" strokeWidth="1.3" strokeLinecap="round" />
+                    <path className="rl2-hk-lo" d="M44 29.5 C30 34.5 18 38.5 9.8 40.9" fill="none" strokeWidth="1.2" strokeLinecap="round" />
+                  </svg>
                 <div className="rl2-lift" style={{ transform: face ? 'translateY(10px) scale(1.18)' : 'none' }}>
-                  <svg className="rl2-hk" viewBox="0 0 60 34" aria-hidden="true"><path d="M30 2c-4 0-6 3-6 6 0 2 1 3 3 4l-22 14c-2 1-1 4 1 4h48c2 0 3-3 1-4L33 12" fill="none" stroke="#5a4330" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                   <div className="rl2-in" style={{ transform: `rotateY(${(face ? 0 : -64) + (back ? 180 : 0)}deg)` }}>
-                    <span className="rl2-f">{it.images[0] ? <img src={it.images[0]} alt="" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" draggable="false" /> : <Ph p={it} />}</span>
+                    <span className="rl2-f">{(cut(it.id) || it.images[0]) ? <img src={cut(it.id) || it.images[0]} alt="" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" draggable="false" /> : <Ph p={it} />}</span>
                     {it.images[1] ? <span className="rl2-b"><img src={it.images[1]} alt="" loading="lazy" decoding="async" draggable="false" /></span> : null}
                   </div>
-                  <span className="rl2-tg num" style={{ transform: `rotate(${[-5, 4, -3, 6, -4, 3, -6, 4, -3, 5][i % 10]}deg)` }}>{pad2(i + 1)}</span>
+                  <span className="rl2-tg num" style={{ transform: `translateX(-50%) rotate(${[-5, 4, -3, 6, -4, 3, -6, 4, -3, 5][i % 10]}deg)` }}>{money(effectivePrice(it), cart.cur)}</span>
                 </div>
               </div>
               <button type="button" className="rl2-hit" role="option" aria-selected={i === active} aria-label={it.title}
@@ -155,7 +167,9 @@ export default function RailView({ list = [] }) {
           );
         })}
       </div>
-      <div className="rl2-bar" aria-hidden="true"><span className="rl2-pt"><i ref={thumb} /></span></div>
+      <div className="rl2-bar" aria-hidden="true">{Array.from({ length: Math.min(n, 12) }, (_, d) => (
+        <i key={d} className={Math.round((active * (Math.min(n, 12) - 1)) / Math.max(1, n - 1)) === d ? 'on' : ''} />
+      ))}</div>
       <div className="rl2-info" key={p.id}>
         <div className="ob-cnt num" dir="ltr">{pad2(active + 1)} / {pad2(n)}</div>
         <h3>{p.title}</h3>

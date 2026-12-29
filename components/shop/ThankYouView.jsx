@@ -6,6 +6,7 @@ import { useShop } from './StoreContext';
 import { track } from './tracker';
 import { money, waLink, normalizePhone, isValidEgPhone, safeUrl } from '../../lib/storeKit';
 import { flowHit } from './flowClient';
+import Icon from './Icons';
 
 /* طلب بانستا باي: تعليمات التحويل + تسجيل رقم العملية (التاجر هو اللي بيأكد استلام الفلوس) */
 function InstaPayBox({ o, cur, tx }) {
@@ -24,16 +25,16 @@ function InstaPayBox({ o, cur, tx }) {
   };
   return (
     <div className="card" style={{ margin: '0 auto 14px', maxWidth: 520, textAlign: 'center' }}>
-      <b>{tx('⚡ حوّل المبلغ عبر انستا باي')}</b>
+      <b><Icon name="bolt" size={16} /> {tx('حوّل المبلغ عبر انستا باي')}</b>
       <p className="mut" style={{ margin: '6px 0' }}>{tx('حوّل المبلغ على العنوان ده، وطلبك هيتأكد أول ما التاجر يستلم التحويل.')}</p>
       <div className="num" style={{ fontSize: 22, fontWeight: 900, direction: 'ltr', wordBreak: 'break-all' }}>{p.address}</div>
       {p.name ? <p className="mut" style={{ marginTop: 4 }}>{tx('باسم: {1}', [p.name])}</p> : null}
-      <button type="button" className="b" style={{ marginTop: 8 }} onClick={copy}>{copied ? tx('تم النسخ ✓') : tx('نسخ العنوان')}</button>
+      <button type="button" className="b" style={{ marginTop: 8 }} onClick={copy}>{copied ? <><Icon name="check" size={14} /> {tx('تم النسخ')}</> : tx('نسخ العنوان')}</button>
       <p style={{ marginTop: 10, fontWeight: 800 }}>{tx('المبلغ: {1}', [money(Number(o.total) || 0, cur)])}</p>
       {p.note ? <p className="mut" style={{ fontSize: 13 }}>{p.note}</p> : null}
       {o.token ? (
         state === 'ok'
-          ? <p style={{ marginTop: 10, color: '#2f855a', fontWeight: 700 }}>{tx('✅ سجّلنا رقم العملية. هنراجعه ونأكد طلبك.')}</p>
+          ? <p style={{ marginTop: 10, color: 'var(--ok)', fontWeight: 700 }}><Icon name="check" size={14} /> {tx('سجّلنا رقم العملية. هنراجعه ونأكد طلبك.')}</p>
           : (
             <div style={{ marginTop: 12 }}>
               <input className="in" dir="ltr" inputMode="text" placeholder={tx('رقم عملية التحويل (اختياري)')} value={ref} onChange={(e) => { setRef(e.target.value); if (state) setState(''); }} style={{ textAlign: 'center' }} />
@@ -83,7 +84,7 @@ export default function ThankYouView({ flow }) {
   if (!o) {
     return (
       <div className="wrap empty">
-        <div style={{ fontSize: 56 }}>📦</div>
+        <div className="mc-empty-ic"><Icon name="box" size={56} /></div>
         <h2>{tx('لا توجد بيانات طلب')}</h2>
         <p className="mut" style={{ margin: '8px 0 16px' }}>{tx('لو طلبت قبل كده تقدر تتابع طلبك من صفحة التتبع')}</p>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -99,7 +100,7 @@ export default function ThankYouView({ flow }) {
   const trackHref = `${base}/track${o.token ? `?token=${encodeURIComponent(o.token)}` : ''}`;
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const share = async () => {
-    const data = { title: name, text: tx('اشتريت من {1} 🛍️', [name]), url: `${origin}${base}` };
+    const data = { title: name, text: tx('اشتريت من {1}', [name]), url: `${origin}${base}` };
     try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); alert(tx('تم نسخ رابط المتجر')); } } catch { /* تجاهل */ }
   };
 
@@ -107,11 +108,11 @@ export default function ThankYouView({ flow }) {
     <div className="wrap ty">
       <div className="confetti" aria-hidden="true">{Array.from({ length: 26 }, (_, i) => <i key={i} style={{ left: `${(i * 3.9 + 2) % 100}%`, animationDelay: `${(i % 9) * 0.11}s`, background: ['var(--c)', '#f59e0b', '#ec4899', '#3b82f6'][i % 4] }} />)}</div>
       <div className="ty-ok" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="M14 27l8 8 16-17" /></svg></div>
-      <h1 style={{ margin: '10px 0' }}>{tx(ty.title || 'تم استلام طلبك 🎉')}</h1>
+      <h1 style={{ margin: '10px 0' }}>{tx(ty.title || 'تم استلام طلبك')}</h1>
       <p className="mut" style={{ maxWidth: 520, margin: '0 auto 18px' }}>{tx(ty.message)}</p>
       {o.pay && o.pay.type === 'fawry_ref' ? (
         <div className="card" style={{ margin: '0 auto 14px', maxWidth: 520, textAlign: 'center' }}>
-          <b>{tx('🏪 ادفع بكود فوري')}</b>
+          <b><Icon name="store" size={16} /> {tx('ادفع بكود فوري')}</b>
           <p className="mut" style={{ margin: '6px 0' }}>{tx('اذكر الكود ده في أي منفذ فوري أو من تطبيق فوري أو ATM، وبعدها الطلب بيتأكد تلقائياً.')}</p>
           <div className="num" style={{ fontSize: 28, fontWeight: 900, letterSpacing: 2, direction: 'ltr' }}>{o.pay.reference}</div>
           <button type="button" className="b" style={{ marginTop: 8 }} onClick={() => { try { navigator.clipboard.writeText(String(o.pay.reference)); } catch { /* تجاهل */ } }}>{tx('نسخ الكود')}</button>
@@ -122,8 +123,8 @@ export default function ThankYouView({ flow }) {
       {o.pay && o.pay.type === 'redirect' ? (
         <div className="card" style={{ margin: '0 auto 14px', maxWidth: 520, textAlign: 'center' }}>
           {payQs === 'false'
-            ? <><b>{tx('⚠️ الدفع ما تمش')}</b><p className="mut" style={{ marginTop: 6 }}>{tx('لو اتخصم منك مبلغ هيتأكد الطلب تلقائياً. لو لأ، الطلب هيتلغي تلقائياً، تقدر تطلب تاني أو تختار الدفع عند الاستلام.')}</p></>
-            : <><b>{tx('✅ تم استلام عملية الدفع')}</b><p className="mut" style={{ marginTop: 6 }}>{tx('بنأكد الدفع مع البنك، وهيوصلك تأكيد الطلب خلال دقايق.')}</p></>}
+            ? <><b><Icon name="alert" size={16} /> {tx('الدفع ما تمش')}</b><p className="mut" style={{ marginTop: 6 }}>{tx('لو اتخصم منك مبلغ هيتأكد الطلب تلقائياً. لو لأ، الطلب هيتلغي تلقائياً، تقدر تطلب تاني أو تختار الدفع عند الاستلام.')}</p></>
+            : <><b><Icon name="check" size={16} /> {tx('تم استلام عملية الدفع')}</b><p className="mut" style={{ marginTop: 6 }}>{tx('بنأكد الدفع مع البنك، وهيوصلك تأكيد الطلب خلال دقايق.')}</p></>}
         </div>
       ) : null}
       <div className="card ty-sum">
@@ -132,9 +133,9 @@ export default function ThankYouView({ flow }) {
         <div className="ty-rw"><span className="mut">{o.pay ? tx('الإجمالي') : tx('الإجمالي · الدفع عند الاستلام')}</span><b className="num">{money((Number(o.total) || 0) + (Number(o.extra) || 0), cur)}</b></div>
       </div>
       <div className="nxt">
-        <div><i>📞</i><span>{tx('هنتصل بيك لتأكيد الطلب')}<small>{tx('رد على المكالمة عشان الطلب يتجهّز بسرعة')}</small></span></div>
-        <div><i>🚚</i><span>{tx('بعد التأكيد بنشحنه لعنوانك')}<small>{tx('تقدر تتابع حالته في أي وقت')}</small></span></div>
-        {!o.pay ? <div><i>💵</i><span>{tx('ادفع للمندوب عند الاستلام')}<small>{tx('عاين طلبك وبعدين ادفع')}</small></span></div> : null}
+        <div><i><Icon name="phone" size={16} /></i><span>{tx('هنتصل بيك لتأكيد الطلب')}<small>{tx('رد على المكالمة عشان الطلب يتجهّز بسرعة')}</small></span></div>
+        <div><i><Icon name="truck" size={16} /></i><span>{tx('بعد التأكيد بنشحنه لعنوانك')}<small>{tx('تقدر تتابع حالته في أي وقت')}</small></span></div>
+        {!o.pay ? <div><i><Icon name="cash" size={16} /></i><span>{tx('ادفع للمندوب عند الاستلام')}<small>{tx('عاين طلبك وبعدين ادفع')}</small></span></div> : null}
       </div>
       <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
         {waOk ? <a className="b wa" target="_blank" rel="noopener noreferrer" href={waLink(wa, tx('مرحباً، أنا {1}، أريد تأكيد طلبي رقم {2}', [o.name || '', o.order_no]))} onClick={() => track('Contact', {})}>{tx('💬 أكّد طلبك على واتساب')}</a> : null}

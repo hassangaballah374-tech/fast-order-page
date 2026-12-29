@@ -35,7 +35,7 @@ export default async function ProductsPage({ params, searchParams }) {
 
   return (
     <>
-    <section className="wrap sec">
+    <section className={'wrap sec' + (view === 'arc' ? ' slim' : '')}>
       <div className="sh"><h2>{categories.find((c) => c.id === cat)?.name || T('كل المنتجات')}</h2><p>{T('{1} منتج', [list.length])}</p></div>
       <form action={`${base}/products`} method="get" className="cpn" style={{ marginBottom: 14 }}>
         {cat ? <input type="hidden" name="cat" value={cat} /> : null}

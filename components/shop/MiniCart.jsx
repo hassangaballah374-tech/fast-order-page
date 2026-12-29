@@ -6,7 +6,9 @@ import { usePathname } from 'next/navigation';
 import { useShop, hit } from './StoreContext';
 import { track } from './tracker';
 import { money } from '../../lib/storeKit';
+import { numVal } from '../../lib/siteNumbers';
 import { lockScroll, unlockIfIdle } from './scrollLock';
+import Icon from './Icons';
 
 /* سلة جانبية: تُفتح بحدث 'spike:cart-open' (بعد "أضف للسلة" أو الضغط على أيقونة السلة) */
 export default function MiniCart() {
@@ -48,7 +50,7 @@ export default function MiniCart() {
   const inCart = new Set(cart.map((i) => String(i.product_id)));
   const sugg = recs.filter((p) => !inCart.has(String(p.id))).slice(0, 4);
   const sub = cart.reduce((a, i) => a + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
-  const free = Number(cfg.shipping?.free_over) || 0;
+  const free = numVal(cfg, 'free_ship') || 0;
   const showP = free > 0 && cfg.shipping?.show_progress !== false;
   const left = Math.max(0, free - sub);
   const pct = free ? Math.min(100, (sub / free) * 100) : 0;
@@ -57,15 +59,15 @@ export default function MiniCart() {
     <div className="mc-wrap" role="dialog" aria-modal="true" aria-label={tx('السلة')}>
       <div className="mc-scrim" onClick={() => setOpen(false)} />
       <aside className="mc">
-        <div className="mc-hd"><b>{tx('🛒 سلتك')}</b><button type="button" onClick={() => setOpen(false)} aria-label={tx('إغلاق')}>✕</button></div>
+        <div className="mc-hd"><b><Icon name="cart" size={16} /> {tx('سلتك')}</b><button type="button" onClick={() => setOpen(false)} aria-label={tx('إغلاق')}><Icon name="close" size={16} /></button></div>
         {showP && cart.length > 0 && (
           <div className="mc-ship">
-            <span>{left > 0 ? <>{tx('فاضل')} <b className="num">{money(left, cur)}</b> {tx('وشحنك يبقى مجاني 🚚')}</> : <>{tx('🎉 مبروك! شحنك مجاني')}</>}</span>
+            <span>{left > 0 ? <>{tx('فاضل')} <b className="num">{money(left, cur)}</b> {tx('وشحنك يبقى مجاني')} <Icon name="truck" size={15} /></> : <><Icon name="sparkle" size={15} /> {tx('مبروك! شحنك مجاني')}</>}</span>
             <div className="mc-bar"><i style={{ width: `${pct}%` }} /></div>
           </div>
         )}
         <div className="mc-list">
-          {cart.length === 0 ? <div className="empty" style={{ padding: '40px 10px' }}><div style={{ fontSize: 44 }}>🛒</div>{tx('سلتك فارغة')}</div> : cart.map((i) => (
+          {cart.length === 0 ? <div className="empty" style={{ padding: '40px 10px' }}><div className="mc-empty-ic"><Icon name="cart" size={44} /></div>{tx('سلتك فارغة')}</div> : cart.map((i) => (
             <div className="mc-it" key={i.key}>
               {i.image ? <img src={i.image} alt="" /> : <div className="mc-ph" />}
               <div className="mc-b">

@@ -13,6 +13,7 @@ import { netLevel } from '../../../../lib/netRisk';
 import { verifyTurnstile } from '../../../../lib/turnstile';
 import { getT, getLang } from '../../../../lib/i18n/server';
 import { getGateway, startPaymob, startFawry } from '../../../../lib/payments';
+import { currencyCode } from '../../../../lib/siteNumbers';
 const T = (k, v) => getT().T(k, v);
 
 export const runtime = 'nodejs';
@@ -69,7 +70,7 @@ export async function POST(req) {
 
   const phoneOk = isValidEgPhone(phone);
   if (name.length < 2) return fail(T('اكتب اسمك بالكامل'));
-  if (prot.validate_phone && !phoneOk) return fail(T('رقم الموبايل غير صحيح (مثال: 01012345678)'));
+  if (prot.validate_phone && !phoneOk) return fail(T('رقم الموبايل غير صحيح (اكتب 11 رقم يبدأوا بـ 01)'));
   if (!governorate) return fail(T('اختر المحافظة'));
   if (detailLen < 6) return fail(T('اكتب العنوان بالتفصيل'));
 
@@ -136,6 +137,7 @@ export async function POST(req) {
   if (otpHit) { risk += 40; flags.push('otp_blocked'); }
   const nl = netLevel(netRes?.error ? null : (netRes?.data || [])[0]);
   if (nl === 'high') { risk += 35; flags.push('network_high'); } else if (nl === 'mid') { risk += 15; flags.push('network_returns'); }
+  if (priced.shippingPending) flags.push('shipping_pending'); /* الشحن بيتأكد على واتساب */
   risk = Math.min(100, risk);
   if (heldUntil) { flags.push('duplicate_hold'); risk = Math.min(100, risk + 20); }
   if ((cfg.verify.flag_risk && risk >= (Number(cfg.verify.threshold) || 40)) || otpHit) flags.push('needs_verify');
@@ -177,8 +179,8 @@ export async function POST(req) {
     const res = payment === 'instapay'
       ? { ok: true }
       : payment === 'paymob'
-      ? await startPaymob({ gw, order: o, customer: cust, notifyUrl, redirectUrl: `${origin}/shop/${store.store_slug}/thank-you?paid=1` })
-      : await startFawry({ gw, order: o, customer: cust, notifyUrl });
+      ? await startPaymob({ gw, order: o, customer: cust, notifyUrl, currency: currencyCode(cfg), redirectUrl: `${origin}/shop/${store.store_slug}/thank-you?paid=1` })
+      : await startFawry({ gw, order: o, customer: cust, notifyUrl, currency: currencyCode(cfg) });
     if (!res.ok) {
       await sb.from('orders').update({ status: 'cancelled', payment_status: 'failed' }).eq('id', created.id);
       await restoreStockForLines(sb, stock.taken);
@@ -226,7 +228,7 @@ export async function POST(req) {
     order: { ...row },
     ip, ua: req.headers.get('user-agent') || '',
     url: `${new URL(req.url).origin}/shop/${store.store_slug}/thank-you`,
-    eventId,
+    eventId, currency: currencyCode(cfg),
   }));
 
   return NextResponse.json({ ok: true, order_no: created.order_no, token: created.public_token, total: orderTotal, event_id: eventId, held: !!heldUntil, hold_until: heldUntil, pay });
