@@ -18,6 +18,7 @@ export const MENU = [
   {
     g: 'products', t: 'المنتجات', i: '🏷️', items: [
       { id: 'products', t: 'كل المنتجات' },
+      { id: 'bundles', t: 'باقات المنتجات', spike: true, badge: 'جديد' },
       { id: 'product_stats', t: 'إحصائيات المنتج', badge: 'جديد' },
       { id: 'inventory', t: 'المخزون', spike: true },
       { id: 'stockalerts', t: 'طلبات التنبيه بالمخزون', badge: 'جديد' },
