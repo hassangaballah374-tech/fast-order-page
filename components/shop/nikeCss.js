@@ -873,6 +873,19 @@ vercel-live-feedback{display:none!important}
   .spk[data-p="shopcom"] .gal-th button{flex:0 0 auto;width:64px;height:64px}
   .spk[data-p="shopcom"] .gal-nav{grid-column:1;justify-content:center}
   .spk[data-p="shopcom"] .gal-main{max-width:100%!important;max-height:min(70vh,600px);aspect-ratio:1/1;height:auto;margin-inline:auto}
+  /* عمود البيانات أضيق عموديًا (ديسكتوب بس): مسافات أقل بين الاسم/السعر/صندوق الدفع/الكمية/الأزرار
+     عشان «اطلب الآن» و«أضف للسلة» يبانوا كاملين مع صورة كبيرة، من غير ما الشكل يبقى مضغوط. */
+  .spk[data-p="shopcom"] .info .kp-store{margin-bottom:6px}
+  .spk[data-p="shopcom"] .info>h1{margin-top:6px}
+  .spk[data-p="shopcom"] .info .price{margin-top:6px;margin-bottom:2px}
+  .spk[data-p="shopcom"] .info .cod{margin-top:8px;padding:10px 12px}
+  .spk[data-p="shopcom"] .info .cod-t{margin-bottom:6px}
+  .spk[data-p="shopcom"] .info>div:has(>.qty){margin:8px 0!important}
+  .spk[data-p="shopcom"] .info .pdp-cta{gap:6px;margin-top:6px}
+  .spk[data-p="shopcom"] .info .pdp-cta .b{min-height:46px;font-size:14.5px}
+  .spk[data-p="shopcom"] .info .kp-pills{margin-top:8px}
+  .spk[data-p="shopcom"] .info .kp-pill{padding:7px 10px;font-size:12.5px}
+  .spk[data-p="shopcom"] .info .kp-shopcard{margin-top:8px;padding:8px 10px}
 }
 .spk[data-p="shopcom"] .kp-shopcard{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid var(--ln);border-radius:16px;background:var(--card);text-decoration:none;color:var(--ink)}
 .spk[data-p="shopcom"] .kp-shopcard img,.spk[data-p="shopcom"] .kp-shopcard .kp-logo{width:36px;height:36px;border-radius:999px;object-fit:cover;display:grid;place-items:center;background:var(--c);color:var(--onc);font-weight:800;flex:none}
