@@ -109,7 +109,7 @@ export async function POST(req) {
   const myIds = priced.lines.map((l) => (l.bundle_id ? `bundle:${l.bundle_id}` : l.product_id)).sort().join(',');
   if (dupHours > 0) {
     const dup = recentList.find((o) => o.status !== 'cancelled' && new Date(o.created_at) > new Date(since(dupHours))
-      && (Array.isArray(o.items) ? o.items.map((i) => String(i.product_id)).sort().join(',') : '') === myIds);
+      && (Array.isArray(o.items) ? o.items.map((i) => (i.bundle_id ? `bundle:${i.bundle_id}` : String(i.product_id))).sort().join(',') : '') === myIds);
     if (dup) heldUntil = new Date(Date.now() + dupHours * 3600 * 1000).toISOString();
   }
 

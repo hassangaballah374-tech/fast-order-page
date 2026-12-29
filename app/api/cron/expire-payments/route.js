@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { adminClient } from '../../../../lib/supabaseAdmin';
 import { logEvent } from '../../../../lib/events';
-import { restoreStockForLines } from '../../../../lib/storeServer';
+import { restoreStockForLines, stockLinesFromItems } from '../../../../lib/storeServer';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -35,7 +35,7 @@ export async function GET(req) {
           const { data: prods } = await sb.from('products').select('id, track_stock').in('id', ids);
           (prods || []).forEach((p) => { if (p.track_stock !== false) tracked.add(String(p.id)); });
         }
-        const lines = items.map((i) => ({ product_id: String(i.product_id), qty: Number(i.qty) || 1, title: i.title, options: i.options || {}, track: tracked.has(String(i.product_id)) }));
+        const lines = stockLinesFromItems(items, tracked);
         await restoreStockForLines(sb, lines);
       } catch { /* لا نوقف */ }
       n += 1;

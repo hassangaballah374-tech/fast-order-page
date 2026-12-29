@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { adminClient, userFromRequest, isAdminUser, staffAllows } from '../../../../lib/supabaseAdmin';
-import { getConfig, priceCart, takeStockForLines, restoreStockForLines, orderRowItems } from '../../../../lib/storeServer';
+import { getConfig, priceCart, takeStockForLines, restoreStockForLines, orderRowItems, stockLinesFromItems } from '../../../../lib/storeServer';
 import { STATUS, normalizePhone, isValidEgPhone } from '../../../../lib/storeKit';
 import { finalizePaid } from '../../../../lib/payments';
 
@@ -48,9 +48,7 @@ export async function POST(req) {
       if (!allowed) { results.push({ id: o.id, ok: false, error: 'غير مصرح' }); continue; }
       const prev = o.status || 'pending';
       if (prev === status) { results.push({ id: o.id, ok: true }); continue; }
-      const lines = (Array.isArray(o.items) ? o.items : []).map((i) => ({
-        product_id: String(i.product_id), qty: Number(i.qty) || 1, title: i.title, options: i.options || {}, track: trackedSet.has(String(i.product_id)),
-      }));
+      const lines = stockLinesFromItems(o.items, trackedSet);
       if (!DEAD.includes(prev) && DEAD.includes(status)) {
         await restoreStockForLines(sb, lines);
       } else if (DEAD.includes(prev) && !DEAD.includes(status)) {
