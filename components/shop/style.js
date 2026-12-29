@@ -78,7 +78,7 @@ export const SHOP_CSS = `
 .spk .pc-img{aspect-ratio:1;background:var(--ln);overflow:hidden}
 .spk .pc-img img{width:100%;height:100%;object-fit:cover}
 .spk .pc-b{padding:11px 12px 13px;display:flex;flex-direction:column;gap:4px;flex:1}
-.spk .pc-t{font-size:14px;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.spk .pc-t{font-size:14px;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:4.05em}
 .spk .pc-p{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .spk .pc-fav{position:absolute;top:8px;inset-inline-start:8px;z-index:3;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#64748b;font-size:19px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .spk .pc-fav.on{color:#e11d48}
@@ -1136,4 +1136,9 @@ html[dir="ltr"] .spk .mm-pn,[dir="ltr"] .spk .mm-pn{animation-name:mms-l}
 .spk .bnd-th button.act{border-color:var(--c)}
 .spk .bnd-th img{width:100%;height:100%;object-fit:cover;display:block}
 @media(min-width:1000px){.spk .bnd-pv{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:34px;align-items:start}}
+.spk .sr-h1{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.spk .co-fold{border:1px solid var(--ln);border-radius:12px;padding:0 12px;margin-bottom:12px;background:var(--card)}
+.spk .co-fold-h{cursor:pointer;padding:10px 0;font-weight:800;font-size:13px;list-style:none}
+.spk .co-fold-h::-webkit-details-marker{display:none}
+.spk .co-fold[open] .co-fold-h{border-bottom:1px solid var(--ln);margin-bottom:8px}
 `;

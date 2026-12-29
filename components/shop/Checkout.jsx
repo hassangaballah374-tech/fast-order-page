@@ -176,7 +176,8 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
     <form className={'frm co' + (wide ? ' wide' : '')} onSubmit={submit} onFocus={onFocus} id="checkout">
       <div className="co-main">
         {co.show_images !== false && items.length > 0 && (
-          <div className="co-items">
+          <details className="co-items co-fold">
+            <summary className="co-fold-h">{tx('عرض القطع')} <span className="num">({items.length})</span></summary>
             {items.map((i) => (
               <div className="ci" key={i.key || i.product_id}>
                 {i.image ? <img src={i.image} alt="" /> : <div className="ci-ph" />}
@@ -187,7 +188,7 @@ export default function Checkout({ items, bump, buttonText, onSuccess, funnel, t
                 <b className="num">{money(i.price * i.qty, cur)}</b>
               </div>
             ))}
-          </div>
+          </details>
         )}
 
         <section className="co-sec">

@@ -50,11 +50,12 @@ export default async function ProductsPage({ params, searchParams }) {
           {categories.map((c) => <Link key={c.id} className={'chip' + (cat === c.id ? ' act' : '')} href={qs({ cat: c.id, view: '' })}>{c.name}</Link>)}
         </div>
       )}
-      <div className="tabs">
+    </section>
+    <FilterBar key={`${view}|${cat}|${sort}|${q}`} style={view} list={list} head={
+      <div className="tabs" style={{ margin: 0 }}>
         {Object.entries(SORTS).map(([k, v]) => <Link key={k} className={'chip' + (sort === k ? ' act' : '')} href={qs({ sort: k })}>{T(v[2])}</Link>)}
       </div>
-    </section>
-    <FilterBar key={`${view}|${cat}|${sort}|${q}`} style={view} list={list} />
+    } />
     </>
   );
 }

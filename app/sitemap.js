@@ -24,7 +24,13 @@ export default async function sitemap() {
     if (!sb) return out;
     const { data } = await sb.from('store_profiles').select('store_slug, user_id').eq('is_active', true).limit(MAX_STORES);
     const byId = new Map();
-    for (const s of data || []) if (s.store_slug) { out.push({ url: `${origin}/shop/${encodeURIComponent(s.store_slug)}`, lastModified: now }); if (s.user_id) byId.set(String(s.user_id), s.store_slug); }
+    for (const s of data || []) {
+      if (!s.store_slug) continue;
+      const slugEnc = encodeURIComponent(s.store_slug);
+      out.push({ url: `${origin}/shop/${slugEnc}`, lastModified: now });
+      for (const sub of ['/products', '/catalog', '/bundles', '/looks']) out.push({ url: `${origin}/shop/${slugEnc}${sub}`, lastModified: now });
+      if (s.user_id) byId.set(String(s.user_id), s.store_slug);
+    }
     if (byId.size) {
       const { data: prods } = await sb.from('products').select('id, store_id, created_at').in('store_id', [...byId.keys()].slice(0, 500)).eq('status', 'active').limit(MAX_PRODUCTS);
       for (const p of prods || []) {
@@ -41,7 +47,8 @@ export default async function sitemap() {
   const { data: sp } = await sb.from('store_profiles').select('is_active').eq('user_id', dom.store_id).maybeSingle();
   if (!sp?.is_active) return [];
   const base = `${origin}/shop/${encodeURIComponent(dom.slug)}`;
-  const out = [{ url: base, lastModified: now }, { url: `${base}/products`, lastModified: now }];
+  const out = [{ url: base, lastModified: now }];
+  for (const sub of ['/products', '/catalog', '/bundles', '/looks']) out.push({ url: `${base}${sub}`, lastModified: now });
   const { data: prods } = await sb.from('products').select('id, created_at').eq('store_id', dom.store_id).eq('status', 'active').limit(MAX_PRODUCTS);
   for (const p of prods || []) out.push({ url: `${base}/p/${p.id}`, lastModified: new Date(p.created_at || now) });
   return out;

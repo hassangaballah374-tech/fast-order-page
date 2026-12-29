@@ -26,13 +26,26 @@ export async function generateMetadata({ params }) {
   const ctx = await loadStore(params.slug);
   const { T } = getT();
   if (!ctx) return { title: T('المتجر غير موجود') };
-  const { store, cfg } = ctx;
+  const { sb, store, cfg } = ctx;
   const title = cfg.seo.title || store.store_name || T('متجر');
   const description = cfg.seo.description || cfg.brand.tagline || '';
+  /* صورة المشاركة (og:image): صورة الـSEO، وبعدها بانر المتجر، وبعدها اللوجو، وبعدها أول صورة منتج */
+  const isUrl = (u) => /^https?:\/\//i.test(String(u || ''));
+  let ogImage = isUrl(cfg.seo.og_image) ? cfg.seo.og_image : (isUrl(cfg.brand.banner) ? cfg.brand.banner : (isUrl(cfg.brand.logo) ? cfg.brand.logo : ''));
+  if (!ogImage) {
+    try {
+      const { data } = await sb.from('products').select('images').eq('store_id', store.user_id).eq('status', 'active').limit(8);
+      for (const row of data || []) {
+        const im = Array.isArray(row.images) ? row.images.find(isUrl) : '';
+        if (im) { ogImage = im; break; }
+      }
+    } catch { /* من غير صورة */ }
+  }
   const meta = {
     title: { default: title, template: `%s | ${store.store_name || title}` },
     description,
-    openGraph: { title, description, type: 'website', locale: 'ar_EG', images: cfg.seo.og_image ? [cfg.seo.og_image] : undefined },
+    openGraph: { title, description, type: 'website', locale: 'ar_EG', siteName: store.store_name || title, images: ogImage ? [ogImage] : undefined },
+    twitter: { card: ogImage ? 'summary_large_image' : 'summary', title, description, images: ogImage ? [ogImage] : undefined },
   };
   meta.manifest = `/shop/${store.store_slug || params.slug}/manifest.webmanifest`;
   meta.applicationName = store.store_name || title;

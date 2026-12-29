@@ -47,7 +47,7 @@ export default function TrackView() {
 
   return (
     <section className="wrap sec" style={{ maxWidth: 640 }}>
-      <div className="sh"><h2>{tx('تتبع طلبك')}</h2><p>{tx('اكتب رقم الطلب ورقم الموبايل الذي طلبت به')}</p></div>
+      <div className="sh"><h1 className="sr-h1">{tx('تتبع طلبك')}</h1><h2>{tx('تتبع طلبك')}</h2><p>{tx('اكتب رقم الطلب ورقم الموبايل الذي طلبت به')}</p></div>
       <form className="frm" onSubmit={submit}>
         <div className="r2">
           <div className="fld"><label>{tx('رقم الطلب')}</label><input className="in num" dir="ltr" inputMode="numeric" value={f.order_no} onChange={(e) => setF({ ...f, order_no: e.target.value })} /></div>

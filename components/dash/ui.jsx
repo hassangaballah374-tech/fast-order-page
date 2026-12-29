@@ -13,7 +13,7 @@ export const Modal = ({ t, x, children, wide, foot }) => {
   const tx = useT();
   return (
   <div className="ov" onClick={x}>
-    <div className={'mod' + (wide ? ' wide' : '')} onClick={(e) => e.stopPropagation()}>
+    <div className={'mod' + (wide ? ' wide' : '') + (foot ? ' has-foot' : '')} onClick={(e) => e.stopPropagation()}>
       <div className="mh"><b>{tz(tx, t)}</b><button type="button" className="btn sm" onClick={x}>{tx('إغلاق')}</button></div>
       <div className="mb">{children}</div>
       {foot && <div className="mf">{foot}</div>}

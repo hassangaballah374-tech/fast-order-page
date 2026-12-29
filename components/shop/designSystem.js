@@ -127,7 +127,7 @@ export const DS_CSS = `
 .spk[data-ds] .pc-img img{width:100%;height:100%;object-fit:contain;padding:6%;display:block;transition:transform .55s var(--ease)}
 @media(hover:hover){.spk[data-ds] .pc:hover .pc-img img{transform:scale(1.045)}}
 .spk[data-ds] .pc-b{padding:var(--s3) 0 0;gap:var(--s1);flex:1;display:flex;flex-direction:column}
-.spk[data-ds] .pc-t{font-size:var(--t-sm);font-weight:700;color:var(--ink);min-height:calc(2 * 1.5em);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
+.spk[data-ds] .pc-t{font-size:var(--t-sm);font-weight:700;color:var(--ink);min-height:calc(3 * 1.5em);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
 .spk[data-ds] .pc-r{font-size:var(--t-xs);gap:var(--s1);margin:0;line-height:1.5}
 /* صف السعر: شبكة 3 خلايا ثابتة (السعر | السعر القديم | نسبة التوفير) عشان مايتكسرش سطر أبداً */
 .spk[data-ds] .pc-p{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:baseline;column-gap:var(--s1);row-gap:0;margin:0;min-height:24px}

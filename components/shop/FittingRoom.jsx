@@ -19,7 +19,7 @@ import { SIZES, TONES, parseSize, bodyFor } from '../../lib/mannequin';
 
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 
-export default function FittingRoom({ data }) {
+export default function FittingRoom({ data, section = false }) {
   const tx = useT();
   const { slug, cfg, cur, base, add, count } = useShop();
   const router = useRouter();
@@ -139,7 +139,7 @@ export default function FittingRoom({ data }) {
   const tabs = (builtin ? 1 : 0) + models.length;
   return (
     <div className="fr">
-      <div className="lk-top"><h2>{title}</h2><button type="button" className="lk-cart" data-fly-target="1" onClick={openCart} aria-label={tx('السلة')}><Icon name="cart" size={18} /> <span className="num">{count}</span></button></div>
+      <div className="lk-top">{section ? null : <h1 className="sr-h1">{title}</h1>}<h2>{title}</h2><button type="button" className="lk-cart" data-fly-target="1" onClick={openCart} aria-label={tx('السلة')}><Icon name="cart" size={18} /> <span className="num">{count}</span></button></div>
       <div className="fr-grid">
         <div className="fr-stage">
           {tabs > 1 && (

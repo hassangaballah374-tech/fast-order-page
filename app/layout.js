@@ -29,6 +29,9 @@ export async function generateMetadata() {
     formatDetection: { telephone: false },
     title: { default: `${b.name} | ${b.name_en} - ${b.tagline}`, template: `%s | ${b.name}` },
     description: b.description,
+    /* صورة المشاركة الافتراضية: أي صفحة مش محددة صورة بتاخد أيقونة المنصة */
+    openGraph: { title: `${b.name} | ${b.name_en} - ${b.tagline}`, description: b.description, type: 'website', locale: 'ar_EG', siteName: b.name, images: [ic || ICON] },
+    twitter: { card: 'summary', title: `${b.name} | ${b.name_en}`, description: b.description, images: [ic || ICON] },
     icons: ic ? { icon: [{ url: ic }], shortcut: ic, apple: [{ url: ic }] } : {
       icon: [
         { url: '/favicon.ico?v=2', sizes: 'any' },

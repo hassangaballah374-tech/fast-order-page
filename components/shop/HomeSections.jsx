@@ -28,7 +28,7 @@ function Grid({ list, cols }) {
 }
 
 /* يعرض أقسام الصفحة الرئيسية بالترتيب الذي حدده التاجر */
-export default function HomeSections({ cfg, base, products, categories, reviews, blocks, bestIds, bundles = [] }) {
+export default function HomeSections({ cfg, base, products, categories, reviews, blocks, bestIds, bundles = [], storeName = '' }) {
   const { T, lang } = getT();
   const sections = (cfg.home.sections || []).filter((s) => s && s.enabled !== false && HOME_SECTION_TYPES[s.type]);
   /* شكل عرض المنتجات في الهوم: اختيار التاجر بيفضل زي ما هو (حتى لو شماعة أو مدار)،
@@ -58,8 +58,11 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
 
   const byNew = [...products].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
 
+  /* لو مفيش هيرو بيعرض h1، بنحط عنوان الصفحة مخفي للسيو والوصولية */
+  const heroHasH1 = !heroOff && sections.some((s) => s.type === 'hero' && (String(s.subtitle || '').trim() || String(s.title || '').trim()));
   return (
     <>
+      {!heroHasH1 && storeName ? <h1 className="sr-h1">{storeName}</h1> : null}
       {!handled.has('home_top') ? <Blocks list={topBlocks} /> : null}
       {sections.map((s) => {
         const lim = Math.max(2, Math.min(24, Number(s.limit) || 8));
@@ -111,12 +114,12 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
         if (s.type === 'fitting') {
           const fd = fittingReady(cfg, products);
           if (!fd) return null;
-          return <section className="wrap sec" key={key}><FittingRoom data={{ ...fd, title: s.title || fd.title }} /></section>;
+          return <section className="wrap sec" key={key}><FittingRoom data={{ ...fd, title: s.title || fd.title }} section /></section>;
         }
         if (s.type === 'looks') {
           const lk = liveLooks(cfg, products);
           if (!lk.length) return null;
-          return <section className="wrap sec" key={key}><LooksView looks={lk} title={s.title || cfg.looks?.title || ''} /></section>;
+          return <section className="wrap sec" key={key}><LooksView looks={lk} title={s.title || cfg.looks?.title || ''} section /></section>;
         }
         if (s.type === 'bundles') {
           const list = (bundles || []).filter((b) => b.show_home).slice(0, lim);
@@ -135,7 +138,7 @@ export default function HomeSections({ cfg, base, products, categories, reviews,
             <section className="wrap sec" key={key}>
               <Head s={s} />
               <div className="trust">
-                {(items.length ? items : DEFAULT_TRUST).map((l, i) => { const [ic, t0, d0] = l.split('|'); const t = items.length ? t0 : T(t0); const d = items.length ? d0 : T(d0); return <div className="ti" key={i}><span className="ti-ic"><Glyph glyph={ic} size={20} /></span><span><b>{t}</b><small>{d}</small></span></div>; })}
+                {(items.length ? items : DEFAULT_TRUST).map((l, i) => { const [ic, t0, d0] = l.split('|'); const t = T(t0); const d = T(d0); return <div className="ti" key={i}><span className="ti-ic"><Glyph glyph={ic} size={20} /></span><span><b>{t}</b><small>{d}</small></span></div>; })}
               </div>
             </section>
           );

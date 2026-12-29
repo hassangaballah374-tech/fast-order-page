@@ -46,6 +46,7 @@ export default function SpikeSuperAdminDashboard() {
   const { brand } = useBrand();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [denied, setDenied] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -262,8 +263,10 @@ export default function SpikeSuperAdminDashboard() {
         }
 
         if (!authEmail) { router.replace('/register'); return; }
-        alert(isAr ? tx('⛔ عذراً، غير مسموح لك بالدخول. هذه لوحة تحكم الإدارة العليا.') : 'Access Denied: Admins Only.');
-        router.replace('/dashboard');
+        /* مش أدمن: رسالة هادية جوه الصفحة وبعدها تحويل، بدل alert جاف */
+        setDenied(true);
+        setLoading(false);
+        setTimeout(() => router.replace('/dashboard'), 1800);
       } catch (err) {
         console.error('Auth verification failed:', err);
         router.push('/dashboard');
@@ -687,6 +690,18 @@ export default function SpikeSuperAdminDashboard() {
       spark: salesSeries30,
     },
   ];
+
+  if (denied) {
+    return (
+      <div className="min-h-screen flex items-center justify-center font-sans bg-[#ECF3FD] text-slate-900 px-5">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm px-6 py-7 text-center max-w-sm">
+          <div className="text-2xl mb-2">🔒</div>
+          <b className="block text-[15px] leading-6">{tx('⛔ عذراً، غير مسموح لك بالدخول. هذه لوحة تحكم الإدارة العليا.')}</b>
+          <p className="mt-2 text-xs text-slate-500">{tx('بنجهّز لوحة متجرك...')}</p>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

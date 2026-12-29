@@ -346,4 +346,5 @@ button,.btn,a,.nv,.tb{touch-action:manipulation;-webkit-tap-highlight-color:tran
 .tbl.ord td:nth-child(10) .btn{width:100%}
 .tbl.ord input[type=checkbox]{width:22px;height:22px}
 }
+.mod.has-foot .mb{padding-bottom:78px}
 `;

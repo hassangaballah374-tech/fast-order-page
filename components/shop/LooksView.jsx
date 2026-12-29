@@ -15,7 +15,7 @@ import { money, effectivePrice, unitPrice } from '../../lib/storeKit';
 
 const Thumb = ({ p, cls }) => (p.images && p.images[0] ? <img className={cls} src={p.images[0]} alt="" loading="lazy" decoding="async" /> : <span className={cls + ' ph'}>{(p.title || '?').charAt(0)}</span>);
 
-export default function LooksView({ looks = [], title = '' }) {
+export default function LooksView({ looks = [], title = '', section = false }) {
   const tx = useT();
   const { slug, cfg, cur, base, add, count } = useShop();
   const router = useRouter();
@@ -71,6 +71,7 @@ export default function LooksView({ looks = [], title = '' }) {
   return (
     <div className="lk">
       <div className="lk-top">
+        {section ? null : <h1 className="sr-h1">{title || tx('تسوّق الإطلالة')}</h1>}
         {title ? <h2>{title}</h2> : null}
         <button type="button" className="lk-cart" data-fly-target="1" onClick={openCart} aria-label={tx('السلة')}>🛒 <span className="num">{count}</span></button>
       </div>

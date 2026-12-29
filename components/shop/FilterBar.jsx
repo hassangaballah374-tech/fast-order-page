@@ -26,7 +26,7 @@ function facets(list) {
   return [...groups.entries()].map(([name, m]) => ({ name, values: [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 24) })).slice(0, 4);
 }
 
-export default function FilterBar({ list = [], style = 'grid' }) {
+export default function FilterBar({ list = [], style = 'grid', head = null }) {
   const tx = useT();
   const { cur } = useShop();
   const fac = useMemo(() => facets(list), [list]);
@@ -70,11 +70,12 @@ export default function FilterBar({ list = [], style = 'grid' }) {
     const [, gn, v] = k.split(':'); return { ...c, opts: { ...c.opts, [gn]: (c.opts[gn] || []).filter((x) => x !== v) } };
   });
   const canFilter = fac.length > 0 || hi > lo || list.some(onSale) || list.some(soldOut);
-  if (!canFilter) return <BrowseView style={style} list={list} />;
+  if (!canFilter) return <>{head ? <div className="wrap fb-bar">{head}</div> : null}<BrowseView style={style} list={list} /></>;
 
   return (
     <>
       <div className="wrap fb-bar">
+        {head}
         <button type="button" className="chip fb-btn" onClick={() => { setDraft(f); setOpen(true); }} aria-haspopup="dialog">{tx('تصفية')}{count ? <b className="fb-n num">{count}</b> : null}</button>
         {chips.map(([k, l]) => <button key={k} type="button" className="chip act fb-x" onClick={() => drop(k)} aria-label={tx('إزالة {1}', [l])}>{l} ✕</button>)}
         {count ? <span className="mut fb-c">{tx('{1} من {2} منتج', [shown.length, list.length])}</span> : null}

@@ -489,7 +489,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
               <span className="num">{qty}</span>
               <button type="button" onClick={() => setQty(Math.min(maxQty, qty + 1))} aria-label={tx('زيادة')}>+</button>
             </div>
-            <span className="mut">{tx('الإجمالي:')} <b className="num" style={{ color: 'var(--ink)' }}>{money(offer.total, cur)}</b>{offer.saved > 0 ? <span className="okm"> {tx('(وفّرت {1})', [money(offer.saved, cur)])}</span> : null}</span>
+            <span className="mut">{tx('إجمالي المنتجات:')} <b className="num" style={{ color: 'var(--ink)' }}>{money(offer.total, cur)}</b>{offer.saved > 0 ? <span className="okm"> {tx('(وفّرت {1})', [money(offer.saved, cur)])}</span> : null}</span>
           </div>
 
           {bumpProd && !sold && (
@@ -586,7 +586,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
           <button type="button" className="b p" onClick={buyNow} disabled={selGone}>{tx('اطلب الآن')}</button>
         </div>
       ))}
-      <div style={{ height: 70 }} className="stk-sp" />
+      <div style={{ height: 104 }} className="stk-sp" />
     </div>
   );
 }

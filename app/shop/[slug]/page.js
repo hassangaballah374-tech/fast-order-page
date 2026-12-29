@@ -17,5 +17,5 @@ export default async function ShopHome({ params }) {
     getBestsellerIds(sb, sid, 12),
     getBundles(sb, sid, { limit: 40 }),
   ]);
-  return <HomeSections cfg={cfg} base={`/shop/${store.store_slug}`} products={products} categories={categories} reviews={reviews} blocks={blocks} bestIds={bestIds} bundles={bundles} />;
+  return <HomeSections storeName={store.store_name || cfg.seo.title || ''} cfg={cfg} base={`/shop/${store.store_slug}`} products={products} categories={categories} reviews={reviews} blocks={blocks} bestIds={bestIds} bundles={bundles} />;
 }

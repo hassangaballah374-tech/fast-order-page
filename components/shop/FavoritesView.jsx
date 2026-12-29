@@ -14,7 +14,7 @@ export default function FavoritesView({ catalog = [] }) {
   if (!ready) return <div className="wrap empty">...</div>;
   return (
     <div className="wrap">
-      <div className="sh"><h2>{tx('♥ المفضلة')}</h2></div>
+      <div className="sh"><h1 className="sr-h1">{tx('♥ المفضلة')}</h1><h2>{tx('♥ المفضلة')}</h2></div>
       {list.length === 0 ? (
         <div className="empty">
           <div style={{ fontSize: 56 }}>🤍</div>
