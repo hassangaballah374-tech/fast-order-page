@@ -7,7 +7,7 @@ import { Crud, ConfigForm, FieldsGrid, CompressToggle } from '../forms';
 import { fromLocalInput, toLocalInput } from '../forms';
 import { LinkBox, MultiProductPick, asNumber } from '../bits';
 import { downloadCsvFile, fday, fdate } from '../shared';
-import { money, toCSV, parseCSV, saleActive, applyOffer, comboKey, hasOptionPricing } from '../../../lib/storeKit';
+import { money, toCSV, parseCSV, saleActive, applyOffer, comboKey, comboMatrix, hasOptionPricing } from '../../../lib/storeKit';
 import { supabase } from '../../../lib/supabase';
 import { readTableFile } from '../../../lib/xlsxRead';
 import { parseProductRows, planImport, insertPayload, updatePatch, TEMPLATE_HEAD, TEMPLATE_ROWS } from '../../../lib/productImport';
@@ -166,6 +166,8 @@ function ProductEditor({ product, cats, products, api, onClose }) {
   const [pmode, setPmode] = useState(() => (hasStoredOptionPricing ? 'options' : 'single'));
   const [modeTouched, setModeTouched] = useState(false);
   const pickMode = (m) => { setPmode(m); setModeTouched(true); };
+  /* الوضع اللي هيتحفظ فعلاً: 'auto' معناها بيانات قديمة، وساعتها التركيبة الملتبسة بتاخد الأعلى ومش بتتقفل */
+  const effMode = modeTouched ? pmode : (product.price_mode || 'auto');
   const [combos, setCombos] = useState(() => ({ ...(product.combo_prices && typeof product.combo_prices === 'object' ? product.combo_prices : {}) }));
   const [bulkPrice, setBulkPrice] = useState('');
   /* كل التركيبات الممكنة من الخيارات اللي ليها اسم وقيم (بحد أقصى 120 صف) */
@@ -207,6 +209,30 @@ function ProductEditor({ product, cats, products, api, onClose }) {
   const set = (k, v) => setP((x) => ({ ...x, [k]: v }));
 
   const price = asNumber(p.price);
+  /* معاينة الأسعار اللي العميل هيشوفها فعلاً، بنفس دالة المتجر (comboMatrix).
+     بتورّي التاجر: أقل وأعلى سعر، التركيبات اللي هتاخد السعر الأساسي، واللي من غير سعر خالص. */
+  const pricePreview = useMemo(() => {
+    if (pmode !== 'options') return null;
+    const variants = groups.map((g) => {
+      const values = valuesOf(g.text);
+      const prices = {};
+      for (const v of values) { const n = asNumber((g.prices || {})[v]); if (n > 0) prices[v] = n; }
+      return { name: String(g.name || '').trim(), values, ...(Object.keys(prices).length ? { prices } : {}) };
+    }).filter((g) => g.name && g.values.length);
+    const combo_prices = {};
+    for (const r of comboRows) { const n = asNumber(combos[r.key]); if (n > 0) combo_prices[r.key] = n; }
+    const rows = comboMatrix({ price: asNumber(price), price_mode: effMode, variants, combo_prices });
+    const priced = rows.filter((r) => r.ok).map((r) => r.price);
+    return {
+      rows,
+      blocked: rows.filter((r) => !r.ok),
+      onBase: rows.filter((r) => r.ok && r.source === 'base'),
+      /* بيانات قديمة (auto) وفيها أكتر من خيار بسعر: التركيبة الملتبسة بتاخد الأعلى، ونحذّر التاجر */
+      legacy: effMode !== 'options' && groups.filter((g) => valuesOf(g.text).some((v) => asNumber((g.prices || {})[v]) > 0)).length > 1,
+      min: priced.length ? Math.min(...priced) : 0,
+      max: priced.length ? Math.max(...priced) : 0,
+    };
+  }, [pmode, effMode, groups, combos, comboRows, price]);
   const selfId = product.id ? String(product.id) : '';
   const bumpChoices = products.filter((x) => String(x.id) !== selfId && (x.status || 'active') === 'active' && !(Array.isArray(x.variants) && x.variants.length));
 
@@ -277,11 +303,23 @@ function ProductEditor({ product, cats, products, api, onClose }) {
       if (!(n > 0)) { setTab('variants'); say(tx('سعر التركيبة «{1}» لازم يكون رقم أكبر من صفر (أو سيبه فاضي)', [r.label])); return; }
       cleanCombos[r.key] = n;
     }
+    /* تركيبة ملتبسة = أكتر من قيمة لها سعر مختلف ومفيش سعر للتركيبة نفسها.
+       المتجر بيقفل التركيبة دي (مش بيسعّرها بالسعر الأساسي)، فبنوقف الحفظ هنا
+       ونقول للتاجر بالظبط ايه اللي ناقص بدل ما يكتشفها من طلبات واقفة. */
+    if (effMode === 'options') {
+      const preview = { price, compare_price: cmp || null, sale_ends_at: cmp ? (p.sale_ends_at || null) : null, price_mode: 'options', variants, combo_prices: cleanCombos };
+      const bad = comboMatrix(preview).filter((r) => !r.ok);
+      if (bad.length) {
+        setTab('variants');
+        say(tx('فيه {1} تركيبة من غير سعر واضح ({2}). حدد سعرها في «سعر لكل تركيبة»، أو شيل سعر الخيار الزيادة.', [bad.length, bad.slice(0, 3).map((r) => r.label).join('، ')]));
+        return;
+      }
+    }
 
     const row = {
       title, description: String(p.description || '').trim(), price, compare_price: cmp || null, cost_price: asNumber(p.cost_price),
       /* الوضع بيتكتب بس لو التاجر غيّره بنفسه — غير كده بيفضل زي ما هو (auto للمنتجات القديمة) */
-      price_mode: modeTouched ? pmode : (product.price_mode || 'auto'), combo_prices: cleanCombos,
+      price_mode: effMode, combo_prices: cleanCombos,
       sku: String(p.sku || '').trim() || null, category_id: p.category_id || null, status: p.status, featured: !!p.featured,
       track_stock: !!p.track_stock, stock_quantity: Math.max(0, parseInt(p.stock_quantity, 10) || 0),
       sale_ends_at: cmp ? (p.sale_ends_at || null) : null, sort_order: parseInt(p.sort_order, 10) || 0,
@@ -420,7 +458,18 @@ function ProductEditor({ product, cats, products, api, onClose }) {
               </div>
             </div>
           ) : null}
-          {groups.length > 0 && <small className="hint" style={{ marginTop: 10 }}>{tx('ملاحظة: المنتج اللي له خيارات لا يصلح كـ Order Bump. لو أكتر من خيار له سعر خاص، بيتطبق الأعلى — إلا لو حددت سعر للتركيبة.')}</small>}
+          {pricePreview && pricePreview.rows.length ? (
+            <div className="card" style={{ padding: 10, marginTop: 10 }}>
+              <b>{tx('معاينة الأسعار في المتجر')}</b>
+              <p className="mut" style={{ fontSize: 12.5, margin: '4px 0 0' }}>
+                {tx('العميل هيشوف سعر كل تركيبة من {1} إلى {2}.', [money(pricePreview.min, cur), money(pricePreview.max, cur)])}
+              </p>
+              {pricePreview.onBase.length ? <small className="hint" style={{ display: 'block', marginTop: 6 }}>{tx('{1} تركيبة من {2} هتاخد السعر الأساسي ({3}).', [pricePreview.onBase.length, pricePreview.rows.length, money(asNumber(price) || 0, cur)])}</small> : null}
+              {pricePreview.legacy ? <small className="hint" style={{ display: 'block', marginTop: 6, color: '#b45309' }}>⚠️ {tx('المنتج ده على الوضع القديم: التركيبة اللي ليها أكتر من سعر بتاخد الأعلى. حوّل لـ«سعر لكل خيار» وحدد سعر كل تركيبة عشان تتحكم في السعر بالظبط.')}</small> : null}
+              {pricePreview.blocked.length ? <small className="hint" style={{ display: 'block', marginTop: 6, color: '#b91c1c' }}>⚠️ {tx('{1} تركيبة من غير سعر واضح: {2}. لازم تحدد سعرها قبل الحفظ.', [pricePreview.blocked.length, pricePreview.blocked.slice(0, 4).map((r) => r.label).join('، ')])}</small> : null}
+            </div>
+          ) : null}
+          {groups.length > 0 && <small className="hint" style={{ marginTop: 10 }}>{tx('ملاحظة: المنتج اللي له خيارات لا يصلح كـ Order Bump. ولو أكتر من خيار له سعر مختلف، لازم تحدد سعر التركيبة — غير كده التركيبة دي مش هتتباع.')}</small>}
         </div>
       )}
 
