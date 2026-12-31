@@ -7,7 +7,7 @@ import { Ph, PriceEl, FocusSheet, useBrowseCart } from './browseKit';
 import { useFavs } from './favs';
 import { soldOut } from './ui';
 import { track } from './tracker';
-import { money, unitPrice } from '../../lib/storeKit';
+import { money, priceView } from '../../lib/storeKit';
 import Icon from './Icons';
 
 /* عرض «الاستوديو»: مشهد زجاجي داكن؛ الموديل في النص، اختيار قطعة من الشبكة يبدّل اللبس بمسح من فوق لتحت مع خط مضيء،
@@ -98,7 +98,9 @@ export default function StudioView({ list = [] }) {
   const addCart = () => {
     if (!p || soldOut(p)) return;
     if (missing.length) { say(tx('اختر {1} الأول', [missing[0].name])); return; }
-    const price = unitPrice(p, o);
+    const pv = priceView(p, o);
+    if (!pv.ok) { say(tx('السعر غير متاح لهذه التركيبة')); return; }
+    const price = pv.unit;
     add({ product_id: p.id, title: p.title, image: p.images[0] || '', price, qty: 1, options: o });
     track('AddToCart', { value: price, items: [{ id: p.id, title: p.title, price, qty: 1 }] });
     setInCart((c) => ({ ...c, [p.id]: true })); say(tx('تمت الإضافة للسلة'));

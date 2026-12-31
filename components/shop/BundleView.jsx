@@ -58,7 +58,7 @@ export default function BundleView({ b }) {
                     {i.qty > 1 ? `×${i.qty} ` : ''}{Object.entries(i.options || {}).map(([k, v]) => `${k}: ${v}`).join(' · ')}
                   </div>
                 </div>
-                <span className="num mut">{money(i.unit_price * i.qty, cur)}</span>
+                <span className="num mut">{i.price_blocked ? tx('السعر غير متاح') : money(i.unit_price * i.qty, cur)}</span>
               </div>
             ))}
           </div>

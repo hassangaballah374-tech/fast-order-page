@@ -9,7 +9,7 @@ import { soldOut } from './ui';
 import { flyToCart } from './fly';
 import SizeHelp from './SizeFinder';
 import { chartFor, isSizeGroup, recommend, matchValue } from '../../lib/sizeFinder';
-import { money, effectivePrice, unitPrice } from '../../lib/storeKit';
+import { money, effectivePrice, priceView } from '../../lib/storeKit';
 import { SLOTS } from '../../lib/fitting';
 import Mannequin from './Mannequin';
 import BodyFit from './BodyFit';
@@ -126,13 +126,16 @@ export default function FittingRoom({ data, section = false }) {
   const addAll = () => {
     if (missing || !buyable.length) return;
     flyToCart(box.current && box.current.querySelector('img'), (buyable[0].images || [])[0]);
+    const blockedParts = [];
     buyable.forEach((p) => {
-      const price = unitPrice(p, opts[p.id] || {});
+      const pv = priceView(p, opts[p.id] || {});
+      if (!pv.ok) { blockedParts.push(p); return; }
+      const price = pv.unit;
       add({ product_id: p.id, title: p.title, image: p.images[0] || p.fit.image, price, qty: 1, options: opts[p.id] || {} });
       track('AddToCart', { value: price, items: [{ id: p.id, title: p.title, price, qty: 1 }] });
       hit(slug, 'cart', { product: String(p.id) });
     });
-    setDone(tx('{1} قطع', [buyable.length]));
+    setDone(blockedParts.length ? tx('السعر غير متاح لهذه التركيبة') : tx('{1} قطع', [buyable.length]));
   };
 
   const model = mi >= 0 ? models[Math.min(mi, models.length - 1)] : null;

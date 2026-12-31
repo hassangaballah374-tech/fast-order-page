@@ -4,7 +4,7 @@ import { useShop } from './StoreContext';
 import { track } from './tracker';
 import Checkout from './Checkout';
 import { soldOut } from './ui';
-import { money, effectivePrice, unitPrice, overridePrice, valueSoldOut, saleActive } from '../../lib/storeKit';
+import { money, effectivePrice, priceView, valueSoldOut, saleActive } from '../../lib/storeKit';
 
 function ytId(u) {
   const m = String(u || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
@@ -40,12 +40,13 @@ export default function FunnelView({ funnel: fn, product: p }) {
   const [opts, setOpts] = useState({});
   const [qty, setQty] = useState(1);
   const sold = soldOut(p);
-  const price = unitPrice(p, opts);
-  const onSale = !(overridePrice(p, opts) > 0) && saleActive(p) && p.compare_price > price;
+  const pv = priceView(p, opts);
+  const price = pv.unit;
+  const onSale = pv.ok && !(pv.source === 'combo' || pv.source === 'option') && saleActive(p) && p.compare_price > price;
   const groups = p.variants || [];
   const optsOk = groups.every((g) => opts[g.name]);
   const vid = ytId(fn.video_url);
-  const item = useMemo(() => ({ key: p.id, product_id: p.id, title: p.title, image: p.images[0] || '', price, qty, options: opts }), [p.id, qty, opts, price]);
+  const item = useMemo(() => ({ key: p.id, product_id: p.id, title: p.title, image: p.images[0] || '', price: pv.unit, qty, options: opts }), [p.id, qty, opts, pv.unit]);
 
   useEffect(() => { track('ViewContent', { value: price, items: [{ id: p.id, title: p.title, price, qty: 1 }] }); }, [p.id]);
 
@@ -71,7 +72,7 @@ export default function FunnelView({ funnel: fn, product: p }) {
       )}
 
       <div className="price" style={{ justifyContent: 'center' }}>
-        <b className="num">{money(price, cur)}</b>
+        {pv.ok ? <b className="num">{money(price, cur)}</b> : <b style={{ fontSize: 15 }}>السعر غير متاح لهذه التركيبة</b>}
         {onSale && <><span className="old num">{money(p.compare_price, cur)}</span><span className="save">وفّر {Math.round((1 - price / p.compare_price) * 100)}%</span></>}
       </div>
 
@@ -91,7 +92,8 @@ export default function FunnelView({ funnel: fn, product: p }) {
             <button type="button" onClick={() => setQty(Math.min(50, qty + 1))} aria-label="زيادة">+</button>
           </div>
           {!optsOk ? <div className="err" style={{ marginBottom: 10 }}>اختر {groups.filter((g) => !opts[g.name]).map((g) => g.name).join(' و ')} لإتمام الطلب</div> : null}
-          <Checkout items={optsOk ? [item] : []} bump={null} funnel={fn.slug} buttonText={fn.cta_text || undefined} title="اطلب الآن · الدفع عند الاستلام" />
+          {optsOk && !pv.ok ? <div className="err" style={{ marginBottom: 10 }}>السعر غير متاح لهذه التركيبة</div> : null}
+          <Checkout items={optsOk && pv.ok ? [item] : []} bump={null} funnel={fn.slug} buttonText={fn.cta_text || undefined} title="اطلب الآن · الدفع عند الاستلام" />
         </div>
       )}
     </div>

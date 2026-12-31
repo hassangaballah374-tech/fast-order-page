@@ -12,7 +12,7 @@ import { lockScroll } from './scrollLock';
 import FlipPic from './FlipPic';
 import SizeHelp from './SizeFinder';
 import { chartFor, isSizeGroup } from '../../lib/sizeFinder';
-import { money, effectivePrice, unitPrice, overridePrice, priceRange, saleActive, splitImages } from '../../lib/storeKit';
+import { money, effectivePrice, priceView, priceRange, saleActive, splitImages } from '../../lib/storeKit';
 import Icon from './Icons';
 
 /* عرض «المدار»: المنتجات بتدور على مسار منحني، والعميل بيسحب العجلة (أو الشاشة) عشان يتنقل.
@@ -178,7 +178,9 @@ export default function OrbitView({ list = [] }) {
   /* الإضافة للسلة */
   const addLine = (p, opts, label) => {
     if (soldOut(p)) return;
-    const price = unitPrice(p, opts);
+    const pv = priceView(p, opts);
+    if (!pv.ok) { setBusy(''); return; }
+    const price = pv.unit;
     const srcEl = document.querySelector(focus ? '.ob-focus .ob-fpic img' : '.ob-it.on img');
     flyToCart(srcEl, p.images[0]);
     add({ product_id: p.id, title: p.title, image: p.images[0] || '', price, qty: 1, options: opts });
@@ -207,22 +209,24 @@ export default function OrbitView({ list = [] }) {
   const gi = splitImages(p, cfg.browse?.flip !== false);
   const rg = priceRange(p);
   const picked = Object.keys(fopts).length > 0;
-  const ovr = overridePrice(p, fopts) > 0;
-  const price = picked ? unitPrice(p, fopts) : effectivePrice(p);
-  const onSale = !ovr && !(rg.varies && !picked) && saleActive(p) && p.compare_price > price;
+  const pvF = priceView(p, picked ? fopts : {});
+  const blockedF = picked ? !pvF.ok : !rg.ok;
+  const ovr = pvF.source === 'combo' || pvF.source === 'option';
+  const price = picked ? pvF.unit : effectivePrice(p);
+  const onSale = pvF.ok && !ovr && !(rg.varies && !picked) && saleActive(p) && p.compare_price > price;
   const sold = soldOut(p);
   const justAdded = added && added.id === p.id;
   const needed = groups.filter((g) => !fopts[g.name]);
   const fAddBusy = busy === `${p.id}|F`;
 
   const addFocus = () => {
-    if (sold || busy || needed.length) return;
+    if (sold || busy || needed.length || blockedF) return;
     setBusy(`${p.id}|F`);
     setTimeout(() => addLine(p, { ...fopts }, Object.values(fopts).join(' / ')), reduce.current ? 0 : 420);
   };
 
   const PriceEl = () => (
-    <div className="ob-price num">{rg.varies && !picked ? <small style={{ fontWeight: 600, marginInlineEnd: 4 }}>{tx('من')}</small> : null}{money(rg.varies && !picked ? rg.min : price, cur)}{onSale ? <s>{money(p.compare_price, cur)}</s> : null}</div>
+    <div className="ob-price num">{rg.varies && !picked ? <small style={{ fontWeight: 600, marginInlineEnd: 4 }}>{tx('من')}</small> : null}{blockedF ? tx('السعر غير متاح لهذه التركيبة') : money(rg.varies && !picked ? rg.min : price, cur)}{onSale ? <s>{money(p.compare_price, cur)}</s> : null}</div>
   );
   const AddedLine = () => (justAdded ? (
     <div className="ob-added" role="status">
@@ -387,8 +391,8 @@ export default function OrbitView({ list = [] }) {
                   {chart && isSizeGroup(g.name) ? <SizeHelp chart={chart} values={g.values} onPick={(v) => setFopts((o) => ({ ...o, [g.name]: v }))} /> : null}
                 </div>
               ))}
-              <button type="button" className={'ob-add' + (justAdded ? ' ok' : '') + (needed.length || sold ? ' dis' : '')} onClick={addFocus} disabled={sold}>
-                {fAddBusy ? <span className="ob-spin" /> : justAdded ? <><Icon name="check" size={15} /> {tx('تمت الإضافة للسلة')}</> : needed.length ? tx('اختر {1}', [needed[0].name]) : <><Icon name="cart" size={15} /> {tx('أضف للسلة')}</>}
+              <button type="button" className={'ob-add' + (justAdded ? ' ok' : '') + (needed.length || sold || blockedF ? ' dis' : '')} onClick={addFocus} disabled={sold || blockedF}>
+                {fAddBusy ? <span className="ob-spin" /> : justAdded ? <><Icon name="check" size={15} /> {tx('تمت الإضافة للسلة')}</> : blockedF ? tx('السعر غير متاح لهذه التركيبة') : needed.length ? tx('اختر {1}', [needed[0].name]) : <><Icon name="cart" size={15} /> {tx('أضف للسلة')}</>}
               </button>
               <div className="ob-fl2">
                 {count > 0 ? <button type="button" onClick={openCart}>{tx('عرض السلة ←')}</button> : null}

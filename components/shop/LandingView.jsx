@@ -5,7 +5,7 @@ import { useShop } from './StoreContext';
 import { track } from './tracker';
 import Checkout from './Checkout';
 import { soldOut } from './ui';
-import { money, effectivePrice, unitPrice, overridePrice, valueSoldOut, saleActive } from '../../lib/storeKit';
+import { money, effectivePrice, priceView, valueSoldOut, saleActive } from '../../lib/storeKit';
 import { numVal } from '../../lib/siteNumbers'; 
 import { fontHref, isDark } from '../../lib/themes100';
 import { lpThemeCss } from '../../lib/landingThemes';
@@ -288,13 +288,14 @@ function OrderBox({ s, ctx }) {
   const [ownOpts, setOwnOpts] = useState({});
   const opts = shared ? shared.opts : ownOpts;
   const setOpts = shared ? shared.setOpts : setOwnOpts;
-  const ovr = overridePrice(p, opts) > 0;
-  const price = unitPrice(p, opts);
-  const onSale = baseSale && !ovr;
+  const pv = priceView(p, opts);
+  const ovr = pv.source === 'combo' || pv.source === 'option';
+  const price = pv.unit;
+  const onSale = pv.ok && baseSale && !ovr;
   const [qty, setQty] = useState(1);
   const groups = orderedGroups(p, d);
   const optsOk = (p.variants || []).every((g) => opts[g.name]);
-  const item = useMemo(() => ({ key: p.id, product_id: p.id, title: p.title, image: p.images[0] || '', price, qty, options: opts }), [p.id, qty, opts, price]);
+  const item = useMemo(() => ({ key: p.id, product_id: p.id, title: p.title, image: p.images[0] || '', price: pv.unit, qty, options: opts }), [p.id, qty, opts, pv.unit]);
   const maxQty = p.track_stock ? Math.max(1, Math.min(50, p.stock_quantity)) : 50;
   return (
     <section className="lp-sec lp-n" id="checkout">
@@ -305,7 +306,7 @@ function OrderBox({ s, ctx }) {
           <div className="lp-prod">
             {p.images[0] ? <img src={p.images[0]} alt="" /> : null}
             <div><b>{p.title}</b>
-              <div className="lp-price sm"><b className="num">{money(price, cur)}</b>{onSale ? <><span className="num old">{money(p.compare_price, cur)}</span><span className="lp-save">{tx('وفّر {1}%', [Math.round((1 - price / p.compare_price) * 100)])}</span></> : null}</div>
+              <div className="lp-price sm">{pv.ok ? <b className="num">{money(price, cur)}</b> : <b style={{ fontSize: 15 }}>{tx('السعر غير متاح لهذه التركيبة')}</b>}{onSale ? <><span className="num old">{money(p.compare_price, cur)}</span><span className="lp-save">{tx('وفّر {1}%', [Math.round((1 - price / p.compare_price) * 100)])}</span></> : null}</div>
               {scarce ? <div className="lp-scar sm">🔥 {String(ctx.scarText).replace('{n}', p.stock_quantity)}</div> : null}
             </div>
           </div>
@@ -325,7 +326,8 @@ function OrderBox({ s, ctx }) {
                 </div>
               </div>
               {!optsOk ? <div className="err" style={{ marginBottom: 10 }}>{tx('اختر')} {groups.filter((g) => !opts[g.name]).map((g) => g.name).join(tx(' و '))} {tx('لإتمام الطلب')}</div> : null}
-              <Checkout items={optsOk ? [item] : []} bump={null} funnel={fn.slug} buttonText={d.cta || fn.cta_text || undefined} title={tx('بيانات الشحن')} next={ctx.flow?.next} flow={ctx.flow ? { slug: ctx.flow.slug, step: ctx.flow.step } : undefined} />
+              {optsOk && !pv.ok ? <div className="err" style={{ marginBottom: 10 }}>{tx('السعر غير متاح لهذه التركيبة')}</div> : null}
+              <Checkout items={optsOk && pv.ok ? [item] : []} bump={null} funnel={fn.slug} buttonText={d.cta || fn.cta_text || undefined} title={tx('بيانات الشحن')} next={ctx.flow?.next} flow={ctx.flow ? { slug: ctx.flow.slug, step: ctx.flow.step } : undefined} />
               <div className="lp-safe"><span>{tx('🔒 بياناتك محمية')}</span><span>{tx('🚚 توصيل لباب البيت')}</span><span>{tx('↩️ تواصل معنا لأي استفسار')}</span></div>
             </>
           )}

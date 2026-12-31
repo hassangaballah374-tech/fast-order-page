@@ -9,7 +9,7 @@ import { soldOut } from './ui';
 import { flyToCart } from './fly';
 import SizeHelp from './SizeFinder';
 import { chartFor, isSizeGroup } from '../../lib/sizeFinder';
-import { money, effectivePrice, unitPrice } from '../../lib/storeKit';
+import { money, effectivePrice, priceView } from '../../lib/storeKit';
 
 /* تسوّق الإطلالة: صف موديلز، ضغطة على إطلالة تعرض قطعها بمقاس لكل قطعة، وزر «أضف الإطلالة كاملة» بإجمالي السعر. */
 
@@ -44,16 +44,19 @@ export default function LooksView({ looks = [], title = '', section = false }) {
   const openCart = () => { if (cfg.cart?.drawer === false) router.push(`${base}/cart`); else window.dispatchEvent(new Event('spike:cart-open')); };
   const setOpt = (p, g, v) => setOpts((c) => ({ ...c, [p.id]: { ...(c[p.id] || {}), [g.name]: v } }));
   const pushLine = (s) => {
-    const price = unitPrice(s.p, s.o);
+    const pv = priceView(s.p, s.o);
+    if (!pv.ok) return false;
+    const price = pv.unit;
     add({ product_id: s.p.id, title: s.p.title, image: s.p.images[0] || '', price, qty: 1, options: s.o });
     track('AddToCart', { value: price, items: [{ id: s.p.id, title: s.p.title, price, qty: 1 }] });
     hit(slug, 'cart', { product: String(s.p.id) });
+    return true;
   };
   const reduce = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const addOne = (s) => {
     if (s.missing.length || s.sold || busy) return;
     flyToCart(document.querySelector(`[data-lk="${s.p.id}"] img`), s.p.images[0]);
-    pushLine(s);
+    if (!pushLine(s)) { setDone(tx('السعر غير متاح لهذه التركيبة')); return; }
     setDone(`«${s.p.title}»`);
   };
   const addAll = () => {
@@ -61,8 +64,8 @@ export default function LooksView({ looks = [], title = '', section = false }) {
     setBusy(true);
     flyToCart(document.querySelector('.lk-main img'), (active[0].p.images || [])[0]);
     setTimeout(() => {
-      active.forEach(pushLine);
-      setDone(tx('الإطلالة كاملة ({1} قطع)', [active.length]));
+      const blockedLines = active.filter((s) => !pushLine(s)).length;
+      setDone(blockedLines ? tx('السعر غير متاح لهذه التركيبة') : tx('الإطلالة كاملة ({1} قطع)', [active.length]));
       setBusy(false);
     }, reduce() ? 0 : 380);
   };

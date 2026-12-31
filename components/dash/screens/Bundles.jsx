@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDash, PageHead, Modal, Field, Tog, Empty, Badge } from '../ui';
 import { useProducts, uploadAsset } from '../hooks';
 import { supabase } from '../../../lib/supabase';
-import { money, unitPrice, optionImage } from '../../../lib/storeKit';
+import { money, priceView, optionImage } from '../../../lib/storeKit';
 import { cleanBundle, BUNDLE_DEFAULT_MAX_QTY, BUNDLE_MAX_ITEMS, BUNDLE_REASON, bundleParts, bundleView } from '../../../lib/bundles';
 
 /* شاشة باقات المنتجات: التاجر بيجمّع أكتر من منتج في باقة واحدة بسعر واحد، والعميل بيضيفها للسلة مرة واحدة.
@@ -82,17 +82,21 @@ export function BundlesScreen() {
   const partsTotal = useMemo(() => {
     if (!draft) return 0;
     let sum = 0;
+    let blocked = false;
     for (const it of draft.items) {
       const p = byId.get(it.product_id);
       if (!p) continue;
       const groups = Array.isArray(p.variants) ? p.variants : [];
       const pinned = groups.every((g) => it.options && g.values && g.values.includes(it.options[g.name]));
-      sum += (pinned ? unitPrice(p, it.options) : unitPrice(p, {})) * (Number(it.qty) || 1);
+      /* تركيبة سعرها مش واضح: مجموع القطع مش معروف، فما بنطبعش رقم مخمّن */
+      const pv = priceView(p, pinned ? it.options : {});
+      if (!pv.ok) { blocked = true; continue; }
+      sum += pv.unit * (Number(it.qty) || 1);
     }
-    return Math.round(sum * 100) / 100;
+    return blocked ? null : Math.round(sum * 100) / 100;
   }, [draft, byId]);
   const priceN = Math.max(0, Number(draft && draft.price) || 0);
-  const saved = Math.max(0, Math.round((partsTotal - priceN) * 100) / 100);
+  const saved = partsTotal == null ? 0 : Math.max(0, Math.round((partsTotal - priceN) * 100) / 100);
 
   const upImg = async (files) => {
     const list = Array.from(files || []);
@@ -247,16 +251,16 @@ export function BundlesScreen() {
             <Field l={tx('أقصى كمية في الطلب')}><input className="in num" dir="ltr" inputMode="numeric" value={draft.max_qty} onChange={(e) => set({ max_qty: e.target.value })} /></Field>
           </div>
           <p className="mut" style={{ fontSize: 13 }}>
-            {tx('مجموع القطع لوحدها: {1}', [money(partsTotal, cur)])}
-            {saved > 0 ? <> · {tx('العميل بيوفر {1}', [money(saved, cur)])}</> : null}
-            {saved === 0 && priceN > 0 ? <> · {tx('سعر الباقة مش أقل من مجموع القطع')}</> : null}
+            {partsTotal == null ? tx('مش قادر أحسب السعر لهذه التركيبة') : tx('مجموع القطع لوحدها: {1}', [money(partsTotal, cur)])}
+            {partsTotal != null && saved > 0 ? <> · {tx('العميل بيوفر {1}', [money(saved, cur)])}</> : null}
+            {partsTotal != null && saved === 0 && priceN > 0 ? <> · {tx('سعر الباقة مش أقل من مجموع القطع')}</> : null}
           </p>
 
           <div className="fld">
             <span>{tx('قطع الباقة')}</span>
             <select className="in" value={pick} onChange={(e) => { addItem(e.target.value); setPick(''); }}>
               <option value="">{tx('+ إضافة منتج للباقة')}</option>
-              {pickList.map((p) => <option key={p.id} value={String(p.id)}>{p.title} — {money(unitPrice(p, {}), cur)}</option>)}
+              {pickList.map((p) => { const pv = priceView(p, {}); return <option key={p.id} value={String(p.id)}>{p.title} — {pv.ok ? money(pv.unit, cur) : tx('مش قادر أحسب السعر')}</option>; })}
             </select>
             <em className="hint">{tx('لو المنتج فيه مقاس/لون، حدّد الخيار اللي داخل في الباقة.')}</em>
           </div>
@@ -270,7 +274,7 @@ export function BundlesScreen() {
                 <div className="row" style={{ alignItems: 'center', gap: 10 }}>
                   {p && (optionImage(p, it.options) || (p.images || [])[0]) ? <img src={optionImage(p, it.options) || p.images[0]} alt="" style={{ width: 44, height: 44, borderRadius: 8, objectFit: 'cover' }} /> : null}
                   <b style={{ flex: 1 }}>{p ? p.title : tx('منتج محذوف')}</b>
-                  <span className="num mut">{money(p ? (pinned ? unitPrice(p, it.options) : unitPrice(p, {})) : 0, cur)}</span>
+                  <span className="num mut">{(() => { if (!p) return tx('مش قادر أحسب السعر'); const pv = priceView(p, pinned ? it.options : {}); return pv.ok ? money(pv.unit, cur) : tx('مش قادر أحسب السعر'); })()}</span>
                   <input className="in num" dir="ltr" inputMode="numeric" style={{ width: 70 }} value={it.qty} onChange={(e) => setItem(it.product_id, { qty: e.target.value })} />
                   <button type="button" className="btn sm" onClick={() => delItem(it.product_id)}>{tx('شيل')}</button>
                 </div>

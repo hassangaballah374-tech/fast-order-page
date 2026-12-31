@@ -6,7 +6,7 @@ import { useShop } from './StoreContext';
 import { track } from './tracker';
 import { useFavs } from './favs';
 import { toggleTry, useTryIds } from './tryonBus';
-import { money, effectivePrice, priceRange, overridePrice, saleActive, safeUrl, youtubeId, swatchGroup, isHttpUrl, unitPrice, valueSoldOut, optionImage } from '../../lib/storeKit';
+import { money, effectivePrice, priceRange, saleActive, safeUrl, youtubeId, swatchGroup, isHttpUrl, priceView, valueSoldOut, optionImage } from '../../lib/storeKit';
 import { sizeGroupOf } from '../../lib/sizeFinder';
 import Icon, { Glyph } from './Icons';
 
@@ -78,7 +78,9 @@ export function ProductCard({ p }) {
   const pickSize = (v) => {
     if (!sizeG || valueSoldOut(sizeG, v)) return;
     const opts = { ...(sg && color ? { [sg.name]: color } : {}), [sizeG.name]: v };
-    const unit = unitPrice(p, opts);
+    const pv = priceView(p, opts);
+    if (!pv.ok) return;
+    const unit = pv.unit;
     const im = optionImage(p, opts) || front || '';
     add({ product_id: p.id, title: p.title, image: im, price: unit, qty: 1, options: opts });
     track('AddToCart', { value: unit, items: [{ id: p.id, title: p.title, price: unit, qty: 1 }] });
@@ -89,7 +91,9 @@ export function ProductCard({ p }) {
     if (out) return;
     if (showSize) { setSheet(true); setEscOff(false); return; }
     const opts = { ...(sg && color ? { [sg.name]: color } : {}) };
-    const unit = unitPrice(p, opts);
+    const pv = priceView(p, opts);
+    if (!pv.ok) return;
+    const unit = pv.unit;
     const im = optionImage(p, opts) || front || '';
     add({ product_id: p.id, title: p.title, image: im, price: unit, qty: 1, options: opts });
     track('AddToCart', { value: unit, items: [{ id: p.id, title: p.title, price: unit, qty: 1 }] });
@@ -155,7 +159,7 @@ export function ProductCard({ p }) {
         <Link href={`${base}/p/${p.id}`} className="pc-t">{p.title}</Link>
         {p.rating_count > 0 ? <div className="pc-r"><Stars value={p.rating_avg} /> <span className="mut num">{p.rating_avg} ({p.rating_count})</span></div> : null}
         <div className="pc-p">
-          <b className="num">{rg.varies ? <small style={{ fontWeight: 600, marginInlineEnd: 4 }}>{tx('من')}</small> : null}{money(rg.min, cur)}</b>
+          <b className="num">{rg.ok ? <>{rg.varies ? <small style={{ fontWeight: 600, marginInlineEnd: 4 }}>{tx('من')}</small> : null}{money(rg.min, cur)}</> : <span style={{ fontSize: 13 }}>{tx('السعر غير متاح')}</span>}</b>
           {onSale && <span className="old num">{money(p.compare_price, cur)}</span>}
           {onSale && off > 0 ? <span className="pc-save num">{en ? `(${off}% off)` : tx('خصم {1}%', [off])}</span> : null}
         </div>
@@ -184,7 +188,8 @@ export function HeroBuy({ p, title, sub, img }) {
   const tx = useT();
   const { base, cur, add } = useShop();
   const [done, setDone] = useState(false);
-  const price = effectivePrice(p);
+  const pv = priceView(p, {});
+  const price = pv.unit;
   const cmp = p.compare_price && Number(p.compare_price) > price ? Number(p.compare_price) : 0;
   const out = !!(p.track_stock && Number(p.stock_quantity) <= 0);
   const buy = () => {
@@ -200,10 +205,10 @@ export function HeroBuy({ p, title, sub, img }) {
         <span className="hero2-eyebrow">{title}</span>
         <h1>{p.title}</h1>
         {sub ? <p className="hero2-sub">{sub}</p> : null}
-        <div className="hero2-price"><b className="num">{money(price, cur)}</b>{cmp ? <span className="old num">{money(cmp, cur)}</span> : null}</div>
+        <div className="hero2-price"><b className="num">{pv.ok ? money(price, cur) : tx('السعر غير متاح')}</b>{cmp ? <span className="old num">{money(cmp, cur)}</span> : null}</div>
         <div className="hero2-acts">
           <Link href={`${base}/p/${p.id}`} className="b p">{tx('عرض التفاصيل')}</Link>
-          {out ? null : <button type="button" className="b" onClick={buy}>{done ? tx('تمت الإضافة للسلة') : tx('أضف للسلة')}</button>}
+          {out || !pv.ok ? null : <button type="button" className="b" onClick={buy}>{done ? tx('تمت الإضافة للسلة') : tx('أضف للسلة')}</button>}
         </div>
       </div>
       <div className="hero2-media">{img ? <img src={img} alt={title} /> : null}</div>

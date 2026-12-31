@@ -6,7 +6,7 @@ import { useShop } from './StoreContext';
 import { Ph, PriceEl, FocusSheet, useBrowseCart, pad2 } from './browseKit';
 import { soldOut } from './ui';
 import { track } from './tracker';
-import { money, effectivePrice, unitPrice } from '../../lib/storeKit';
+import { money, effectivePrice, priceView } from '../../lib/storeKit';
 
 /* عرض «الممشى»: حلقة ثلاثية الأبعاد من المنتجات، القطعة الأمامية كبيرة والباقي بيصغر ويغيم، تشغيل تلقائي كل 5 ثواني مع شريط تقدم،
    ولوحة يمين «في الإطلالة دي» فيها القطعة + اللي بعدها مع اختيار المقاس وزر «أضف الإطلالة كاملة» بإجمالي السعر. */
@@ -44,7 +44,9 @@ export default function RunwayView({ list = [] }) {
   const missing = (p) => (p.variants || []).filter((g) => !(opts[p.id] || {})[g.name]);
   const addOne = (p, src) => {
     if (soldOut(p) || missing(p).length) return false;
-    const o = opts[p.id] || {}; const price = unitPrice(p, o);
+    const o = opts[p.id] || {}; const pv = priceView(p, o);
+    if (!pv.ok) return false;
+    const price = pv.unit;
     add({ product_id: p.id, title: p.title, image: p.images[0] || '', price, qty: 1, options: o });
     track('AddToCart', { value: price, items: [{ id: p.id, title: p.title, price, qty: 1 }] });
     return true;
@@ -54,8 +56,8 @@ export default function RunwayView({ list = [] }) {
   const need = buyable.find((p) => missing(p).length);
   const addAll = () => {
     if (need) { setDone(tx('اختر {1} لـ «{2}» الأول', [missing(need)[0].name, need.title])); return; }
-    buyable.forEach((p) => addOne(p));
-    setDone(tx('تمت إضافة الإطلالة كاملة للسلة ✓'));
+    const blockedLines = buyable.filter((p) => !addOne(p)).length;
+    setDone(blockedLines ? tx('السعر غير متاح لهذه التركيبة') : tx('تمت إضافة الإطلالة كاملة للسلة ✓'));
   };
 
   const down = (e) => { dragRef.current = { x: e.clientX }; moved.current = false; };

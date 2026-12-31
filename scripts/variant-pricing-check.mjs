@@ -40,6 +40,7 @@ function prep() {
 const tmp = prep();
 const storeKit = await import(pathToFileURL(path.join(tmp, 'lib/storeKit.js')).href);
 const { priceCart, orderRowItems } = await import(pathToFileURL(path.join(tmp, 'lib/storeServer.js')).href);
+const { bundleParts, bundleView, bundleCartLine } = await import(pathToFileURL(path.join(tmp, 'lib/bundles.js')).href);
 const { mergeConfig, comboKey, priceFor, priceRange, unitPrice, hasOptionPricing, priceView, PRICE_OK, PRICE_UNAVAILABLE } = storeKit;
 
 /* ---------- 2) عميل Supabase وهمي ---------- */
@@ -133,7 +134,7 @@ eq('«سعر واحد للكل» بيتجاهل أسعار الخيارات', pr
 eq('تركيبة ملتبسة في «سعر لكل خيار» = مقفولة (مش سعر مخمّن)', priceFor(clash, optsOf('L', 'أحمر')), { ok: false, price: 330, source: 'conflict' });
 eq('نفس التركيبة على الوضع القديم auto = الأعلى (زي السلوك القديم، وما بتقفش)', priceFor(legacy, optsOf('L', 'أحمر')), { ok: true, price: 330, source: 'option' });
 eq('سعر صفر = مقفول', priceFor({ ...plain, price: 0 }, optsOf('S', 'أحمر')), { ok: false, price: 0, source: 'noprice' });
-eq('نطاق السعر «من/إلى» من التركيبات الفعلية', priceRange(shirt), { min: 300, max: 350, varies: true });
+eq('نطاق السعر «من/إلى» من التركيبات الفعلية', priceRange(shirt), { ok: true, min: 300, max: 350, varies: true });
 eq('unitPrice للعرض بيرجّع رقم', unitPrice(shirt, optsOf('L', 'أحمر')), 350);
 eq('hasOptionPricing بيحترم «سعر واحد للكل»', hasOptionPricing({ ...shirt, price_mode: 'single' }), false);
 
@@ -206,6 +207,65 @@ console.log('\n— صفحة المنتج ما بتقراش السعر من غي�
 const pdp = readFileSync(path.join(root, 'components/shop/ProductView.jsx'), 'utf8');
 eq('صفحة المنتج بتاخد السعر من priceView', /priceView\(p, opts, qty\)/.test(pdp), true);
 eq('مفيش قراءة مباشرة لسعر الحل (pf.price / offer.total / unitPrice)', /\bpf\.price\b|\boffer\.total\b|\bunitPrice\(/.test(pdp), false);
+
+console.log('\n— نطاق «من/إلى» ما بيحسبش التركيبة المقفولة —');
+/* منتج كل تركيبته ملتبسة: مفيش أي سعر نعرضه، فالنطاق نفسه مقفول */
+const allBlocked = {
+  id: 'p-allblocked', store_id: 'store-1', status: 'active', title: 'تيشيرت مقفول',
+  price: 300, track_stock: false, stock_quantity: 100, price_mode: 'options',
+  variants: [
+    { name: SIZE, values: ['M', 'L'], prices: { M: 310, L: 340 } },
+    { name: COLOR, values: ['أحمر', 'أزرق'], prices: { أحمر: 320, أزرق: 330 } },
+  ],
+  images: [], offers: [],
+};
+eq('نطاق منتج كل تركيباته مقفولة = مفيش سعر', priceRange(allBlocked), { ok: false, min: 0, max: 0, varies: false });
+eq('نطاق المنتج الملتبس بيتحسب من التركيبات المسعّرة بس', priceRange(clash), { ok: true, min: 300, max: 330, varies: true });
+eq('التركيبة المقفولة في نفس المنتج', priceFor(clash, optsOf('L', 'أحمر')).ok, false);
+
+console.log('\n— الباقات: قطعة مقفولة ما تدخلش في مجموع —');
+const bundle = { id: 'b-1', title: 'باقة تجربة', price: 500, status: 'active', max_qty: 5 };
+const byId = new Map([[shirt.id, shirt], [clash.id, clash]]);
+const okParts = bundleParts([{ product_id: 'p-shirt', qty: 1, options: optsOf('L', 'أحمر') }], byId);
+const okView = bundleView(bundle, okParts);
+eq('باقة سليمة: مجموع القطع = سعر التركيبة', okView.parts_total, 350);
+eq('باقة سليمة: الباقة متاحة', okView.available, true);
+const mixParts = bundleParts([
+  { product_id: 'p-shirt', qty: 1, options: optsOf('L', 'أحمر') },
+  { product_id: 'p-clash', qty: 1, options: optsOf('L', 'أحمر') },
+], byId);
+eq('القطعة المقفولة معلّمة في الباقة', mixParts[1].price_blocked, true);
+const mixView = bundleView(bundle, mixParts);
+eq('مجموع القطع مش رقم', mixView.parts_total, null);
+eq('مفيش ادعاء وفر', mixView.saved, 0);
+eq('نسبة الوفر مش رقم', mixView.saved_pct, 0);
+eq('الباقة نفسها لسه بتتباع بسعرها', mixView.available, true);
+eq('سطر الباقة في السلة شايل العلم', bundleCartLine(mixView, 1).bundle.some((i) => i.price_blocked), true);
+
+console.log('\n— كل سطح بيع بيعدّي على priceView —');
+/* حارس نمط: أي سطح بيقرأ سعر من unitPrice/overridePrice بيرجّع الرقم المخمّن
+   للتركيبة المقفولة. كل الأسطح لازم تعدّي على priceView (اللي بيسأل ok الأول). */
+const SURFACES = [
+  'components/shop/ProductView.jsx',
+  'components/shop/LandingView.jsx',
+  'components/shop/FunnelView.jsx',
+  'components/shop/OrbitView.jsx',
+  'components/shop/browseKit.jsx',
+  'components/shop/ui.jsx',
+  'components/shop/LooksView.jsx',
+  'components/shop/RunwayView.jsx',
+  'components/shop/StudioView.jsx',
+  'components/shop/FittingRoom.jsx',
+  'components/dash/screens/Bundles.jsx',
+];
+for (const f of SURFACES) {
+  const src = readFileSync(path.join(root, f), 'utf8');
+  eq(`${f}: بيعدّي على priceView`, /priceView\(/.test(src), true);
+  eq(`${f}: مفيش قراءة سعر من غير ok`, /\bunitPrice\(|\boverridePrice\(/.test(src), false);
+}
+const bundlesSrc = readFileSync(path.join(root, 'lib/bundles.js'), 'utf8');
+eq('lib/bundles.js: بيعدّي على priceView', /priceView\(/.test(bundlesSrc), true);
+eq('lib/bundles.js: مفيش unitPrice', /\bunitPrice\(/.test(bundlesSrc), false);
 
 console.log(`\n${failed ? `❌ فشل ${failed} فحص` : '✅ كل الفحوص نجحت'}\n`);
 process.exit(failed ? 1 : 0);
