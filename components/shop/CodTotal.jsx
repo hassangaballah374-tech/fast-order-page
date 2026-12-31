@@ -25,6 +25,8 @@ export default function CodTotal({ price, qty = 1 }) {
   const fallback = numVal(cfg, 'ship_default');
   /* مفيش أي سعر شحن معروف ⇒ البلوك ما بيظهرش أصلاً */
   if (!list.length && fallback == null) return null;
+  /* السعر مش رقم (تركيبة مقفولة من priceFor) ⇒ البلوك ما بيطبعش رقم خالص */
+  if (!(Number(price) > 0)) return null;
 
   /* قبل ما العميل يختار محافظة، مفيش رقم واحد بيتقال: مفيش سعر ولا شحن ولا إجمالي،
      عشان ما نطبعش رقم يتغير بعد كده في السلة. */

@@ -40,7 +40,7 @@ function prep() {
 const tmp = prep();
 const storeKit = await import(pathToFileURL(path.join(tmp, 'lib/storeKit.js')).href);
 const { priceCart, orderRowItems } = await import(pathToFileURL(path.join(tmp, 'lib/storeServer.js')).href);
-const { mergeConfig, comboKey, priceFor, priceRange, unitPrice, hasOptionPricing } = storeKit;
+const { mergeConfig, comboKey, priceFor, priceRange, unitPrice, hasOptionPricing, priceView, PRICE_OK, PRICE_UNAVAILABLE } = storeKit;
 
 /* ---------- 2) عميل Supabase وهمي ---------- */
 const TABLES = {};
@@ -185,6 +185,27 @@ const old = await priceCart(sb, STORE, cfg, { items: [{ product_id: 'p-plain', q
 eq('سعر السطر', old.lines[0].price, 300);
 eq('المجموع الفرعي', old.subtotal, 600);
 eq('الإجمالي (600 + 50 شحن + 15 رسوم)', old.total, 665);
+
+console.log('\n— الشريط السفلي على تركيبة مقفولة —');
+/* الشريط السفلي وسطر «إجمالي المنتجات» وسطر السلة كلهم بيقروا السعر من priceView.
+   التركيبة الملتبسة لازم ترجّع حالة «غير متاح» مع مفيش رقم — مش رقم مخمّن. */
+const blockedBar = priceView(clash, optsOf('L', 'أحمر'), 2);
+eq('حالة الشريط السفلي على تركيبة مقفولة', blockedBar.state, PRICE_UNAVAILABLE);
+eq('قيمة الشريط السفلي = مفيش رقم', blockedBar.total, null);
+eq('الشريط السفلي عمره ما يطبع رقم على تركيبة مقفولة', typeof blockedBar.total === 'number', false);
+eq('سعر الوحدة كمان مفيش', blockedBar.unit, null);
+eq('نفس التركيبة على الوضع القديم auto بيفضل رقم (ما بتقفش)', priceView(legacy, optsOf('L', 'أحمر'), 2).total, 660);
+eq('تركيبة مسعّرة: سطر الإجمالي = سعر التركيبة × الكمية', priceView(shirt, optsOf('L', 'أحمر'), 2).total, 700);
+eq('ونفس رقم سطر السلة من السيرفر', priceView(shirt, optsOf('L', 'أحمر'), 2).total, priced.lines[0].line_total);
+eq('عرض الكمية (offers) بيتحسب من نفس السعر', priceView({ ...shirt, offers: [{ qty: 2, total: 600 }] }, optsOf('L', 'أحمر'), 2).total, 600);
+eq('منتج سعره صفر: الشريط السفلي «غير متاح» كمان', priceView({ ...plain, price: 0 }, optsOf('S', 'أحمر'), 1).state, PRICE_UNAVAILABLE);
+
+console.log('\n— صفحة المنتج ما بتقراش السعر من غير ok —');
+/* حارس على النمط نفسه: أي قراءة مباشرة لسعر الحل في صفحة المنتج (من غير ما تسأل ok)
+   بترجّع الرقم المخمّن للشريط السفلي. الصفحة لازم تعدّي على priceView بس. */
+const pdp = readFileSync(path.join(root, 'components/shop/ProductView.jsx'), 'utf8');
+eq('صفحة المنتج بتاخد السعر من priceView', /priceView\(p, opts, qty\)/.test(pdp), true);
+eq('مفيش قراءة مباشرة لسعر الحل (pf.price / offer.total / unitPrice)', /\bpf\.price\b|\boffer\.total\b|\bunitPrice\(/.test(pdp), false);
 
 console.log(`\n${failed ? `❌ فشل ${failed} فحص` : '✅ كل الفحوص نجحت'}\n`);
 process.exit(failed ? 1 : 0);

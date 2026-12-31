@@ -21,7 +21,7 @@ import SpinViewer from './SpinViewer';
 import StockAlert from './StockAlert';
 import CodTotal from './CodTotal';
 import LookBlock from './LookBlock';
-import { money, effectivePrice, priceFor, priceRange, valueSoldOut, optionAvail, optionStock, saleActive, applyOffer, optionImage, isHttpUrl, splitImages, waLink, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
+import { money, effectivePrice, priceView, priceRange, valueSoldOut, optionAvail, optionStock, saleActive, applyOffer, optionImage, isHttpUrl, splitImages, waLink, normalizePhone, isValidEgPhone } from '../../lib/storeKit';
 
 /* كلمات القصّة: المفتاح بيتخزن في المنتج، والعرض بيتترجم */
 const FIT_WORD = { regular: 'قصّة عادية', slim: 'قصّة ضيقة', oversized: 'قصّة أوفرسايز', relaxed: 'قصّة واسعة' };
@@ -103,13 +103,14 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
       else { await navigator.clipboard.writeText(url); setMsg(tx('اتنسخ لينك المنتج')); }
     } catch (e) { /* العميل قفل المشاركة */ }
   };
-  const pf = priceFor(p, opts);
-  const ovr = pf.source === 'combo' || pf.source === 'option';
-  const price = pf.price;
+  /* السعر كله بييجي من priceView: رقم لو التركيبة مسعّرة، وحالة «غير متاح» لو مقفولة.
+     مفيش قراءة للسعر من غير ok — لا في الصفحة ولا في الشريط السفلي ولا في سطر السلة. */
+  const pv = priceView(p, opts, qty);
+  const ovr = pv.source === 'combo' || pv.source === 'option';
   /* تركيبة من غير سعر واضح: الصفحة بتقول كده وتقفل الشراء بدل ما تتسعّر بالسعر الأساسي */
-  const priceBlocked = !pf.ok;
+  const priceBlocked = !pv.ok;
   const rg = priceRange(p);
-  const onSale = !ovr && !rg.varies && saleActive(p) && p.compare_price > price;
+  const onSale = pv.ok && !ovr && !rg.varies && saleActive(p) && Number(p.compare_price) > pv.unit;
   /* مخزون الاختيار الحالي نفسه: لو القيمة أو التركيبة اللي اختارها العميل خلصت، الصفحة تقول كده
      وتقفل الشراء، بدل ما تعرض رقم خيار تاني */
   const selGone = oav !== null && oav <= 0;
@@ -119,7 +120,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   const sizeChart = chartFor(cfg.sizing, p);
   const optsOk = groups.every((g) => opts[g.name]);
   /* قبل ما العميل يختار: لو الأسعار بتختلف بنعرض أقل سعر («من») مش السعر الأساسي */
-  const shown = optsOk && !priceBlocked ? price : (rg.varies ? rg.min : price);
+  const shown = !pv.ok ? null : (!optsOk && rg.varies ? rg.min : pv.unit);
   const colorImg = optionImage(p, opts);
   const spinIt = cfg?.spin?.enabled !== false ? cfg?.spin?.items?.[p.id] : null;
   const spinVideo = spinIt && isHttpUrl(spinIt.video) ? spinIt.video : '';
@@ -128,7 +129,6 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   const gi = splitImages(p, cfg?.browse?.flip !== false);
   const mainImg = (pinned && colorImg) || gi.list[img] || '';
   const onFront = (pinned && colorImg) || img === 0;
-  const offer = applyOffer(price, qty, p.offers);
   const bumpProd = p.upsell ? catalog.find((x) => x.id === String(p.upsell.product_id) && !soldOut(x)) : null;
   const bumpPct = p.upsell ? Math.min(90, Math.max(0, Number(p.upsell.percent) || 0)) : 0;
   const bumpPrice = bumpProd ? Math.round(effectivePrice(bumpProd) * (1 - bumpPct / 100)) : 0;
@@ -140,7 +140,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   /* الشرط من خانة التاجر: مفيش رقم ⇒ مفيش سطر «آخر كمية» */
   const scarTh = numVal(cfg, 'scarcity_threshold') || 0;
   const scarce = !!cfg.scarcity?.enabled && scarTh > 0 && p.track_stock && p.stock_quantity > 0 && p.stock_quantity <= scarTh;
-  const item = useMemo(() => ({ key: p.id, product_id: p.id, title: p.title, image: colorImg || p.images[0] || '', price, qty, options: opts }), [p.id, qty, opts, price, colorImg]);
+  const item = useMemo(() => ({ key: p.id, product_id: p.id, title: p.title, image: colorImg || p.images[0] || '', price: pv.unit, qty, options: opts }), [p.id, qty, opts, pv.unit, colorImg]);
   const sent = useRef({ scroll: false });
   useEffect(() => {
     const el = ctaRef.current;
@@ -180,7 +180,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
   const viewedList = viewed.map((id) => catalog.find((x) => x.id === id)).filter(Boolean).slice(0, 8);
 
   useEffect(() => {
-    track('ViewContent', { value: price, items: [{ id: p.id, title: p.title, price, qty: 1 }] });
+    track('ViewContent', { value: pv.total || 0, items: [{ id: p.id, title: p.title, price: pv.unit || 0, qty: 1 }] });
     hit(slug, 'pview', { product: String(p.id) });
     const t = setTimeout(() => track('Time30', {}), 30000);
     const onScroll = () => {
@@ -205,9 +205,9 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
     if (!optsOk) { setMsg(tx('اختر {1} أولاً', [groups.filter((g) => !opts[g.name]).map((g) => g.name).join(tx(' و '))])); return; }
     if (priceBlocked) { setMsg(tx('التركيبة دي من غير سعر واضح. اختار مقاس أو لون تاني.')); return; }
     const flyMs = flyToCart(document.querySelector('.spk .gal-main img'), mainImg || p.images[0]);
-    add({ product_id: p.id, title: p.title, image: colorImg || p.images[0] || '', price, qty, options: opts });
+    add({ product_id: p.id, title: p.title, image: colorImg || p.images[0] || '', price: pv.unit, qty, options: opts });
     saveBump(bumpOn && bumpProd ? { product_id: bumpProd.id } : null);
-    track('AddToCart', { value: offer.total, items: [{ id: p.id, title: p.title, price, qty }] });
+    track('AddToCart', { value: pv.total, items: [{ id: p.id, title: p.title, price: pv.unit, qty }] });
     hit(slug, 'cart', { product: String(p.id) });
     /* السلة الجانبية تتفتح بعد ما الصورة المصغّرة توصل أيقونة السلة */
     setTimeout(() => {
@@ -225,9 +225,9 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
     if (sold || selGone) return;
     if (!optsOk) { setMsg(tx('اختر {1} أولاً', [groups.filter((g) => !opts[g.name]).map((g) => g.name).join(tx(' و '))])); return; }
     if (priceBlocked) { setMsg(tx('التركيبة دي من غير سعر واضح. اختار مقاس أو لون تاني.')); return; }
-    fireInitiateCheckout(slug, offer.total, [{ id: p.id, title: p.title, price, qty }]);
+    fireInitiateCheckout(slug, pv.total, [{ id: p.id, title: p.title, price: pv.unit, qty }]);
     if (onePage) { toCheckout(); return; }
-    add({ product_id: p.id, title: p.title, image: colorImg || p.images[0] || '', price, qty, options: opts });
+    add({ product_id: p.id, title: p.title, image: colorImg || p.images[0] || '', price: pv.unit, qty, options: opts });
     saveBump(bumpOn && bumpProd ? { product_id: bumpProd.id } : null);
     router.push(`${base}/cart`);
   };
@@ -331,11 +331,11 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
             {priceBlocked
               ? <b style={{ fontSize: 16 }}>{tx('السعر غير متاح لهذه التركيبة')}</b>
               : <b className="num">{money(shown, cur)}</b>}
-            {onSale && <><span className="old num">{money(p.compare_price, cur)}</span><span className="save">{en ? `(${Math.round((1 - price / p.compare_price) * 100)}% off)` : tx('وفّر {1}%', [Math.round((1 - price / p.compare_price) * 100)])}</span></>}
+            {onSale && <><span className="old num">{money(p.compare_price, cur)}</span><span className="save">{en ? `(${Math.round((1 - pv.unit / p.compare_price) * 100)}% off)` : tx('وفّر {1}%', [Math.round((1 - pv.unit / p.compare_price) * 100)])}</span></>}
           </div>
           {priceBlocked ? <div className="err">{tx('التركيبة اللي اخترتها من غير سعر واضح. اختار مقاس أو لون تاني، أو كلّمنا على واتساب.')}</div> : null}
           {sold ? <><div className="err">{tx('نفدت الكمية حالياً')}</div><StockAlert slug={slug} pid={p.id} /></> : scarce ? <div className="scar">{String(cfg.scarcity.text || tx('باقي {n} قطع فقط!')).replace('{n}', p.stock_quantity)}</div> : null}
-          {!sold && !priceBlocked ? <CodTotal price={price} qty={qty} /> : null}
+          {!sold && pv.ok ? <CodTotal price={pv.unit} qty={qty} /> : null}
 
           <div className="opts-inline">
           {groups.map((g) => {
@@ -479,10 +479,10 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
             </div>
           ) : null}
 
-          {(p.offers || []).length > 0 && (
+          {pv.ok && (p.offers || []).length > 0 && (
             <div className="offers">
               {p.offers.map((o, i) => {
-                const r = applyOffer(price, Number(o.qty), [o]);
+                const r = applyOffer(pv.unit, Number(o.qty), [o]);
                 return (
                   <button type="button" key={i} className={'offer' + (qty === Number(o.qty) ? ' act' : '')} onClick={() => setQty(Math.min(maxQty, Number(o.qty)))} disabled={Number(o.qty) > maxQty}>
                     <span><b>{o.label}</b><small>{tx('{1} قطع', [o.qty])}</small></span>
@@ -499,7 +499,9 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
               <span className="num">{qty}</span>
               <button type="button" onClick={() => setQty(Math.min(maxQty, qty + 1))} aria-label={tx('زيادة')}>+</button>
             </div>
-            <span className="mut">{tx('إجمالي المنتجات:')} <b className="num" style={{ color: 'var(--ink)' }}>{money(offer.total, cur)}</b>{offer.saved > 0 ? <span className="okm"> {tx('(وفّرت {1})', [money(offer.saved, cur)])}</span> : null}</span>
+            <span className="mut">{tx('إجمالي المنتجات:')} {pv.ok
+              ? <><b className="num" style={{ color: 'var(--ink)' }}>{money(pv.total, cur)}</b>{pv.saved > 0 ? <span className="okm"> {tx('(وفّرت {1})', [money(pv.saved, cur)])}</span> : null}</>
+              : <b style={{ color: '#991b1b' }}>{tx('السعر غير متاح لهذه التركيبة')}</b>}</span>
           </div>
 
           {bumpProd && !sold && (
@@ -550,7 +552,7 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
 
       {onePage && !sold && (
         <div className="co-wrap" style={{ maxWidth: 1040, margin: '0 auto 24px' }}>
-          <Checkout wide items={optsOk ? [item] : []} emptyMsg={optsOk ? undefined : tx('اختر {1} أولاً', [groups.filter((g) => !opts[g.name]).map((g) => g.name).join(tx(' و '))])} bump={bumpOn && bumpProd ? { product_id: bumpProd.id } : null} title={tx('اطلب الآن · الدفع عند الاستلام')} />
+          <Checkout wide items={optsOk && pv.ok ? [item] : []} emptyMsg={!optsOk ? tx('اختر {1} أولاً', [groups.filter((g) => !opts[g.name]).map((g) => g.name).join(tx(' و '))]) : (pv.ok ? undefined : tx('السعر غير متاح لهذه التركيبة'))} bump={bumpOn && bumpProd ? { product_id: bumpProd.id } : null} title={tx('اطلب الآن · الدفع عند الاستلام')} />
         </div>
       )}
     
@@ -584,15 +586,15 @@ export default function ProductView({ product: p, catalog = [], reviews = [], st
 
       <Blocks list={blocks.filter((b) => b.placement === 'product_bottom')} />
 
-      {!sold && !priceBlocked && (kitchen ? (
+      {!sold && (kitchen ? (
         <div className={stkOn ? 'stk kp-stk on' : 'stk kp-stk'}>
-          <b className="num">{money(offer.total, cur)}</b>
+          {pv.ok ? <b className="num">{money(pv.total, cur)}</b> : <b style={{ fontSize: 13, lineHeight: 1.35, color: '#991b1b' }}>{tx('السعر غير متاح لهذه التركيبة')}</b>}
           {waOk ? <a className="kp-ask" target="_blank" rel="noopener noreferrer" href={waLink(wa, tx('استفسار عن: {1}', [p.title]))} onClick={() => track('Contact', {})}>{tx('اسأل')}</a> : null}
           <button type="button" className="b p" onClick={buyNow} disabled={selGone || priceBlocked}>{tx('أضف للسلة')}</button>
         </div>
       ) : (
         <div className={stkOn ? 'stk on' : 'stk'}>
-          <b className="num">{money(offer.total, cur)}</b>
+          {pv.ok ? <b className="num">{money(pv.total, cur)}</b> : <b style={{ fontSize: 13, lineHeight: 1.35, color: '#991b1b' }}>{tx('السعر غير متاح لهذه التركيبة')}</b>}
           <button type="button" className="b p" onClick={buyNow} disabled={selGone || priceBlocked}>{tx('اطلب الآن')}</button>
         </div>
       ))}
